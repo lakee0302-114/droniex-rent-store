@@ -305,7 +305,7 @@
             <span>↓</span>
           </a>
           <button type="button" id="soundHeroComboBtn" disabled class="px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold text-xs cursor-not-allowed transition flex items-center justify-center">
-            ⏳ Coming Soon
+            🔒 Unavailable
           </button>
           <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20rent%20JBL%20PartyBox%20%26%20Sound%20Equipment." target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition">
             WhatsApp Hotline: 070 187 5455
@@ -404,7 +404,7 @@
 
             <div class="absolute top-3 left-3" id="soundCardPartyboxBadge">
               <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[10px] font-black uppercase shadow-xs flex items-center gap-1.5 backdrop-blur-md">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Coming Soon
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Unavailable
               </span>
             </div>
             <div class="absolute top-3 right-3 text-right">
@@ -464,8 +464,8 @@
               <div id="soundPartyboxBtnsWrap" class="pt-1 flex gap-2">
                 <button type="button" id="soundBtnPartyboxSolo" class="hidden">Speaker Only</button>
                 <button type="button" id="soundBtnPartyboxCombo" disabled class="w-full py-2.5 px-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs cursor-not-allowed opacity-90 text-center flex items-center justify-center gap-1.5">
-                  <span>⏳</span>
-                  <span>Coming Soon</span>
+                  <span>🔒</span>
+                  <span>Unavailable</span>
                 </button>
               </div>
             </div>
@@ -662,7 +662,7 @@
           </div>
 
           <button type="button" id="soundBtnComboSection" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-950/80 text-amber-300 border border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center whitespace-nowrap flex items-center justify-center">
-            ⏳ Coming Soon
+            🔒 Unavailable
           </button>
         </div>
 
@@ -1301,7 +1301,7 @@
     };
 
     // Coming Soon Settings
-    const PARTYBOX_COMING_SOON = false;
+    const PARTYBOX_COMING_SOON = true;
 
     // State
     let _activePackageKey = PARTYBOX_COMING_SOON ? 'jbl-dual-mics-only' : 'jbl-partybox-320-combo';
@@ -1519,7 +1519,7 @@
         if (PARTYBOX_COMING_SOON) {
           pbBadge.innerHTML = `
             <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[10px] font-black uppercase shadow-xs flex items-center gap-1.5 backdrop-blur-md">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Coming Soon
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Unavailable
             </span>
           `;
         } else if (isPbAvail) {
@@ -1569,7 +1569,7 @@
           btnCombo.style.display = 'flex';
           btnCombo.disabled = true;
           btnCombo.className = 'w-full py-2.5 px-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs cursor-not-allowed opacity-90 text-center flex items-center justify-center gap-1.5';
-          btnCombo.textContent = '⏳ Coming Soon';
+          btnCombo.textContent = '🔒 Unavailable';
           btnCombo.onclick = null;
         }
       } else {
@@ -1658,7 +1658,7 @@
         if (PARTYBOX_COMING_SOON) {
           btnComboSec.disabled = true;
           btnComboSec.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-950/80 text-amber-300 border border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center whitespace-nowrap flex items-center justify-center';
-          btnComboSec.textContent = '⏳ Coming Soon';
+          btnComboSec.textContent = '🔒 Unavailable';
           btnComboSec.onclick = null;
         } else if (isComboAvail) {
           btnComboSec.disabled = false;
@@ -1677,7 +1677,7 @@
         if (PARTYBOX_COMING_SOON) {
           heroBtn.disabled = true;
           heroBtn.className = 'px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold text-xs cursor-not-allowed transition flex items-center justify-center';
-          heroBtn.textContent = '⏳ Coming Soon';
+          heroBtn.textContent = '🔒 Unavailable';
           heroBtn.onclick = null;
         } else if (isComboAvail) {
           heroBtn.disabled = false;
@@ -1901,7 +1901,7 @@
     // Open & Close Modal
     function openSoundReserveModal(packageKey) {
       if (PARTYBOX_COMING_SOON && (packageKey === 'jbl-partybox-320-solo' || packageKey === 'jbl-partybox-320-combo')) {
-        showToast('JBL PartyBox Stage 320 is Coming Soon!');
+        showToast('JBL PartyBox Stage 320 is currently Unavailable.');
         return;
       }
       if (packageKey && SOUND_RATES[packageKey]) {
