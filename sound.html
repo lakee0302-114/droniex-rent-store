@@ -86,9 +86,8 @@
         transition: none !important;
       }
     }
-    /* Hide scrollbar on the horizontally scrolling mobile nav (Tailwind has no built-in class) */
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Mobile nav: all links fit in a grid, so there is nothing to scroll sideways */
+    .mobile-nav > a { display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; padding-left: 0.25rem; padding-right: 0.25rem; font-size: 11px; }
 
   </style>
 
@@ -228,7 +227,7 @@
       </div>
     </div>
     <!-- MOBILE NAVIGATION BAR (Shows exact links on phone) -->
-    <nav class="lg:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 bg-white/95 dark:bg-slate-900/95 flex items-center gap-2 overflow-x-auto text-xs font-bold text-slate-700 dark:text-slate-200 no-scrollbar">
+    <nav class="lg:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 bg-white/95 dark:bg-slate-900/95 grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mobile-nav">
       <a href="#soundCatalogSection" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-orange-600 transition whitespace-nowrap">Equipment</a>
       <a href="#partyCombosSection" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-orange-600 transition whitespace-nowrap">Party Packages</a>
       <a href="#soundTermsSection" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-orange-600 transition whitespace-nowrap">Audio Terms</a>
