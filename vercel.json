@@ -43,6 +43,19 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "droniex-rent-store.vercel.app"
+        }
+      ],
+      "destination": "https://droniex.vercel.app/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/AI.txt", "destination": "/ai.txt" },
     { "source": "/ai.txt", "destination": "/ai.txt" },
