@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
       `💳 *Payment Method:* Pay at Store Pickup\n` +
       `━━━━━━━━━━━━━━━━━━━━━\n` +
       `📍 *Store Pickup: Galwadugoda, Galle (Hotline: 070 187 5455)*\n` +
-      `👉 *Admin Portal:* https://droniex-rent-store.vercel.app/admin.html`;
+      `👉 *Admin Portal:* https://droniex.vercel.app/admin.html`;
 
     // =========================================================================
     // 1. DISPATCH SILENT PHONE PUSH NOTIFICATION (ntfy.sh - 100% Free Lifetime)
@@ -135,7 +135,7 @@ module.exports = async (req, res) => {
             'Title': ntfyTitle,
             'Priority': ntfyPriority,
             'Tags': isSound ? 'bell_slash,loudspeaker' : 'bell_slash,package',
-            'Click': 'https://droniex-rent-store.vercel.app/admin.html'
+            'Click': 'https://droniex.vercel.app/admin.html'
           },
           body: ntfyBody
         });
@@ -254,7 +254,7 @@ module.exports = async (req, res) => {
           </div>
 
           <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 24px; font-size: 11px; color: #94a3b8;">
-            Track your order anytime online at <a href="https://droniex-rent-store.vercel.app" style="color: #0284c7; text-decoration: none;">droniex-rent-store.vercel.app</a>
+            Track your order anytime online at <a href="https://droniex.vercel.app" style="color: #0284c7; text-decoration: none;">droniex.vercel.app</a>
           </div>
         </div>
       `;

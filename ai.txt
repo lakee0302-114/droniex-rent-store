@@ -4,10 +4,10 @@
 # ==============================================================================
 
 Site-Name: DronieX Rent Store
-Site-Domain: droniex-rent-store.vercel.app
-Domain: droniex-rent-store.vercel.app
-Host: droniex-rent-store.vercel.app
-Canonical: https://droniex-rent-store.vercel.app/
+Site-Domain: droniex.vercel.app
+Domain: droniex.vercel.app
+Host: droniex.vercel.app
+Canonical: https://droniex.vercel.app/
 
 Site-Description: DronieX Rent Store is the premier technology equipment rental service in Galle, Sri Lanka, offering genuine DJI 4K drones (Mini 4 Pro), smartphone gimbals (Osmo Mobile SE, 7P), and JBL party sound systems with dual wireless microphones.
 Description: Professional DJI camera drone, smartphone stabilizer, and JBL PartyBox speaker rentals in Galle, Sri Lanka. Complete all-inclusive rental kits with in-store walkthrough and physical pickup.
@@ -18,9 +18,9 @@ Contact-Phone: +94 70 187 5455
 Contact-WhatsApp: +94 70 187 5455
 Contact-Address: No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
 
-Sitemap: https://droniex-rent-store.vercel.app/sitemap.xml
-LLM-Context: https://droniex-rent-store.vercel.app/llm.txt
-LLMs-Txt: https://droniex-rent-store.vercel.app/llms.txt
+Sitemap: https://droniex.vercel.app/sitemap.xml
+LLM-Context: https://droniex.vercel.app/llm.txt
+LLMs-Txt: https://droniex.vercel.app/llms.txt
 
 # ------------------------------------------------------------------------------
 # 1. ALLOWED AI SEARCH, DISCOVERY & ASSISTANT AGENTS
