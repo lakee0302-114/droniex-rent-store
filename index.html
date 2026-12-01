@@ -889,7 +889,17 @@
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Selected Equipment / Package *</label>
-            <select id="reserveItemSelect" onchange="handleReservationItemChange(this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none shadow-xs">
+            <button type="button" id="reserveItemTrigger" onclick="openReserveItemPicker()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 rounded-xl px-3.5 py-2.5 text-left flex items-center justify-between gap-3 shadow-xs transition cursor-pointer focus:border-blue-600 focus:outline-none">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img id="reserveItemTriggerImg" src="" alt="" class="w-8 h-8 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 shrink-0 hidden" />
+                <div class="min-w-0">
+                  <div id="reserveItemTriggerTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">Select Equipment</div>
+                  <div id="reserveItemTriggerMeta" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400"></div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <select id="reserveItemSelect" onchange="handleReservationItemChange(this.value)" class="hidden">
               <!-- Populated by JS -->
             </select>
           </div>
@@ -1674,6 +1684,25 @@
         <button type="button" onclick="toggleWishlistModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">✕</button>
       </div>
       <div id="wishlistModalBody" class="space-y-3 max-h-80 overflow-y-auto custom-scrollbar text-xs">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM EQUIPMENT PICKER MODAL (Mobile Bottom-Sheet / Desktop Modal) -->
+  <div id="reserveItemPickerModal" onclick="if (event.target === this) closeReserveItemPicker();" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-lg max-h-[82vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="pt-3 pb-2 px-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900 dark:text-white">Select Equipment / Package</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose a drone or gimbal package to reserve</p>
+          </div>
+          <button type="button" onclick="closeReserveItemPicker()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="reserveItemPickerList" class="p-3 sm:p-4 space-y-2 overflow-y-auto custom-scrollbar">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -3884,6 +3913,69 @@
       switchView('verify');
     }
 
+    function updateReserveItemTrigger() {
+      const item = appState.items.find(i => i.id === appState.selectedContractItemId) || appState.items[0];
+      if (!item) return;
+      const imgEl = document.getElementById('reserveItemTriggerImg');
+      const titleEl = document.getElementById('reserveItemTriggerTitle');
+      const metaEl = document.getElementById('reserveItemTriggerMeta');
+      if (imgEl) {
+        if (item.image) {
+          imgEl.src = item.image;
+          imgEl.alt = item.title;
+          imgEl.classList.remove('hidden');
+        } else {
+          imgEl.classList.add('hidden');
+        }
+      }
+      if (titleEl) titleEl.textContent = item.title;
+      if (metaEl) metaEl.textContent = `${formatMoney(item.dailyRateLkr)} / day · ${item.category || 'Rental Gear'}`;
+    }
+
+    function openReserveItemPicker() {
+      const modal = document.getElementById('reserveItemPickerModal');
+      const list = document.getElementById('reserveItemPickerList');
+      if (!modal || !list) return;
+      const activeId = appState.selectedContractItemId || (appState.items[0] && appState.items[0].id);
+      list.innerHTML = appState.items.map(it => {
+        const isSelected = it.id === activeId;
+        const imgHtml = it.image
+          ? `<img src="${it.image}" alt="${it.title}" class="w-12 h-12 rounded-xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700" />`
+          : `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">🚁</div>`;
+        return `
+          <button type="button" onclick="selectReserveItemFromPicker('${it.id}')" class="w-full p-3 rounded-2xl border text-left flex items-center gap-3 transition cursor-pointer ${isSelected ? 'border-blue-600 bg-blue-50/80 dark:bg-blue-950/40 ring-1 ring-blue-600/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-400 dark:hover:border-blue-700'}">
+            ${imgHtml}
+            <div class="flex-1 min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${it.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${it.subtitle || it.category || ''}</div>
+              <div class="inline-flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] font-black text-blue-600 dark:text-blue-400">${formatMoney(it.dailyRateLkr)} / day</span>
+              </div>
+            </div>
+            <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'border border-slate-300 dark:border-slate-700 text-transparent'}">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReserveItemPicker() {
+      const modal = document.getElementById('reserveItemPickerModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectReserveItemFromPicker(itemId) {
+      const sel = document.getElementById('reserveItemSelect');
+      if (sel) sel.value = itemId;
+      handleReservationItemChange(itemId);
+      closeReserveItemPicker();
+    }
+
     function populateReservationItemSelect() {
       const sel = document.getElementById('reserveItemSelect');
       if (!sel) return;
@@ -3892,6 +3984,7 @@
           ${it.title} — ${formatMoney(it.dailyRateLkr)} / day
         </option>
       `).join('');
+      updateReserveItemTrigger();
       const pEl = document.getElementById('kycPickupDate');
       const rEl = document.getElementById('kycReturnDate');
       if (pEl) pEl.value = appState.pickupDate;
@@ -3900,6 +3993,7 @@
 
     function handleReservationItemChange(itemId) {
       appState.selectedContractItemId = itemId;
+      updateReserveItemTrigger();
       const item = appState.items.find(i => i.id === itemId) || appState.items[0];
       const isDrone = item && item.category === 'Aerial Drones';
 
