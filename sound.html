@@ -304,8 +304,8 @@
             <span>Explore Sound Gear</span>
             <span>↓</span>
           </a>
-          <button type="button" id="soundHeroComboBtn" disabled class="px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-bold text-xs cursor-not-allowed transition flex items-center justify-center">
-            🔒 Unavailable
+          <button type="button" id="soundHeroComboBtn" onclick="openSoundReserveModal('jbl-partybox-320-combo')" class="px-6 py-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition cursor-pointer">
+            Book Combo (Rs. 5,000/day) →
           </button>
           <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20rent%20JBL%20PartyBox%20%26%20Sound%20Equipment." target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition">
             WhatsApp Hotline: 070 187 5455
@@ -403,8 +403,8 @@
             </div>
 
             <div class="absolute top-3 left-3" id="soundCardPartyboxBadge">
-              <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[10px] font-black uppercase shadow-xs flex items-center gap-1.5 backdrop-blur-md">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Unavailable
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-black uppercase shadow-xs flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available Now
               </span>
             </div>
             <div class="absolute top-3 right-3 text-right">
@@ -462,10 +462,9 @@
               </div>
 
               <div id="soundPartyboxBtnsWrap" class="pt-1 flex gap-2">
-                <button type="button" id="soundBtnPartyboxSolo" class="hidden">Speaker Only</button>
-                <button type="button" id="soundBtnPartyboxCombo" disabled class="w-full py-2.5 px-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs cursor-not-allowed opacity-90 text-center flex items-center justify-center gap-1.5">
-                  <span>🔒</span>
-                  <span>Unavailable</span>
+                <button type="button" id="soundBtnPartyboxSolo" onclick="openSoundReserveModal('jbl-partybox-320-solo')" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition cursor-pointer text-center">Speaker Only</button>
+                <button type="button" id="soundBtnPartyboxCombo" onclick="openSoundReserveModal('jbl-partybox-320-combo')" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-black text-xs shadow-sm transition cursor-pointer text-center">
+                  With Mics →
                 </button>
               </div>
             </div>
@@ -661,8 +660,8 @@
             <p class="text-[11px] text-slate-300 mt-0.5">Pay on store pickup in Galle. Valid NIC/Passport required.</p>
           </div>
 
-          <button type="button" id="soundBtnComboSection" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-950/80 text-amber-300 border border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center whitespace-nowrap flex items-center justify-center">
-            🔒 Unavailable
+          <button type="button" id="soundBtnComboSection" onclick="openSoundReserveModal('jbl-partybox-320-combo')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer text-center whitespace-nowrap">
+            Book Party Combo →
           </button>
         </div>
 
@@ -1301,7 +1300,7 @@
     };
 
     // Coming Soon Settings
-    const PARTYBOX_COMING_SOON = true;
+    const PARTYBOX_COMING_SOON = false;
 
     // State
     let _activePackageKey = PARTYBOX_COMING_SOON ? 'jbl-dual-mics-only' : 'jbl-partybox-320-combo';
@@ -1577,24 +1576,28 @@
           btnSolo.style.display = 'block';
           if (isPbAvail) {
             btnSolo.disabled = false;
-            btnSolo.className = 'py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition cursor-pointer text-center';
+            btnSolo.className = 'flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition cursor-pointer text-center';
             btnSolo.textContent = 'Speaker Only';
+            btnSolo.onclick = () => openSoundReserveModal('jbl-partybox-320-solo');
           } else {
             btnSolo.disabled = true;
-            btnSolo.className = 'py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center';
+            btnSolo.className = 'flex-1 py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center';
             btnSolo.textContent = '🔒 Reserved' + (gearAvail.partybox.reservedUntilDate ? ' (' + formatShortDate(gearAvail.partybox.reservedUntilDate) + ')' : '');
+            btnSolo.onclick = null;
           }
         }
         if (btnCombo) {
           btnCombo.style.display = 'block';
           if (isComboAvail) {
             btnCombo.disabled = false;
-            btnCombo.className = 'py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-black text-xs shadow-sm transition cursor-pointer text-center';
+            btnCombo.className = 'flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-black text-xs shadow-sm transition cursor-pointer text-center';
             btnCombo.textContent = 'With Mics →';
+            btnCombo.onclick = () => openSoundReserveModal('jbl-partybox-320-combo');
           } else {
             btnCombo.disabled = true;
-            btnCombo.className = 'py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center';
+            btnCombo.className = 'flex-1 py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 text-center';
             btnCombo.textContent = !isPbAvail ? ('🔒 Speaker Reserved' + (gearAvail.partybox.reservedUntilDate ? ' (' + formatShortDate(gearAvail.partybox.reservedUntilDate) + ')' : '')) : '🔒 Mics Reserved';
+            btnCombo.onclick = null;
           }
         }
       }
@@ -1664,10 +1667,12 @@
           btnComboSec.disabled = false;
           btnComboSec.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer text-center whitespace-nowrap';
           btnComboSec.textContent = 'Book Party Combo →';
+          btnComboSec.onclick = () => openSoundReserveModal('jbl-partybox-320-combo');
         } else {
           btnComboSec.disabled = true;
           btnComboSec.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-950/80 text-amber-300 border border-amber-600 font-black text-xs cursor-not-allowed opacity-90 text-center whitespace-nowrap';
           btnComboSec.textContent = '🔒 Combo Unavailable · ' + (!isPbAvail ? 'Speaker Reserved' : 'Mics Reserved');
+          btnComboSec.onclick = null;
         }
       }
 
@@ -1683,10 +1688,12 @@
           heroBtn.disabled = false;
           heroBtn.className = 'px-6 py-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition cursor-pointer';
           heroBtn.textContent = 'Book Combo (Rs. 5,000/day) →';
+          heroBtn.onclick = () => openSoundReserveModal('jbl-partybox-320-combo');
         } else {
           heroBtn.disabled = true;
           heroBtn.className = 'px-6 py-3 rounded-xl bg-amber-950/80 text-amber-300 border border-amber-700 font-bold text-xs cursor-not-allowed opacity-90 transition';
           heroBtn.textContent = '🔒 Combo Reserved · Out on Rental';
+          heroBtn.onclick = null;
         }
       }
     }
