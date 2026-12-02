@@ -3342,20 +3342,15 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
+              <div>
                 <button type="button" onclick="openReservationForItem('${item.id}')" ${!item.available ? 'disabled' : ''}
-                  class="py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5 ${
+                  class="w-full py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5 ${
                     item.available
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
                       : 'bg-amber-100 text-amber-800 cursor-not-allowed'
                   }">
                   <span>Reserve Online →</span>
                 </button>
-
-                <a href="${waItemUrl}" target="_blank" rel="noopener noreferrer"
-                  class="py-3.5 px-3 rounded-2xl text-xs font-black text-center bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm flex items-center justify-center gap-1.5">
-                  <span>💬 WhatsApp</span>
-                </a>
               </div>
             </div>
           </article>
