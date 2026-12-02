@@ -635,6 +635,10 @@
           <button type="button" id="btnSlipTabAgreement" onclick="switchSlipMode('agreement')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">📝 Gimbal Agreement</button>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" id="btnSlipEditAgreement" onclick="toggleGimbalEditPanel()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm items-center gap-1.5 cursor-pointer">
+            <span>✏️</span>
+            <span>Edit</span>
+          </button>
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
             <span>🖨️</span>
             <span id="slipPrintBtnLabel">Print Invoice</span>
@@ -642,6 +646,81 @@
           <button type="button" onclick="closeSlipModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-sm font-bold transition cursor-pointer" title="Close">✕</button>
         </div>
       </div>
+
+      <!-- COLLAPSIBLE EDIT PANEL FOR GIMBAL AGREEMENT -->
+      <div id="gimbalEditPanel" class="hidden border-b border-slate-200 bg-slate-50 px-4 sm:px-6 py-4 space-y-3 no-print">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-700">✏️ Edit Agreement Details</span>
+          <span class="text-[11px] text-slate-500">Changes update the agreement &amp; save to booking</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Agreement No</label>
+            <input id="editAgrOrderId" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Date Issued</label>
+            <input id="editAgrDateIssued" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Full Name</label>
+            <input id="editAgrName" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">NIC / Passport No.</label>
+            <input id="editAgrNic" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Mobile Number</label>
+            <input id="editAgrPhone" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Address</label>
+            <input id="editAgrAddress" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Date Out</label>
+            <input id="editAgrDateOut" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Time Out</label>
+            <input id="editAgrTimeOut" type="text" placeholder="e.g. 09:30 AM" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Date In (Return)</label>
+            <input id="editAgrDateIn" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Time In</label>
+            <input id="editAgrTimeIn" type="text" placeholder="e.g. 06:00 PM" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Rental Fee (LKR)</label>
+            <input id="editAgrFee" type="number" min="0" step="50" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Advance Fee (LKR)</label>
+            <input id="editAgrAdvFee" type="number" min="0" step="50" placeholder="e.g. 2000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-4 text-xs font-bold text-slate-800">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="editAgrSe" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span>DJI Osmo Mobile SE</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="editAgr7p" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span>DJI Osmo Mobile 7P</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleGimbalEditPanel(false)" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer transition">Cancel</button>
+            <button type="button" onclick="saveGimbalAgreementEdits()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">✓ Save &amp; Update</button>
+          </div>
+        </div>
+      </div>
+
       <div id="slipContent" class="overflow-y-auto flex-1 bg-white">
         <!-- Rendered dynamically -->
       </div>
@@ -2171,20 +2250,20 @@
     }
 
     function renderGimbalAgreementSlip(b) {
-      const orderIdClean = (b.orderId || '').replace(/^#\s*/, '') || 'DRX-0001';
+      const orderIdClean = (b.agreementNo || b.orderId || '').replace(/^#\s*/, '') || 'DRX-0001';
       let pDate = b.pickupDate;
       let rDate = b.returnDate;
       if (!pDate && b.schedule) {
         const match = b.schedule.match(/(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})/);
         if (match) { pDate = match[1]; rDate = match[2]; }
       }
-      const formattedIssuedDate = formatInvoiceDate(pDate || b.createdAt);
-      const formattedDateOut = formatInvoiceDate(pDate);
-      const formattedDateIn = formatInvoiceDate(rDate || pDate);
+      const formattedIssuedDate = b.agreementDateIssued || formatInvoiceDate(pDate || b.createdAt);
+      const formattedDateOut = b.agreementDateOut || formatInvoiceDate(pDate);
+      const formattedDateIn = b.agreementDateIn || formatInvoiceDate(rDate || pDate);
 
       const summaryLower = (b.itemsSummary || b.packageName || b.equipmentTitle || '').toLowerCase();
-      const isSE = b.itemId === 'dji-osmo-mobile-se' || summaryLower.includes('osmo mobile se') || summaryLower.includes('mobile se');
-      const is7P = b.itemId === 'dji-osmo-mobile-7p' || summaryLower.includes('osmo mobile 7p') || summaryLower.includes('mobile 7p');
+      const isSE = typeof b.agreementEquipSE === 'boolean' ? b.agreementEquipSE : (b.itemId === 'dji-osmo-mobile-se' || summaryLower.includes('osmo mobile se') || summaryLower.includes('mobile se'));
+      const is7P = typeof b.agreementEquip7P === 'boolean' ? b.agreementEquip7P : (b.itemId === 'dji-osmo-mobile-7p' || summaryLower.includes('osmo mobile 7p') || summaryLower.includes('mobile 7p'));
 
       const total = Number(b.totalLkr || 0);
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
@@ -2372,6 +2451,91 @@
       `;
     }
 
+
+    function toggleGimbalEditPanel(forceState) {
+      const panel = document.getElementById('gimbalEditPanel');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (!shouldOpen) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      if (!b) return;
+      let pDate = b.pickupDate;
+      let rDate = b.returnDate;
+      if (!pDate && b.schedule) {
+        const match = b.schedule.match(/(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})/);
+        if (match) { pDate = match[1]; rDate = match[2]; }
+      }
+      const summaryLower = (b.itemsSummary || b.packageName || b.equipmentTitle || '').toLowerCase();
+      const isSE = typeof b.agreementEquipSE === 'boolean' ? b.agreementEquipSE : (b.itemId === 'dji-osmo-mobile-se' || summaryLower.includes('osmo mobile se') || summaryLower.includes('mobile se'));
+      const is7P = typeof b.agreementEquip7P === 'boolean' ? b.agreementEquip7P : (b.itemId === 'dji-osmo-mobile-7p' || summaryLower.includes('osmo mobile 7p') || summaryLower.includes('mobile 7p'));
+
+      document.getElementById('editAgrOrderId').value = (b.agreementNo || b.orderId || '').replace(/^#\s*/, '');
+      document.getElementById('editAgrDateIssued').value = b.agreementDateIssued || formatInvoiceDate(pDate || b.createdAt);
+      document.getElementById('editAgrName').value = b.customerName || '';
+      document.getElementById('editAgrNic').value = b.nic || '';
+      document.getElementById('editAgrPhone').value = b.phone || b.whatsapp || '';
+      document.getElementById('editAgrAddress').value = b.address || '';
+      document.getElementById('editAgrDateOut').value = b.agreementDateOut || formatInvoiceDate(pDate);
+      document.getElementById('editAgrTimeOut').value = b.pickupTime || '';
+      document.getElementById('editAgrDateIn').value = b.agreementDateIn || formatInvoiceDate(rDate || pDate);
+      document.getElementById('editAgrTimeIn').value = b.returnTime || '';
+      document.getElementById('editAgrFee').value = Number(b.totalLkr || 0) || '';
+      document.getElementById('editAgrAdvFee').value = b.advanceFee || b.depositLkr || '';
+      document.getElementById('editAgrSe').checked = isSE;
+      document.getElementById('editAgr7p').checked = is7P;
+      panel.classList.remove('hidden');
+    }
+
+    async function saveGimbalAgreementEdits() {
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      if (!b) return;
+      b.agreementNo = document.getElementById('editAgrOrderId').value.trim();
+      b.agreementDateIssued = document.getElementById('editAgrDateIssued').value.trim();
+      b.customerName = document.getElementById('editAgrName').value.trim();
+      b.nic = document.getElementById('editAgrNic').value.trim();
+      b.phone = document.getElementById('editAgrPhone').value.trim();
+      b.address = document.getElementById('editAgrAddress').value.trim();
+      b.agreementDateOut = document.getElementById('editAgrDateOut').value.trim();
+      b.pickupTime = document.getElementById('editAgrTimeOut').value.trim();
+      b.agreementDateIn = document.getElementById('editAgrDateIn').value.trim();
+      b.returnTime = document.getElementById('editAgrTimeIn').value.trim();
+      b.totalLkr = Number(document.getElementById('editAgrFee').value || 0);
+      b.advanceFee = document.getElementById('editAgrAdvFee').value ? Number(document.getElementById('editAgrAdvFee').value) : '';
+      b.agreementEquipSE = document.getElementById('editAgrSe').checked;
+      b.agreementEquip7P = document.getElementById('editAgr7p').checked;
+
+      try {
+        await fetch(FIREBASE_BASE + '/reservations/' + b.orderId + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            agreementNo: b.agreementNo,
+            agreementDateIssued: b.agreementDateIssued,
+            customerName: b.customerName,
+            nic: b.nic,
+            phone: b.phone,
+            address: b.address,
+            agreementDateOut: b.agreementDateOut,
+            pickupTime: b.pickupTime,
+            agreementDateIn: b.agreementDateIn,
+            returnTime: b.returnTime,
+            totalLkr: b.totalLkr,
+            advanceFee: b.advanceFee,
+            agreementEquipSE: b.agreementEquipSE,
+            agreementEquip7P: b.agreementEquip7P
+          })
+        });
+      } catch (e) {}
+
+      toggleGimbalEditPanel(false);
+      document.getElementById('slipContent').innerHTML = renderGimbalAgreementSlip(b);
+      renderDashboard();
+      showToast('Agreement details saved & updated!');
+    }
+
     // Rental Slip Modal (Official DronieX Tax Invoice Template)
     function openSlipModal(orderId, mode = 'invoice') {
       const b = _adminBookings.find(item => item.orderId === orderId);
@@ -2401,11 +2565,16 @@
         }
       }
 
+      const editBtn = document.getElementById('btnSlipEditAgreement');
+      const editPanel = document.getElementById('gimbalEditPanel');
+
       if (_activeSlipMode === 'agreement') {
         if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
         if (tabAgr) tabAgr.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs';
         if (headerTitle) headerTitle.textContent = 'Mobile Gimbal Rental Agreement';
         if (printLabel) printLabel.textContent = 'Print Agreement';
+        if (editBtn) { editBtn.classList.remove('hidden'); editBtn.classList.add('flex'); }
+        if (editPanel) editPanel.classList.add('hidden');
         content.innerHTML = renderGimbalAgreementSlip(b);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2415,6 +2584,8 @@
         if (tabAgr) tabAgr.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
         if (headerTitle) headerTitle.textContent = 'Official DronieX Tax Invoice & Rental Agreement';
         if (printLabel) printLabel.textContent = 'Print Invoice';
+        if (editBtn) { editBtn.classList.add('hidden'); editBtn.classList.remove('flex'); }
+        if (editPanel) editPanel.classList.add('hidden');
       }
 
       // Use the exact Order ID for the invoice identifier
