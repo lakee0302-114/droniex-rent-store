@@ -62,10 +62,64 @@
       animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; color: black !important; }
-      .print-area { display: block !important; }
+      html, body {
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: 210mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print,
+      header,
+      main,
+      footer,
+      #soundReserveModal,
+      #soundSuccessModal,
+      #soundTrackModal,
+      #toastBanner,
+      #calendarPopupModal,
+      #droniexCookieBanner {
+        display: none !important;
+      }
+      #soundInvoiceModal {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        max-height: 297mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        display: block !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #soundInvoiceContainer {
+        max-width: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
     }
   
     /* Subtle & Smooth Scroll Reveal Animation (Very gentle entrance) */
@@ -1140,14 +1194,38 @@
       </div>
 
       <div class="space-y-2 pt-1">
-        <button type="button" onclick="printSoundSlip()" class="w-full py-3 px-4 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>📄 Download / Print Handover Agreement Slip</span>
+        <button type="button" onclick="openSoundInvoiceModal()" class="w-full py-3 px-4 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>📄 Download Invoice</span>
         </button>
         <button type="button" onclick="closeSoundSuccessModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition cursor-pointer">
           Close
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       11B. OFFICIAL DRONIEX TAX INVOICE MODAL
+       ========================================================================= -->
+  <div id="soundInvoiceModal" onclick="if (event.target === this) closeSoundInvoiceModal();" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="soundInvoiceContainer" class="relative bg-white text-slate-900 rounded-2xl max-w-3xl w-full flex flex-col shadow-2xl overflow-hidden my-auto border border-slate-700/30">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 sm:px-6 py-3 bg-slate-100 no-print">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📄</span>
+          <span class="font-bold text-sm text-slate-800">Official DronieX Tax Invoice</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <span>🖨️</span>
+            <span>Download / Print PDF</span>
+          </button>
+          <button type="button" onclick="closeSoundInvoiceModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-sm font-bold transition cursor-pointer" title="Close">✕</button>
+        </div>
+      </div>
+      <div id="soundInvoiceContent" class="overflow-y-auto flex-1 bg-white">
+        <!-- Rendered dynamically -->
+      </div>
     </div>
   </div>
 
@@ -2353,36 +2431,163 @@
       _lastConfirmedBooking = null;
     }
 
-    // Printable Handover Slip
-    function printSoundSlip() {
+    function formatSoundInvoiceDate(dStr) {
+      if (!dStr) return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const clean = String(dStr).trim();
+      const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) {
+        const d = new Date(parseInt(m[1]), parseInt(m[2]) - 1, parseInt(m[3]));
+        if (!isNaN(d.getTime())) {
+          return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+      }
+      const d = new Date(clean);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      return clean;
+    }
+
+    // Official DronieX Tax Invoice Modal
+    function openSoundInvoiceModal() {
       if (!_lastConfirmedBooking) return;
       const b = _lastConfirmedBooking;
+      const modal = document.getElementById('soundInvoiceModal');
+      const content = document.getElementById('soundInvoiceContent');
+      if (!modal || !content) return;
 
-      const ref = document.getElementById('slipOrderRef');
-      const name = document.getElementById('slipCustomerName');
-      const nic = document.getElementById('slipCustomerNic');
-      const phone = document.getElementById('slipCustomerPhone');
-      const wa = document.getElementById('slipCustomerWa');
-      const em = document.getElementById('slipCustomerEmail');
-      const dates = document.getElementById('slipRentalDates');
-      const days = document.getElementById('slipTotalDays');
-      const tot = document.getElementById('slipTotalFee');
-      const pay = document.getElementById('slipPaymentMethod');
-      const gear = document.getElementById('slipGearName');
+      const invNumber = (b.orderId || '').replace(/^#\s*/, '') || 'DX-SND-0001';
+      const formattedInvoiceDate = formatSoundInvoiceDate(b.pickupDate || b.createdAt);
+      const formattedDueDate = formatSoundInvoiceDate(b.returnDate || b.pickupDate || b.createdAt);
 
-      if (ref) ref.innerText = b.orderId;
-      if (name) name.innerText = b.customerName;
-      if (nic) nic.innerText = b.nic;
-      if (phone) phone.innerText = b.phone;
-      if (wa) wa.innerText = b.whatsapp;
-      if (em) em.innerText = 'Email: ' + (b.email || '—');
-      if (dates) dates.innerText = `${b.pickupDate} to ${b.returnDate}`;
-      if (days) days.innerText = `${b.rentalDays} Day${b.rentalDays > 1 ? 's' : ''}`;
-      if (tot) tot.innerText = `Rs. ${Number(b.totalLkr).toLocaleString('en-LK')}`;
-      if (pay) pay.innerText = b.paymentMethod || 'Pay at Store Pickup';
-      if (gear) gear.innerText = b.itemsSummary;
+      const rawName = (b.customerName || 'Valued Customer').trim();
+      const hasPrefix = /^(Mr|Mrs|Ms|Miss|Dr|Prof)\b/i.test(rawName);
+      const customerDisplay = hasPrefix ? rawName : ('Mr. ' + rawName);
 
-      window.print();
+      const cleanDesc = (b.itemsSummary || 'JBL Sound Equipment').replace(/\s*\(x\d+\)$/i, '').trim();
+      const days = Number(b.rentalDays || 1) || 1;
+      const total = Number(b.totalLkr || 0);
+      const rate = days > 0 ? (total / days) : total;
+
+      const formattedRate = rate.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedSubTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      content.innerHTML = `
+        <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="width: 100%; height: 56px; line-height: 0; overflow: hidden; flex-shrink: 0;">
+            <img src="invoice-header.png" alt="Header Banner" style="width: 100%; height: 56px; object-fit: fill; display: block;" />
+          </div>
+
+          <div style="flex: 1; padding: 24px 52px 20px 52px; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px;">
+              <div style="max-width: 360px;">
+                <div style="margin-bottom: 14px;">
+                  <img src="invoice-logo.png" alt="DronieX" style="height: 58px; width: auto; object-fit: contain; display: block;" />
+                </div>
+                <div style="font-size: 19px; font-weight: 800; color: #111827; line-height: 1.2;">DronieX</div>
+                <div style="font-size: 14.5px; color: #1f2937; line-height: 1.55; margin-top: 5px; font-weight: 500;">
+                  No. 131 D.J.Wimalasurendra Road<br>
+                  Galwadugoda<br>
+                  Galle<br>
+                  <span style="font-weight: 700; color: #111827;">0701875455</span>
+                </div>
+              </div>
+
+              <div style="text-align: right; min-width: 200px;">
+                <div style="font-size: 36px; font-weight: 800; color: #111827; letter-spacing: -0.5px; line-height: 1;">INVOICE</div>
+                <div style="font-size: 15px; font-weight: 700; color: #111827; margin-top: 8px;"># ${invNumber}</div>
+                <div style="margin-top: 24px;">
+                  <div style="font-size: 12px; font-weight: 700; color: #4b5563;">Balance Due</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR 0.00</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 42px;">
+              <div>
+                <div style="font-size: 17px; font-weight: 800; color: #111827; margin-bottom: 5px;">${customerDisplay}</div>
+                ${b.phone ? `<div style="font-size: 13px; color: #4b5563;">Phone: <span style="font-weight: 600; color: #111827;">${b.phone}</span></div>` : ''}
+              </div>
+
+              <div style="text-align: right; font-size: 13px; line-height: 2;">
+                <div style="display: flex; justify-content: flex-end; gap: 18px;">
+                  <span style="color: #4b5563;">Invoice Date :</span>
+                  <span style="font-weight: 700; color: #111827; min-width: 100px;">${formattedInvoiceDate}</span>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 18px;">
+                  <span style="color: #4b5563;">Due Date :</span>
+                  <span style="font-weight: 700; color: #111827; min-width: 100px;">${formattedDueDate}</span>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 18px;">
+                  <span style="color: #4b5563;">Agreement No :</span>
+                  <span style="font-weight: 700; color: #111827; min-width: 100px;">${invNumber}</span>
+                </div>
+              </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+              <thead>
+                <tr style="background-color: #374151; color: #ffffff; font-size: 12px; font-weight: 700; height: 38px;">
+                  <th style="padding: 8px 14px; text-align: center; width: 45px; border-top-left-radius: 3px; border-bottom-left-radius: 3px;">#</th>
+                  <th style="padding: 8px 14px; text-align: left;">Description</th>
+                  <th style="padding: 8px 14px; text-align: right; width: 105px;">No of Days</th>
+                  <th style="padding: 8px 14px; text-align: right; width: 115px;">Rate</th>
+                  <th style="padding: 8px 14px; text-align: right; width: 115px; border-top-right-radius: 3px; border-bottom-right-radius: 3px;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid #d1d5db; font-size: 13px; height: 46px;">
+                  <td style="padding: 12px 14px; text-align: center; color: #111827;">1</td>
+                  <td style="padding: 12px 14px; font-weight: 600; color: #111827;">${cleanDesc}</td>
+                  <td style="padding: 12px 14px; text-align: right; color: #111827;">${days.toFixed(2)}</td>
+                  <td style="padding: 12px 14px; text-align: right; color: #111827;">${formattedRate}</td>
+                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedTotal}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 30px;">
+              <div style="width: 280px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;">
+                  <span style="font-weight: 600;">Sub Total</span>
+                  <span style="font-weight: 700; color: #111827;">${formattedSubTotal}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;">
+                  <span style="font-weight: 600;">Discount</span>
+                  <span style="font-weight: 700; color: #111827;">(-) 0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f3f4f6; padding: 10px 14px; border-radius: 4px; margin-top: 4px;">
+                  <span style="font-size: 13.5px; font-weight: 800; color: #111827;">Total</span>
+                  <span style="font-size: 14.5px; font-weight: 800; color: #111827;">LKR ${formattedTotal}</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 90px; margin-bottom: 35px; font-size: 14px; font-weight: 600; color: #374151;">
+              Thanks for choosing us!....
+            </div>
+          </div>
+
+          <div style="width: 100%; position: relative; flex-shrink: 0;">
+            <div style="text-align: right; padding-right: 52px; font-size: 11px; color: #6b7280; margin-bottom: 5px;">1</div>
+            <div style="width: 100%; height: 28px; line-height: 0; overflow: hidden;">
+              <img src="invoice-footer.png" alt="Footer Banner" style="width: 100%; height: 28px; object-fit: fill; display: block;" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSoundInvoiceModal() {
+      const modal = document.getElementById('soundInvoiceModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     // Order Tracking Lookup
