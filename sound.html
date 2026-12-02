@@ -507,11 +507,11 @@
               <div class="flex items-baseline justify-between">
                 <div>
                   <span class="text-xs text-slate-400">Speaker Only:</span>
-                  <div class="text-xl font-black text-slate-900 dark:text-white">Rs. 4,000 <span class="text-xs font-normal text-slate-500">/ day</span></div>
+                  <div class="text-xl font-black text-slate-900 dark:text-white"><span id="soundPricePartyboxSolo">Rs. 4,000</span> <span class="text-xs font-normal text-slate-500">/ day</span></div>
                 </div>
                 <div class="text-right">
                   <span class="text-[10px] text-orange-600 dark:text-orange-400 font-bold uppercase">With Dual Mics:</span>
-                  <div class="text-base font-black text-orange-600 dark:text-orange-400">Rs. 5,000 <span class="text-xs font-normal text-slate-400">/ day</span></div>
+                  <div class="text-base font-black text-orange-600 dark:text-orange-400"><span id="soundPricePartyboxCombo">Rs. 5,000</span> <span class="text-xs font-normal text-slate-400">/ day</span></div>
                 </div>
               </div>
 
@@ -591,7 +591,7 @@
               <div class="flex items-baseline justify-between">
                 <div>
                   <span class="text-xs text-slate-400">Dual Mics Only:</span>
-                  <div class="text-xl font-black text-slate-900 dark:text-white">Rs. 2,000 <span class="text-xs font-normal text-slate-500">/ day</span></div>
+                  <div class="text-xl font-black text-slate-900 dark:text-white"><span id="soundPriceMicOnly">Rs. 2,000</span> <span class="text-xs font-normal text-slate-500">/ day</span></div>
                 </div>
                 <div class="text-right">
                   <span class="text-[10px] text-emerald-600 font-bold uppercase">Ready for Karaoke</span>
@@ -706,7 +706,7 @@
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-orange-600/20 border border-orange-500/40">
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-2xl font-black text-white">Rs. 5,000</span>
+              <span id="soundPriceComboBanner" class="text-2xl font-black text-white">Rs. 5,000</span>
               <span class="text-xs text-slate-300">/ day</span>
               <span class="text-xs text-amber-300 line-through">Rs. 6,000</span>
               <span class="px-2 py-0.5 rounded bg-emerald-500 text-white font-bold text-[10px]">SAVE RS. 1,000</span>
@@ -1765,7 +1765,7 @@
         } else if (isComboAvail) {
           heroBtn.disabled = false;
           heroBtn.className = 'px-6 py-3 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition cursor-pointer';
-          heroBtn.textContent = 'Book Combo (Rs. 5,000/day) →';
+          heroBtn.textContent = `Book Combo (Rs. ${Number(SOUND_RATES['jbl-partybox-320-combo'].daily).toLocaleString('en-LK')}/day) →`;
           heroBtn.onclick = () => openSoundReserveModal('jbl-partybox-320-combo');
         } else {
           heroBtn.disabled = true;
@@ -1792,6 +1792,7 @@
           const iData = await invRes.json();
           if (Array.isArray(iData)) {
             _soundInventory = iData;
+            applyCloudSoundPrices();
           }
         }
         renderSoundCatalogAvailability();
@@ -1799,6 +1800,30 @@
       } catch (err) {
         console.warn('Firebase sound sync warning:', err);
       }
+    }
+
+    function applyCloudSoundPrices() {
+      if (!Array.isArray(_soundInventory)) return;
+      const pb = _soundInventory.find(i => i && i.id === 'jbl-partybox-320');
+      const mc = _soundInventory.find(i => i && i.id === 'jbl-wireless-mic');
+      if (pb && pb.dailyRateLkr) {
+        SOUND_RATES['jbl-partybox-320-solo'].daily = Number(pb.dailyRateLkr);
+        const el = document.getElementById('soundPricePartyboxSolo');
+        if (el) el.textContent = 'Rs. ' + Number(pb.dailyRateLkr).toLocaleString('en-LK');
+      }
+      if (pb && pb.comboRateLkr) {
+        SOUND_RATES['jbl-partybox-320-combo'].daily = Number(pb.comboRateLkr);
+        const el1 = document.getElementById('soundPricePartyboxCombo');
+        const el2 = document.getElementById('soundPriceComboBanner');
+        if (el1) el1.textContent = 'Rs. ' + Number(pb.comboRateLkr).toLocaleString('en-LK');
+        if (el2) el2.textContent = 'Rs. ' + Number(pb.comboRateLkr).toLocaleString('en-LK');
+      }
+      if (mc && mc.dailyRateLkr) {
+        SOUND_RATES['jbl-dual-mics-only'].daily = Number(mc.dailyRateLkr);
+        const el = document.getElementById('soundPriceMicOnly');
+        if (el) el.textContent = 'Rs. ' + Number(mc.dailyRateLkr).toLocaleString('en-LK');
+      }
+      updateSoundModalPrice();
     }
 
     function getActiveBookingsForSoundPackage(packageKey) {

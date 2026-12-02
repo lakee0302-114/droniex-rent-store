@@ -2094,8 +2094,9 @@
                 localItem.activeOrderId = ci.activeOrderId;
                 changed = true;
               }
-              if (ci.dailyRateLkr && localItem.dailyRateLkr !== ci.dailyRateLkr) {
+              if (ci.dailyRateLkr && localItem.dailyRateLkr !== Number(ci.dailyRateLkr)) {
                 localItem.dailyRateLkr = Number(ci.dailyRateLkr);
+                if (!ci.pack2DaysLkr) localItem.pack2DaysLkr = Number(ci.dailyRateLkr) * 2;
                 changed = true;
               }
               if (ci.pack2DaysLkr && localItem.pack2DaysLkr !== ci.pack2DaysLkr) {
