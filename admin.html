@@ -818,11 +818,11 @@
 
     let _adminBookings = [];
     const DEFAULT_ADMIN_ITEMS = [
-      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000 },
-      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200 },
-      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800 },
-      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 4000, comboRateLkr: 5000 },
-      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000 }
+      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 20000, pack7DaysLkr: 65000 },
+      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200, pack2DaysLkr: 2200, pack7DaysLkr: 6000 },
+      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
+      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 4000, pack2DaysLkr: 8000, pack7DaysLkr: 28000, comboRateLkr: 5000 },
+      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000, pack2DaysLkr: 4000, pack7DaysLkr: 14000 }
     ];
     let _adminItems = DEFAULT_ADMIN_ITEMS.map(it => ({ ...it }));
 
@@ -1698,14 +1698,17 @@
         const isAvail = Boolean(it.available);
         const defItem = DEFAULT_ADMIN_ITEMS.find(d => d.id === it.id) || {};
         const rateVal = Number(it.dailyRateLkr || defItem.dailyRateLkr || 0);
+        const pack2Val = Number(it.pack2DaysLkr || defItem.pack2DaysLkr || (rateVal * 2));
+        const pack7Val = Number(it.pack7DaysLkr || defItem.pack7DaysLkr || (rateVal * 7));
         const isPartybox = it.id === 'jbl-partybox-320';
         const comboVal = isPartybox ? Number(it.comboRateLkr || defItem.comboRateLkr || 5000) : 0;
+        const safeTitle = String(it.title || '').replace(/"/g, '&quot;');
         return `
           <div class="p-3 rounded-xl bg-slate-900 border ${isAvail ? 'border-emerald-900/50' : 'border-amber-800/80'} space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="font-bold text-white text-xs">${it.title}</div>
-                <div class="text-[10px] ${isAvail ? 'text-emerald-400' : 'text-amber-400'} font-semibold mt-0.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <input id="adminTitle_${it.id}" type="text" value="${safeTitle}" class="w-full px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-700/80 text-white font-bold text-xs focus:outline-none focus:border-blue-500" title="Edit equipment name" />
+                <div class="text-[10px] ${isAvail ? 'text-emerald-400' : 'text-amber-400'} font-semibold mt-1">
                   ${isAvail ? '🟢 Available on Store' : ('🔒 Reserved · Out (' + (it.reservedUntilDate || 'Active') + ')')}
                 </div>
               </div>
@@ -1718,14 +1721,28 @@
                 ${isAvail ? 'Lock Out' : 'Unlock Now'}
               </button>
             </div>
-            <div class="pt-2 border-t border-slate-800/90 flex flex-wrap items-center gap-2 text-[11px]">
-              <label class="text-slate-400 font-semibold">Rs./day:</label>
-              <input id="adminPrice_${it.id}" type="number" min="0" step="50" value="${rateVal}" class="w-24 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono font-bold text-xs focus:outline-none focus:border-blue-500" />
+            <div class="pt-2 border-t border-slate-800/90 grid grid-cols-3 gap-1.5 text-[10px]">
+              <div>
+                <label class="block text-slate-400 font-semibold mb-0.5">Day 1</label>
+                <input id="adminPrice_${it.id}" type="number" min="0" step="50" value="${rateVal}" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono font-bold text-xs focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-semibold mb-0.5">Day 2</label>
+                <input id="adminPack2_${it.id}" type="number" min="0" step="50" value="${pack2Val}" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sky-300 font-mono font-bold text-xs focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-semibold mb-0.5">Day 7</label>
+                <input id="adminPack7_${it.id}" type="number" min="0" step="50" value="${pack7Val}" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-300 font-mono font-bold text-xs focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
               ${isPartybox ? `
-                <label class="text-slate-400 font-semibold ml-1">Combo:</label>
-                <input id="adminComboPrice_${it.id}" type="number" min="0" step="50" value="${comboVal}" class="w-24 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-orange-400 font-mono font-bold text-xs focus:outline-none focus:border-orange-500" />
-              ` : ''}
-              <button type="button" onclick="adminSaveItemPrice('${it.id}')" class="ml-auto px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer transition">💾 Save Price</button>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <label class="text-slate-400 font-semibold">Combo:</label>
+                  <input id="adminComboPrice_${it.id}" type="number" min="0" step="50" value="${comboVal}" class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-orange-400 font-mono font-bold text-xs focus:outline-none focus:border-orange-500" />
+                </div>
+              ` : '<div></div>'}
+              <button type="button" onclick="adminSaveItemPrice('${it.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer transition">💾 Save</button>
             </div>
           </div>
         `;
@@ -1735,13 +1752,29 @@
     async function adminSaveItemPrice(itemId) {
       const it = _adminItems.find(i => i.id === itemId);
       if (!it) return;
+      const titleInput = document.getElementById('adminTitle_' + itemId);
       const priceInput = document.getElementById('adminPrice_' + itemId);
+      const pack2Input = document.getElementById('adminPack2_' + itemId);
+      const pack7Input = document.getElementById('adminPack7_' + itemId);
+
+      const newTitle = titleInput ? titleInput.value.trim() : '';
       const newRate = Number(priceInput ? priceInput.value : 0);
-      if (!newRate || newRate < 0) {
-        showToast('Please enter a valid daily rate.');
+      const newPack2 = Number(pack2Input ? pack2Input.value : 0);
+      const newPack7 = Number(pack7Input ? pack7Input.value : 0);
+
+      if (!newTitle) {
+        showToast('Please enter a valid equipment name.');
         return;
       }
+      if (!newRate || newRate < 0) {
+        showToast('Please enter a valid Day 1 rate.');
+        return;
+      }
+
+      it.title = newTitle;
       it.dailyRateLkr = newRate;
+      if (newPack2 > 0) it.pack2DaysLkr = newPack2;
+      if (newPack7 > 0) it.pack7DaysLkr = newPack7;
       if (itemId === 'jbl-partybox-320') {
         const comboInput = document.getElementById('adminComboPrice_' + itemId);
         const newCombo = Number(comboInput ? comboInput.value : 0);
@@ -1749,7 +1782,7 @@
       }
       await syncAdminInventoryToCloud();
       renderDashboard();
-      showToast(`Price updated for ${it.title}: Rs. ${newRate.toLocaleString('en-LK')}/day`);
+      showToast(`Saved ${it.title}: Day 1 Rs. ${newRate.toLocaleString('en-LK')}`);
     }
 
     async function adminToggleItemAvailability(itemId) {

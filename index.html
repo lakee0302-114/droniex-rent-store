@@ -2094,6 +2094,10 @@
                 localItem.activeOrderId = ci.activeOrderId;
                 changed = true;
               }
+              if (ci.title && localItem.title !== ci.title) {
+                localItem.title = String(ci.title);
+                changed = true;
+              }
               if (ci.dailyRateLkr && localItem.dailyRateLkr !== Number(ci.dailyRateLkr)) {
                 localItem.dailyRateLkr = Number(ci.dailyRateLkr);
                 if (!ci.pack2DaysLkr) localItem.pack2DaysLkr = Number(ci.dailyRateLkr) * 2;
@@ -5294,7 +5298,11 @@
                   localItem.activeOrderId = ci.activeOrderId;
                   changed = true;
                 }
-                if (ci.dailyRateLkr && localItem.dailyRateLkr !== ci.dailyRateLkr) {
+                if (ci.title && localItem.title !== ci.title) {
+                  localItem.title = String(ci.title);
+                  changed = true;
+                }
+                if (ci.dailyRateLkr && localItem.dailyRateLkr !== Number(ci.dailyRateLkr)) {
                   localItem.dailyRateLkr = Number(ci.dailyRateLkr);
                   changed = true;
                 }
