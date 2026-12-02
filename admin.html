@@ -8,7 +8,7 @@
   <link rel="icon" type="image/jpeg" href="droniex-logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -53,6 +53,10 @@
       }
       .no-print {
         display: none !important;
+      }
+      [contenteditable] {
+        outline: none !important;
+        background: transparent !important;
       }
       #adminGateScreen,
       #appHeader,
@@ -621,15 +625,19 @@
        ========================================================================= -->
   <div id="slipModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div id="slipModalContainer" class="relative bg-white text-slate-900 rounded-2xl max-w-3xl w-full flex flex-col shadow-2xl overflow-hidden my-auto border border-slate-700/30">
-      <div class="flex items-center justify-between border-b border-slate-200 px-4 sm:px-6 py-3 bg-slate-100 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 sm:px-6 py-3 bg-slate-100 no-print">
         <div class="flex items-center gap-2">
           <span class="text-base">📄</span>
-          <span class="font-bold text-sm text-slate-800">Official DronieX Tax Invoice &amp; Rental Agreement</span>
+          <span id="slipModalHeaderTitle" class="font-bold text-sm text-slate-800">Official DronieX Tax Invoice &amp; Rental Agreement</span>
+        </div>
+        <div id="slipModeTabs" class="hidden items-center gap-1 bg-slate-200/80 p-1 rounded-xl">
+          <button type="button" id="btnSlipTabInvoice" onclick="switchSlipMode('invoice')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs">📄 Invoice</button>
+          <button type="button" id="btnSlipTabAgreement" onclick="switchSlipMode('agreement')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">📝 Gimbal Agreement</button>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
             <span>🖨️</span>
-            <span>Print Invoice</span>
+            <span id="slipPrintBtnLabel">Print Invoice</span>
           </button>
           <button type="button" onclick="closeSlipModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-sm font-bold transition cursor-pointer" title="Close">✕</button>
         </div>
@@ -1652,6 +1660,7 @@
             const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
             const gearLower = (b.itemsSummary || b.equipmentTitle || b.gear || '').toLowerCase();
             const isSound = gearLower.includes('partybox') || gearLower.includes('jbl') || gearLower.includes('mic') || gearLower.includes('speaker') || gearLower.includes('sound');
+            const isGimbal = b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || gearLower.includes('osmo mobile') || gearLower.includes('gimbal');
 
             return `
               <tr class="hover:bg-slate-800/50 transition">
@@ -1693,7 +1702,8 @@
                 <td class="py-3 px-3 whitespace-nowrap">
                   <div class="flex items-center gap-1.5">
                     <button type="button" onclick="sendCustomerThankYouWhatsApp('${b.orderId}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer" title="Send WhatsApp Reply">💬 WA</button>
-                    <button type="button" onclick="openSlipModal('${b.orderId}')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer" title="View Agreement Slip">📄</button>
+                    <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer" title="View Tax Invoice">📄</button>
+                    ${isGimbal ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer" title="Print Mobile Gimbal Rental Agreement">📝 Agreement</button>` : ''}
                     <button type="button" onclick="toggleOrderStatus('${b.orderId}')" class="px-2 py-1 rounded text-[10px] font-bold ${isP ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'} cursor-pointer">
                       ${isP ? '✓ Return' : '🔒 Pickup'}
                     </button>
@@ -1716,6 +1726,7 @@
             const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
             const gearLower = (b.itemsSummary || b.equipmentTitle || b.gear || '').toLowerCase();
             const isSound = gearLower.includes('partybox') || gearLower.includes('jbl') || gearLower.includes('mic') || gearLower.includes('speaker') || gearLower.includes('sound');
+            const isGimbal = b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || gearLower.includes('osmo mobile') || gearLower.includes('gimbal');
 
             return `
               <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 shadow-md">
@@ -1769,10 +1780,13 @@
                 </div>
 
                 <!-- Quick Action Buttons -->
-                <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                  <button type="button" onclick="openSlipModal('${b.orderId}')" class="py-1.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
-                    <span>📄 Slip</span>
+                <div class="grid ${isGimbal ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 pt-0.5">
+                  <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="py-1.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
+                    <span>📄 Invoice</span>
                   </button>
+                  ${isGimbal ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="py-1.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
+                    <span>📝 Agreement</span>
+                  </button>` : ''}
                   <button type="button" onclick="toggleOrderStatus('${b.orderId}')" class="py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition ${isP ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'}">
                     <span>${isP ? '✓ Return' : '🔒 Pickup'}</span>
                   </button>
@@ -2132,14 +2146,276 @@
       return clean;
     }
 
+    let _activeSlipOrderId = null;
+    let _activeSlipMode = 'invoice';
+
+    function isGimbalBooking(b) {
+      if (!b) return false;
+      const s = (b.itemsSummary || b.packageName || b.equipmentTitle || '').toLowerCase();
+      return b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || s.includes('osmo mobile') || s.includes('gimbal');
+    }
+
+    function switchSlipMode(mode) {
+      if (!_activeSlipOrderId) return;
+      openSlipModal(_activeSlipOrderId, mode);
+    }
+
+    function toggleGimbalAgreementCheckbox(el) {
+      const box = el.querySelector('.gimbal-chk-box');
+      if (!box) return;
+      const checked = box.dataset.checked === '1';
+      box.dataset.checked = checked ? '0' : '1';
+      box.innerHTML = checked ? '' : '✓';
+      box.style.background = checked ? '#ffffff' : '#111827';
+      box.style.color = '#ffffff';
+    }
+
+    function renderGimbalAgreementSlip(b) {
+      const orderIdClean = (b.orderId || '').replace(/^#\s*/, '') || 'DRX-0001';
+      let pDate = b.pickupDate;
+      let rDate = b.returnDate;
+      if (!pDate && b.schedule) {
+        const match = b.schedule.match(/(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})/);
+        if (match) { pDate = match[1]; rDate = match[2]; }
+      }
+      const formattedIssuedDate = formatInvoiceDate(pDate || b.createdAt);
+      const formattedDateOut = formatInvoiceDate(pDate);
+      const formattedDateIn = formatInvoiceDate(rDate || pDate);
+
+      const summaryLower = (b.itemsSummary || b.packageName || b.equipmentTitle || '').toLowerCase();
+      const isSE = b.itemId === 'dji-osmo-mobile-se' || summaryLower.includes('osmo mobile se') || summaryLower.includes('mobile se');
+      const is7P = b.itemId === 'dji-osmo-mobile-7p' || summaryLower.includes('osmo mobile 7p') || summaryLower.includes('mobile 7p');
+
+      const total = Number(b.totalLkr || 0);
+      const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
+      const advFee = b.advanceFee || b.depositLkr || '';
+      const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
+
+      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      return `
+        <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif; color: #111827; padding: 13mm 15mm 11mm 15mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+          <div>
+            <!-- HEADER -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #111827; padding-bottom: 10px;">
+              <div>
+                <img src="invoice-logo.png" alt="DronieX" style="height: 44px; width: auto; object-fit: contain; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <div style="display: none; font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #111827; line-height: 1;">DRONIEX<sup style="font-size: 10px;">©</sup></div>
+                <div style="font-size: 8.5px; color: #4b5563; margin-top: 2px; font-weight: 600;">Lakditha Abeysinghe</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 19px; font-weight: 900; letter-spacing: 0.5px; color: #111827; text-transform: uppercase;">MOBILE GIMBAL RENTAL AGREEMENT</div>
+              </div>
+            </div>
+
+            <!-- AGREEMENT NO & DATE ISSUED BAR -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 0 12px 0; border-bottom: 1px solid #d1d5db; margin-bottom: 14px; font-size: 10.5px;">
+              <div style="display: flex; align-items: center; gap: 22px;">
+                <div>
+                  <span style="color: #4b5563; font-weight: 600;">Agreement No:</span>
+                  <span contenteditable="true" style="font-weight: 800; color: #111827; border-bottom: 1px solid #6b7280; padding: 0 6px; min-width: 85px; display: inline-block;">${esc(orderIdClean)}</span>
+                </div>
+                <div>
+                  <span style="color: #4b5563; font-weight: 600;">Date Issued:</span>
+                  <span contenteditable="true" style="font-weight: 800; color: #111827; border-bottom: 1px solid #6b7280; padding: 0 6px; min-width: 95px; display: inline-block;">${esc(formattedIssuedDate)}</span>
+                </div>
+              </div>
+              <div style="background: #111827; color: #ffffff; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; padding: 4px 10px; text-transform: uppercase;">OFFICIAL DOCUMENT</div>
+            </div>
+
+            <!-- CLIENT INFORMATION -->
+            <div style="margin-bottom: 14px;">
+              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 9px;">CLIENT INFORMATION</div>
+
+              <div style="margin-bottom: 7px;">
+                <div style="font-size: 9.5px; font-weight: 800; color: #111827; text-transform: uppercase;">FULL NAME</div>
+                <div style="font-size: 8.5px; color: #6b7280; margin-bottom: 2px;">සම්පූර්ණ නම</div>
+                <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11.5px; font-weight: 700; min-height: 18px; padding: 1px 2px;">${esc(b.customerName || '')}</div>
+              </div>
+
+              <div style="margin-bottom: 7px;">
+                <div style="font-size: 9.5px; font-weight: 800; color: #111827; text-transform: uppercase;">NIC / PASSPORT NO.</div>
+                <div style="font-size: 8.5px; color: #6b7280; margin-bottom: 2px;">ජා.හැ. / ගමන්බලපත්‍ර අංකය</div>
+                <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11.5px; font-weight: 700; min-height: 18px; padding: 1px 2px;">${esc(b.nic || '')}</div>
+              </div>
+
+              <div style="margin-bottom: 7px;">
+                <div style="font-size: 9.5px; font-weight: 800; color: #111827; text-transform: uppercase;">MOBILE NUMBER</div>
+                <div style="font-size: 8.5px; color: #6b7280; margin-bottom: 2px;">දුරකථන අංකය</div>
+                <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11.5px; font-weight: 700; min-height: 18px; padding: 1px 2px;">${esc(b.phone || b.whatsapp || '')}</div>
+              </div>
+
+              <div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #111827; text-transform: uppercase;">ADDRESS</div>
+                <div style="font-size: 8.5px; color: #6b7280; margin-bottom: 2px;">ලිපිනය</div>
+                <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 600; min-height: 18px; padding: 1px 2px;">${esc(b.address || '')}</div>
+              </div>
+            </div>
+
+            <!-- RENTAL DETAILS -->
+            <div style="margin-bottom: 14px;">
+              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 7px;">RENTAL DETAILS</div>
+
+              <div style="font-size: 9.5px; font-weight: 800; color: #111827; text-transform: uppercase; margin-bottom: 6px;">
+                EQUIPMENT RENTED <span style="font-weight: 500; color: #6b7280; text-transform: none; font-style: italic; margin-left: 6px;">tick the rented device</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.8px solid #111827; padding: 9px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                  <span class="gimbal-chk-box" data-checked="${isSE ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; flex-shrink: 0; background: ${isSE ? '#111827' : '#ffffff'}; color: #ffffff;">${isSE ? '✓' : ''}</span>
+                  <span style="font-size: 11.5px; font-weight: 900; letter-spacing: 0.3px;">DJI OSMO MOBILE SE</span>
+                </div>
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.8px solid #111827; padding: 9px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                  <span class="gimbal-chk-box" data-checked="${is7P ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; flex-shrink: 0; background: ${is7P ? '#111827' : '#ffffff'}; color: #ffffff;">${is7P ? '✓' : ''}</span>
+                  <span style="font-size: 11.5px; font-weight: 900; letter-spacing: 0.3px;">DJI OSMO MOBILE 7P</span>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px;">
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">DATE OUT</div>
+                  <div style="font-size: 8px; color: #6b7280;">ගෙනයන දිනය</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(formattedDateOut)}</div>
+                </div>
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">TIME OUT</div>
+                  <div style="font-size: 8px; color: #6b7280;">ගෙනයන වේලාව</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(b.pickupTime || '')}</div>
+                </div>
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">DATE IN (RETURN)</div>
+                  <div style="font-size: 8px; color: #6b7280;">ආපසු දෙන දිනය</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(formattedDateIn)}</div>
+                </div>
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">TIME IN</div>
+                  <div style="font-size: 8px; color: #6b7280;">ආපසු දෙන වේලාව</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(b.returnTime || '')}</div>
+                </div>
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">RENTAL FEE (LKR)</div>
+                  <div style="font-size: 8px; color: #6b7280;">කුළී ගාස්තුව</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(formattedFee)}</div>
+                </div>
+                <div>
+                  <div style="font-size: 9px; font-weight: 800; color: #111827; text-transform: uppercase;">ADVANCE FEE (LKR)</div>
+                  <div style="font-size: 8px; color: #6b7280;">අත්තිකාරම් ගාස්තුව</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px;">${esc(formattedAdv)}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TERMS & CONDITIONS -->
+            <div style="margin-bottom: 14px;">
+              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 12.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                TERMS &amp; CONDITIONS <span style="font-weight: 600; font-size: 10.5px; color: #4b5563; text-transform: none;">/ නියම සහ කොන්දේසි</span>
+              </div>
+
+              <div style="background: #f9fafb; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 9px 12px; font-size: 9px; line-height: 1.45; space-y: 6px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 7px;">
+                  <div style="font-weight: 900; font-size: 10px; color: #4b5563; min-width: 16px;">01</div>
+                  <div>
+                    <div><strong>Liability for Damages:</strong> The client is fully responsible for any damage, loss, or malfunction occurring during the rental period. All repair or replacement costs must be borne entirely by the client.</div>
+                    <div style="color: #4b5563; margin-top: 1px;">හානි සඳහා වගකීම: කුලියට ගෙන ඇති කාලය තුළ උපකරණයට සිදුවන හානිය, නැතිවීම හෝ දෝෂයක් සම්බන්ධව සේවාදායකයා සම්පූර්ණ වගකීම දරයි. අලුත්වැඩියා හෝ ප්‍රතිස්ථාපන පිරිවැය සේවාදායකයා විසින් දැරිය යුතුය.</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 7px;">
+                  <div style="font-weight: 900; font-size: 10px; color: #4b5563; min-width: 16px;">02</div>
+                  <div>
+                    <div><strong>Return Condition:</strong> Equipment must be returned clean and fully functional, in the exact condition as received, by the agreed return date and time.</div>
+                    <div style="color: #4b5563; margin-top: 1px;">ආපසු දීමේ තත්ත්වය: උපකරණය ලැබූ ආකාරයටම, පිරිසිදුව හා සම්පූර්ණ ක්‍රියාකාරී ස්ථිතියෙන් ගිවිස ගත් දිනයට හා වේලාවට ආපසු ගෙනෙන්න ඕනෑ.</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 7px;">
+                  <div style="font-weight: 900; font-size: 10px; color: #4b5563; min-width: 16px;">03</div>
+                  <div>
+                    <div><strong>Late Return:</strong> Failure to return equipment on time will result in additional charges per hour/day. DronieX reserves the right to take legal action for non-return.</div>
+                    <div style="color: #4b5563; margin-top: 1px;">ප්‍රමාද ආපසු දීම: නියමිත කාලයට ආපසු නොදෙන්නේ නම් පැය/දිනය අනුව අමතර ගාස්තු අය කෙරේ. ආපසු නොදෙන්නේ නම් නෛතික ක්‍රියාමාර්ග ගැනීමට DronieX හට අයිතිය ඇත.</div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                  <div style="font-weight: 900; font-size: 10px; color: #4b5563; min-width: 16px;">04</div>
+                  <div>
+                    <div><strong>Agreement:</strong> By signing below, the client confirms they have read, understood, and fully agreed to all terms stated in this document.</div>
+                    <div style="color: #4b5563; margin-top: 1px;">එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ ව ඇති බව තහවුරු කරයි.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIGNATURES & FOOTER -->
+          <div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-bottom: 16px; padding-top: 16px;">
+              <div>
+                <div style="border-top: 1.5px solid #111827; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase;">CLIENT SIGNATURE</div>
+                <div style="font-size: 8.5px; color: #6b7280;">සේවාලාභී අත්සන</div>
+                <div style="font-size: 8.5px; color: #4b5563; margin-top: 6px;">Date / දිනය: ___________________________</div>
+              </div>
+              <div>
+                <div style="border-top: 1.5px solid #111827; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase;">AUTHORIZED SIGNATURE — DRONIEX</div>
+                <div style="font-size: 8.5px; color: #6b7280;">බලයලත් අත්සන — DronieX</div>
+                <div style="font-size: 8.5px; color: #4b5563; margin-top: 6px;">Date / දිනය: ___________________________</div>
+              </div>
+            </div>
+
+            <div style="border-top: 1px solid #d1d5db; padding-top: 7px; display: flex; justify-content: space-between; align-items: center; font-size: 8.5px; color: #4b5563;">
+              <div style="font-weight: 900; color: #111827; letter-spacing: 0.8px;">DRONIEX ©</div>
+              <div>Lakditha Abeysinghe &nbsp;|&nbsp; DronieX Photography &amp; Videography</div>
+              <div style="font-style: italic; color: #6b7280;">Thank you for choosing DronieX!</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // Rental Slip Modal (Official DronieX Tax Invoice Template)
-    function openSlipModal(orderId) {
+    function openSlipModal(orderId, mode = 'invoice') {
       const b = _adminBookings.find(item => item.orderId === orderId);
       if (!b) return;
 
       const modal = document.getElementById('slipModal');
       const content = document.getElementById('slipContent');
       if (!modal || !content) return;
+
+      const gimbal = isGimbalBooking(b);
+      _activeSlipOrderId = orderId;
+      _activeSlipMode = (gimbal && mode === 'agreement') ? 'agreement' : 'invoice';
+
+      const tabsEl = document.getElementById('slipModeTabs');
+      const tabInv = document.getElementById('btnSlipTabInvoice');
+      const tabAgr = document.getElementById('btnSlipTabAgreement');
+      const headerTitle = document.getElementById('slipModalHeaderTitle');
+      const printLabel = document.getElementById('slipPrintBtnLabel');
+
+      if (tabsEl) {
+        if (gimbal) {
+          tabsEl.classList.remove('hidden');
+          tabsEl.classList.add('flex');
+        } else {
+          tabsEl.classList.add('hidden');
+          tabsEl.classList.remove('flex');
+        }
+      }
+
+      if (_activeSlipMode === 'agreement') {
+        if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        if (tabAgr) tabAgr.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs';
+        if (headerTitle) headerTitle.textContent = 'Mobile Gimbal Rental Agreement';
+        if (printLabel) printLabel.textContent = 'Print Agreement';
+        content.innerHTML = renderGimbalAgreementSlip(b);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      } else {
+        if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs';
+        if (tabAgr) tabAgr.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        if (headerTitle) headerTitle.textContent = 'Official DronieX Tax Invoice & Rental Agreement';
+        if (printLabel) printLabel.textContent = 'Print Invoice';
+      }
 
       // Use the exact Order ID for the invoice identifier
       const orderIdClean = (b.orderId || '').replace(/^#\s*/, '') || 'DRX-0001';
