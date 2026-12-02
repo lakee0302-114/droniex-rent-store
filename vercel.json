@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",
@@ -41,19 +42,6 @@
           "value": "text/plain; charset=utf-8"
         }
       ]
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "droniex-rent-store.vercel.app"
-        }
-      ],
-      "destination": "https://droniex.vercel.app/:path*",
-      "permanent": true
     }
   ],
   "rewrites": [
