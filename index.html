@@ -2068,8 +2068,8 @@
 
     async function firebaseFetchInventoryFromCloud() {
       try {
-        const url = FIREBASE_CONFIG.databaseURL + '/inventory.json';
-        const res = await fetch(url);
+        const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
         const cloudItems = await res.json();
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
@@ -2107,9 +2107,16 @@
                 localItem.pack2DaysLkr = Number(ci.pack2DaysLkr);
                 changed = true;
               }
-              if (ci.pack7DaysLkr && localItem.pack7DaysLkr !== ci.pack7DaysLkr) {
+              if (ci.pack7DaysLkr && localItem.pack7DaysLkr !== Number(ci.pack7DaysLkr)) {
                 localItem.pack7DaysLkr = Number(ci.pack7DaysLkr);
                 changed = true;
+              }
+              if (Array.isArray(localItem.packages)) {
+                localItem.packages.forEach(pk => {
+                  if (pk.days === 1) pk.priceLkr = Number(localItem.dailyRateLkr);
+                  else if (pk.days === 2) pk.priceLkr = Number(localItem.pack2DaysLkr || (localItem.dailyRateLkr * 2));
+                  else if (pk.days === 7) pk.priceLkr = Number(localItem.pack7DaysLkr || (localItem.dailyRateLkr * 7));
+                });
               }
             }
           });
@@ -2119,6 +2126,7 @@
             renderCatalog();
             renderCategoryPills();
             renderAdminRateTable();
+            populateReservationItemSelect();
             populateContractItemSelect();
             renderLegalAgreement();
           }
@@ -5269,8 +5277,8 @@
     async function checkRealtimeInventoryUpdate() {
       if (document.hidden) return;
       try {
-        const url = FIREBASE_CONFIG.databaseURL + '/inventory.json';
-        const res = await fetch(url);
+        const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const cloudItems = await res.json();
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
@@ -5310,10 +5318,17 @@
                   localItem.pack2DaysLkr = Number(ci.pack2DaysLkr);
                   changed = true;
                 }
-                if (ci.pack7DaysLkr && localItem.pack7DaysLkr !== ci.pack7DaysLkr) {
+                if (ci.pack7DaysLkr && localItem.pack7DaysLkr !== Number(ci.pack7DaysLkr)) {
                   localItem.pack7DaysLkr = Number(ci.pack7DaysLkr);
                   changed = true;
                 }
+              if (Array.isArray(localItem.packages)) {
+                localItem.packages.forEach(pk => {
+                  if (pk.days === 1) pk.priceLkr = Number(localItem.dailyRateLkr);
+                  else if (pk.days === 2) pk.priceLkr = Number(localItem.pack2DaysLkr || (localItem.dailyRateLkr * 2));
+                  else if (pk.days === 7) pk.priceLkr = Number(localItem.pack7DaysLkr || (localItem.dailyRateLkr * 7));
+                });
+              }
               }
             });
 
@@ -5322,6 +5337,7 @@
               renderCatalog();
               renderCategoryPills();
               renderAdminRateTable();
+              populateReservationItemSelect();
               populateContractItemSelect();
               renderLegalAgreement();
               console.log('⚡ Real-time Cloud Update: Inventory synced live without refresh!');
