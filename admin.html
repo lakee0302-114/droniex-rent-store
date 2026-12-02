@@ -621,6 +621,81 @@
   </div>
 
   <!-- =========================================================================
+       MODAL: EDIT RESERVATION DETAILS
+       ========================================================================= -->
+  <div id="editOrderModal" onclick="if (event.target === this) closeEditOrderModal();" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-3.5 bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <span class="text-base">✏️</span>
+          <span class="font-bold text-sm text-white">Edit Reservation — <span id="editOrdHeaderId" class="font-mono text-blue-400"></span></span>
+        </div>
+        <button type="button" onclick="closeEditOrderModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveEditedOrder(event)" class="p-5 space-y-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Customer Name *</label>
+            <input id="editOrdName" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">NIC / Passport No.</label>
+            <input id="editOrdNic" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Phone Number *</label>
+            <input id="editOrdPhone" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">WhatsApp Number</label>
+            <input id="editOrdWa" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Email</label>
+            <input id="editOrdEmail" type="email" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Address</label>
+            <input id="editOrdAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Equipment / Package *</label>
+            <input id="editOrdEquipment" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Pickup Date</label>
+            <input id="editOrdPickupDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Return Date</label>
+            <input id="editOrdReturnDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Time Out</label>
+            <input id="editOrdTimeOut" type="text" placeholder="e.g. 09:30 AM" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Time In</label>
+            <input id="editOrdTimeIn" type="text" placeholder="e.g. 06:00 PM" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Total Amount (LKR) *</label>
+            <input id="editOrdTotal" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-400 font-bold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Advance Fee (LKR)</label>
+            <input id="editOrdAdvance" type="number" min="0" step="50" placeholder="e.g. 2000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeEditOrderModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm cursor-pointer transition">✓ Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL: OFFICIAL DRONIEX TAX INVOICE & RENTAL AGREEMENT
        ========================================================================= -->
   <div id="slipModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
@@ -1781,6 +1856,7 @@
                 <td class="py-3 px-3 whitespace-nowrap">
                   <div class="flex items-center gap-1.5">
                     <button type="button" onclick="sendCustomerThankYouWhatsApp('${b.orderId}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer" title="Send WhatsApp Reply">💬 WA</button>
+                    <button type="button" onclick="openEditOrderModal('${b.orderId}')" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer" title="Edit Reservation">✏️ Edit</button>
                     <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer" title="View Tax Invoice">📄</button>
                     ${isGimbal ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer" title="Print Mobile Gimbal Rental Agreement">📝 Agreement</button>` : ''}
                     <button type="button" onclick="toggleOrderStatus('${b.orderId}')" class="px-2 py-1 rounded text-[10px] font-bold ${isP ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'} cursor-pointer">
@@ -1859,7 +1935,10 @@
                 </div>
 
                 <!-- Quick Action Buttons -->
-                <div class="grid ${isGimbal ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 pt-0.5">
+                <div class="grid ${isGimbal ? 'grid-cols-2' : 'grid-cols-2'} gap-1.5 pt-0.5">
+                  <button type="button" onclick="openEditOrderModal('${b.orderId}')" class="py-1.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
+                    <span>✏️ Edit</span>
+                  </button>
                   <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="py-1.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
                     <span>📄 Invoice</span>
                   </button>
@@ -1970,6 +2049,105 @@
 
       renderDashboard();
       showToast('Order ' + orderId + ' updated: ' + (wasPickedUp ? 'Returned (Gear Available Now)' : 'Picked Up (Gear Locked on Store)'));
+    }
+
+    let _editingOrderId = null;
+
+    function openEditOrderModal(orderId) {
+      const b = _adminBookings.find(item => item.orderId === orderId);
+      if (!b) return;
+      _editingOrderId = orderId;
+      document.getElementById('editOrdHeaderId').textContent = '#' + orderId;
+      document.getElementById('editOrdName').value = b.customerName || '';
+      document.getElementById('editOrdNic').value = b.nic || '';
+      document.getElementById('editOrdPhone').value = b.phone || '';
+      document.getElementById('editOrdWa').value = b.whatsapp || b.phone || '';
+      document.getElementById('editOrdEmail').value = b.email || '';
+      document.getElementById('editOrdAddress').value = b.address || '';
+      document.getElementById('editOrdEquipment').value = b.itemsSummary || b.equipmentTitle || b.packageName || '';
+
+      let pDate = b.pickupDate || '';
+      let rDate = b.returnDate || '';
+      if (!pDate && b.schedule) {
+        const m = b.schedule.match(/(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})/);
+        if (m) { pDate = m[1]; rDate = m[2]; }
+      }
+      document.getElementById('editOrdPickupDate').value = pDate;
+      document.getElementById('editOrdReturnDate').value = rDate;
+      document.getElementById('editOrdTimeOut').value = b.pickupTime || '';
+      document.getElementById('editOrdTimeIn').value = b.returnTime || '';
+      document.getElementById('editOrdTotal').value = Number(b.totalLkr || 0) || 0;
+      document.getElementById('editOrdAdvance').value = b.advanceFee || b.depositLkr || '';
+
+      const modal = document.getElementById('editOrderModal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeEditOrderModal() {
+      const modal = document.getElementById('editOrderModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      _editingOrderId = null;
+    }
+
+    async function saveEditedOrder(e) {
+      if (e) e.preventDefault();
+      const b = _adminBookings.find(item => item.orderId === _editingOrderId);
+      if (!b) return;
+
+      const pDate = document.getElementById('editOrdPickupDate').value;
+      const rDate = document.getElementById('editOrdReturnDate').value;
+      let days = Number(b.rentalDays || b.days || 1) || 1;
+      if (pDate && rDate) {
+        const diff = Math.round((new Date(rDate) - new Date(pDate)) / 86400000);
+        if (diff >= 1) days = diff;
+      }
+
+      b.customerName = document.getElementById('editOrdName').value.trim();
+      b.nic = document.getElementById('editOrdNic').value.trim();
+      b.phone = document.getElementById('editOrdPhone').value.trim();
+      b.whatsapp = document.getElementById('editOrdWa').value.trim();
+      b.email = document.getElementById('editOrdEmail').value.trim();
+      b.address = document.getElementById('editOrdAddress').value.trim();
+      b.itemsSummary = document.getElementById('editOrdEquipment').value.trim();
+      b.pickupDate = pDate;
+      b.returnDate = rDate;
+      b.rentalDays = days;
+      if (pDate && rDate) {
+        b.schedule = `${pDate} to ${rDate} (${days} Day${days > 1 ? 's' : ''})`;
+      }
+      b.pickupTime = document.getElementById('editOrdTimeOut').value.trim();
+      b.returnTime = document.getElementById('editOrdTimeIn').value.trim();
+      b.totalLkr = Number(document.getElementById('editOrdTotal').value || 0);
+      const advVal = document.getElementById('editOrdAdvance').value;
+      b.advanceFee = advVal ? Number(advVal) : '';
+
+      try {
+        await fetch(FIREBASE_BASE + '/reservations/' + b.orderId + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: b.customerName,
+            nic: b.nic,
+            phone: b.phone,
+            whatsapp: b.whatsapp,
+            email: b.email,
+            address: b.address,
+            itemsSummary: b.itemsSummary,
+            pickupDate: b.pickupDate,
+            returnDate: b.returnDate,
+            rentalDays: b.rentalDays,
+            schedule: b.schedule,
+            pickupTime: b.pickupTime,
+            returnTime: b.returnTime,
+            totalLkr: b.totalLkr,
+            advanceFee: b.advanceFee
+          })
+        });
+      } catch (err) {}
+
+      closeEditOrderModal();
+      renderDashboard();
+      showToast('Reservation ' + b.orderId + ' updated!');
     }
 
     // Delete Reservation with Confirmation Dialog
