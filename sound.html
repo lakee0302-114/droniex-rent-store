@@ -1918,35 +1918,13 @@
       const pDate = pInput ? pInput.value : '';
       const rDate = rInput ? rInput.value : '';
 
-      const conflict = checkSoundDateConflict(_activePackageKey, pDate, rDate);
-
       if (alertContainer) {
-        if (conflict) {
-          alertContainer.classList.remove('hidden');
-          alertContainer.innerHTML = `
-            <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/70 border-2 border-rose-400 dark:border-rose-700 p-3.5 space-y-1.5 text-rose-900 dark:text-rose-200">
-              <div class="flex items-center gap-2 font-black text-xs sm:text-sm">
-                <span>⚠️</span>
-                <span>Date Conflict! Equipment Already Reserved</span>
-              </div>
-              <p class="text-xs text-rose-800 dark:text-rose-300">
-                <strong>${pkg.name}</strong> is already booked by another customer from <span class="font-bold underline decoration-rose-500">${conflict.pickupDate} to ${conflict.returnDate}</span>.
-                Please select different dates before or after this reservation to proceed.
-              </p>
-            </div>
-          `;
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          }
-        } else {
-          alertContainer.classList.add('hidden');
-          alertContainer.innerHTML = '';
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          }
-        }
+        alertContainer.classList.add('hidden');
+        alertContainer.innerHTML = '';
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       }
     }
 
@@ -2286,14 +2264,6 @@
       const rTime = new Date(rDate + 'T00:00:00');
       let days = Math.round((rTime - pTime) / (1000 * 60 * 60 * 24));
       if (isNaN(days) || days < 1) days = 1;
-
-      // Prevent booking if date conflict exists
-      const conflict = checkSoundDateConflict(_activePackageKey, pDate, rDate);
-      if (conflict) {
-        alert(`Cannot reserve: This sound equipment is already booked from ${conflict.pickupDate} to ${conflict.returnDate}! Please pick other dates.`);
-        updateSoundAvailabilityNotice();
-        return;
-      }
 
       const pkg = SOUND_RATES[_activePackageKey] || SOUND_RATES['jbl-partybox-320-combo'];
       const totalLkr = pkg.daily * days;
