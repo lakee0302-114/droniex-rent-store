@@ -1285,15 +1285,20 @@
       return items.length > 0 ? items[0] : null;
     }
 
+    let _lastInventorySaveAt = 0;
+
     async function syncAdminInventoryToCloud() {
+      _lastInventorySaveAt = Date.now();
       try {
-        await fetch(FIREBASE_BASE + '/inventory.json', {
+        const res = await fetch(FIREBASE_BASE + '/inventory.json', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(_adminItems)
         });
+        return res.ok;
       } catch (err) {
         console.warn('Firebase inventory PUT error:', err);
+        return false;
       }
     }
 
@@ -1366,14 +1371,19 @@
           });
           _initialOrdersLoaded = true;
         }
-        const invRes = await fetch(FIREBASE_BASE + '/inventory.json');
-        if (invRes.ok) {
-          const invData = await invRes.json();
-          if (Array.isArray(invData) && invData.length > 0) {
-            _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
-              const cloud = invData.find(c => c && c.id === def.id);
-              return cloud ? { ...def, ...cloud } : { ...def };
-            });
+        const gearGrid = document.getElementById('adminGearStatusGrid');
+        const isEditingGear = gearGrid && gearGrid.contains(document.activeElement);
+        const recentlySaved = (Date.now() - _lastInventorySaveAt) < 5000;
+        if (isManual || (!isEditingGear && !recentlySaved)) {
+          const invRes = await fetch(FIREBASE_BASE + '/inventory.json');
+          if (invRes.ok) {
+            const invData = await invRes.json();
+            if (Array.isArray(invData) && invData.length > 0) {
+              _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
+                const cloud = invData.find(c => c && c.id === def.id);
+                return cloud ? { ...def, ...cloud } : { ...def };
+              });
+            }
           }
         }
 
@@ -1691,9 +1701,10 @@
       renderCalendar();
     }
 
-    function renderGearStatusGrid() {
+    function renderGearStatusGrid(forceRender = false) {
       const container = document.getElementById('adminGearStatusGrid');
       if (!container) return;
+      if (!forceRender && container.contains(document.activeElement)) return;
       container.innerHTML = _adminItems.map(it => {
         const isAvail = Boolean(it.available);
         const defItem = DEFAULT_ADMIN_ITEMS.find(d => d.id === it.id) || {};
@@ -1780,9 +1791,14 @@
         const newCombo = Number(comboInput ? comboInput.value : 0);
         if (newCombo > 0) it.comboRateLkr = newCombo;
       }
-      await syncAdminInventoryToCloud();
+      const ok = await syncAdminInventoryToCloud();
+      renderGearStatusGrid(true);
       renderDashboard();
-      showToast(`Saved ${it.title}: Day 1 Rs. ${newRate.toLocaleString('en-LK')}`);
+      if (ok) {
+        showToast(`Saved ${it.title}: Day 1 Rs. ${newRate.toLocaleString('en-LK')}`);
+      } else {
+        showToast('Failed to save to Firebase Cloud. Check connection.');
+      }
     }
 
     async function adminToggleItemAvailability(itemId) {
