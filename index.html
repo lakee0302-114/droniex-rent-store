@@ -548,6 +548,14 @@
       </section>
 
       <!-- CATALOG SECTION -->
+      <div id="decPromoBanner" class="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+          <span class="px-2 py-0.5 rounded-full bg-white text-emerald-700 font-black text-[10px] uppercase tracking-wider">25% OFF</span>
+          <span>December Special Offer — 25% Discount on All Equipment Until Dec 31!</span>
+        </div>
+        <span class="text-[11px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">Auto-applied at checkout</span>
+      </div>
+
       <section id="catalogSection" class="space-y-4 pt-1">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
@@ -3054,7 +3062,21 @@
       return `${d} Days Rental`;
     }
 
-    function getUnitRentalCostLkr(item, customDays) {
+    const PROMO_END_DATE = '2026-12-31';
+    const PROMO_DISCOUNT_RATE = 0.25;
+    function isDecemberPromoActive() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}` <= PROMO_END_DATE;
+    }
+    function applyPromoPrice(originalLkr) {
+      const base = Number(originalLkr || 0);
+      return isDecemberPromoActive() ? Math.round(base * (1 - PROMO_DISCOUNT_RATE)) : base;
+    }
+
+    function getBaseUnitRentalCostLkr(item, customDays) {
       const d = customDays !== undefined ? customDays : (item.selectedDays || appState.rentalDays || 1);
       if (d === 1) return item.dailyRateLkr;
       if (d === 2 && item.pack2DaysLkr) return item.pack2DaysLkr;
@@ -3067,6 +3089,10 @@
         return item.pack2DaysLkr + (d - 2) * item.dailyRateLkr;
       }
       return item.dailyRateLkr * d;
+    }
+
+    function getUnitRentalCostLkr(item, customDays) {
+      return applyPromoPrice(getBaseUnitRentalCostLkr(item, customDays));
     }
 
     function getEffectiveDepositLkr(item) {
@@ -3188,11 +3214,15 @@
         return;
       }
 
+      const promoOn = isDecemberPromoActive();
+      const promoBanner = document.getElementById('decPromoBanner');
+      if (promoBanner) promoBanner.classList.toggle('hidden', !promoOn);
       grid.innerHTML = filtered.map(item => {
         const isWished = appState.wishlist.includes(item.id);
         const unitRate = item.dailyRateLkr;
         const currentItemDays = item.selectedDays || 1;
-        const periodTotal = getUnitRentalCostLkr(item, currentItemDays);
+        const basePeriodTotal = getBaseUnitRentalCostLkr(item, currentItemDays);
+        const periodTotal = applyPromoPrice(basePeriodTotal);
         const activePackLabel = getPackageLabelForDays(item, currentItemDays);
         const isDrone = item.category === 'Aerial Drones';
         const activeIdx = item.activePhotoIdx || 0;
@@ -3315,7 +3345,9 @@
                   <div class="space-y-1.5">
                     <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Select Rental Duration:</div>
                     <div class="grid grid-cols-3 gap-2">
-                      ${item.packages.map(pk => `
+                      ${item.packages.map(pk => {
+                        const discPk = applyPromoPrice(pk.priceLkr);
+                        return `
                         <button type="button" onclick="selectCardPackage('${item.id}', ${pk.days})"
                           class="py-2.5 px-1 rounded-xl border text-center transition cursor-pointer ${
                             currentItemDays === pk.days
@@ -3323,9 +3355,11 @@
                               : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400 font-semibold'
                           }">
                           <div class="text-[10px] uppercase font-bold opacity-80">${pk.days} Day${pk.days > 1 ? 's' : ''}</div>
-                          <div class="text-xs font-black">Rs. ${pk.priceLkr.toLocaleString()}</div>
+                          <div class="text-xs font-black">Rs. ${discPk.toLocaleString()}</div>
+                          ${promoOn ? `<div class="text-[9px] line-through opacity-65">Rs. ${pk.priceLkr.toLocaleString()}</div>` : ''}
                         </button>
-                      `).join('')}
+                      `;
+                      }).join('')}
                     </div>
                   </div>
                 ` : ''}
@@ -3348,8 +3382,12 @@
             <!-- Card Footer: Big Price & Two Clear Action Buttons -->
             <div class="p-6 pt-0 space-y-3">
               <div class="flex items-baseline justify-between border-t border-slate-100 dark:border-slate-800 pt-4">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Rate:</span>
-                <div class="flex items-baseline gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Rate:</span>
+                  ${promoOn ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">25% OFF</span>' : ''}
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                  ${promoOn ? `<span class="text-xs line-through text-slate-400 font-semibold">${formatMoney(basePeriodTotal)}</span>` : ''}
                   <span class="text-2xl font-black text-slate-900 dark:text-white">${formatMoney(periodTotal)}</span>
                   <span class="text-xs font-semibold text-slate-400">/ ${currentItemDays} Day${currentItemDays > 1 ? 's' : ''}</span>
                 </div>
@@ -3937,7 +3975,7 @@
         }
       }
       if (titleEl) titleEl.textContent = item.title;
-      if (metaEl) metaEl.textContent = `${formatMoney(item.dailyRateLkr)} / day · ${item.category || 'Rental Gear'}`;
+      if (metaEl) metaEl.textContent = `${formatMoney(applyPromoPrice(item.dailyRateLkr))} / day${isDecemberPromoActive() ? ' (25% OFF)' : ''} · ${item.category || 'Rental Gear'}`;
     }
 
     function openReserveItemPicker() {
@@ -3957,7 +3995,8 @@
               <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${it.title}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${it.subtitle || it.category || ''}</div>
               <div class="inline-flex items-center gap-1.5 mt-1">
-                <span class="text-[11px] font-black text-blue-600 dark:text-blue-400">${formatMoney(it.dailyRateLkr)} / day</span>
+                ${isDecemberPromoActive() ? `<span class="text-[10px] line-through text-slate-400">${formatMoney(it.dailyRateLkr)}</span>` : ''}
+                <span class="text-[11px] font-black text-blue-600 dark:text-blue-400">${formatMoney(applyPromoPrice(it.dailyRateLkr))} / day</span>
               </div>
             </div>
             <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'border border-slate-300 dark:border-slate-700 text-transparent'}">
@@ -4181,6 +4220,7 @@
         itemsSummary: `${item.title} (x1)`,
         schedule: `${appState.pickupDate} to ${appState.returnDate} (${appState.rentalDays} Day${appState.rentalDays > 1 ? 's' : ''})`,
         totalLkr: getUnitRentalCostLkr(item),
+        discount: Math.max(0, getBaseUnitRentalCostLkr(item) - getUnitRentalCostLkr(item)),
         bookingState: 'pending',
         status: 'Reserved Online · Pending Store Pickup'
       };
