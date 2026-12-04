@@ -1372,6 +1372,23 @@
       try { firebase.initializeApp(FIREBASE_CONFIG); } catch (e) { console.warn('Firebase init:', e); }
     }
 
+    function openDecPromoAd() {
+      if (!isDecemberPromoActive()) return;
+      const modal = document.getElementById('decPromoAdModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDecPromoAd() {
+      const modal = document.getElementById('decPromoAdModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
     const PROMO_END_DATE = '2026-12-31';
     const PROMO_DISCOUNT_RATE = 0.25;
     function isDecemberPromoActive() {
@@ -2083,6 +2100,7 @@
       // Sync with cloud on opening modal to guarantee real-time accuracy
       applyCloudSoundPrices();
       syncSoundBookingsFromCloud();
+      setTimeout(openDecPromoAd, 300);
     }
 
     function closeSoundReserveModal() {
@@ -2700,6 +2718,16 @@
   </script>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
+  <!-- DECEMBER 25% OFF PROMO AD POPUP -->
+  <div id="decPromoAdModal" onclick="if (event.target === this) closeDecPromoAd();" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="relative max-w-sm sm:max-w-md w-full animate-fade-in">
+      <button type="button" onclick="closeDecPromoAd()" aria-label="Close promo ad" class="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-slate-950/90 hover:bg-slate-900 text-white border border-white/30 shadow-xl flex items-center justify-center text-base font-black cursor-pointer transition">✕</button>
+      <a href="#soundCatalogSection" onclick="closeDecPromoAd()" class="block rounded-3xl overflow-hidden shadow-2xl border border-white/20">
+        <img src="promo-25-off.jpg" alt="DronieX 25% OFF Rental Offer Valid Until 31 December" class="w-full max-h-[85vh] object-contain bg-blue-600 block" />
+      </a>
+    </div>
+  </div>
+
   <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs animate-fade-in no-print">
     <span class="text-base">🔔</span>
     <span id="toastMessage" class="font-medium">Notification</span>
