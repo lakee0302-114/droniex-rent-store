@@ -2,7 +2,7 @@
 Store Owner & Founder: DronieX Galle
 Store Address: No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
 Hotline: 070 187 5455 / 071 351 0551
-Email: info@droniex.lk
+Email: rentstore@droniex.lk
 
 /* SITE & CRAFTSMANSHIP */
 Architecture: Traditional Hand-Crafted Semantic Frontend

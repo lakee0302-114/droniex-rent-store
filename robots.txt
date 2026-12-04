@@ -4,7 +4,7 @@ Site-Name: DronieX Rent Store
 Site-Domain: www.droniex.lk
 Domain: www.droniex.lk
 Site-Description: Drone, camera gimbal, and party sound equipment rentals in Galle, Sri Lanka.
-Contact: +94 70 187 5455 / droniexstore@gmail.com
+Contact: +94 70 187 5455 / rentstore@droniex.lk
 
 # ------------------------------------------------------------------------------
 # ALLOWED AI AGENTS & SEARCH CRAWLERS
