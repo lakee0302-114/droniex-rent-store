@@ -261,7 +261,7 @@ module.exports = async (req, res) => {
           <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 20px 0; font-size: 12px; line-height: 1.6; color: #166534;">
             <strong>📍 Store Pickup Location:</strong><br />
             No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000.<br />
-            <strong>📞 Store Hotlines:</strong> 070 187 5455 / 071 351 0551<br />
+            <strong>📞 Store Hotline:</strong> 070 187 5455<br />
             <em>Please present your Tracking ID and original NIC/Passport upon store pickup.</em>
           </div>
 
@@ -275,7 +275,7 @@ module.exports = async (req, res) => {
             <strong>Need to Cancel or Reschedule?</strong><br />
             If you need to cancel or modify this reservation, please contact us as soon as possible via
             <a href="${cancelWaUrl}" style="color: #059669; font-weight: 700; text-decoration: underline;">WhatsApp (070 187 5455)</a>,
-            phone (<strong>070 187 5455</strong> / <strong>071 351 0551</strong>), or email <a href="mailto:rentstore@droniex.lk" style="color: #0284c7; text-decoration: none;">rentstore@droniex.lk</a>.
+            phone (<strong>070 187 5455</strong>), or email <a href="mailto:rentstore@droniex.lk" style="color: #0284c7; text-decoration: none;">rentstore@droniex.lk</a>.
           </div>
 
           <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 20px; font-size: 11px; color: #94a3b8;">
