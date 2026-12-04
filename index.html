@@ -5483,7 +5483,12 @@
       firebaseFetchInventoryFromCloud();
       syncAdminOrdersFromFirebase();
       startRealtimeCloudSync();
-      if (appState.currentView !== 'admin') {
+      const trackParam = new URLSearchParams(window.location.search).get('track');
+      if (trackParam && trackParam.trim()) {
+        const trackIn = document.getElementById('trackOrderIdInput');
+        if (trackIn) trackIn.value = trackParam.trim();
+        setTimeout(openTrackModal, 250);
+      } else if (appState.currentView !== 'admin') {
         setTimeout(openDecPromoAd, 300);
       }
     });

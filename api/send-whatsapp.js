@@ -228,6 +228,18 @@ module.exports = async (req, res) => {
     const targetEmail = (email || '').trim();
 
     if (emailApiKey && (emailEnabled || testEmail)) {
+      const cleanOrderId = String(orderId || '').trim();
+      const gearLower = (gear || '').toLowerCase();
+      const isSoundOrder = cleanOrderId.toUpperCase().startsWith('DX-SND-') ||
+        gearLower.includes('partybox') ||
+        gearLower.includes('jbl') ||
+        gearLower.includes('mic') ||
+        gearLower.includes('speaker');
+      const trackUrl = cleanOrderId
+        ? `https://www.droniex.lk${isSoundOrder ? '/sound' : ''}?track=${encodeURIComponent(cleanOrderId)}`
+        : 'https://www.droniex.lk';
+      const cancelWaUrl = `https://wa.me/94701875455?text=${encodeURIComponent(`Hello DronieX, I would like to cancel or modify my reservation ${cleanOrderId ? '(' + cleanOrderId + ')' : ''}.`)}`;
+
       const emailHtml = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; color: #1e293b;">
           <div style="text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px;">
@@ -253,8 +265,22 @@ module.exports = async (req, res) => {
             <em>Please present your Tracking ID and original NIC/Passport upon store pickup.</em>
           </div>
 
-          <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 24px; font-size: 11px; color: #94a3b8;">
-            Track your order anytime online at <a href="https://www.droniex.lk" style="color: #0284c7; text-decoration: none;">www.droniex.lk</a>
+          <div style="text-align: center; margin: 22px 0 18px 0;">
+            <a href="${trackUrl}" style="display: inline-block; background-color: #0284c7; color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; padding: 12px 24px; border-radius: 10px;">
+              🔍 Track Your Order (${cleanOrderId || 'Live Status'})
+            </a>
+          </div>
+
+          <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px; margin: 16px 0; font-size: 12px; line-height: 1.6; color: #92400e;">
+            <strong>Need to Cancel or Reschedule?</strong><br />
+            If you need to cancel or modify this reservation, please contact us as soon as possible via
+            <a href="${cancelWaUrl}" style="color: #059669; font-weight: 700; text-decoration: underline;">WhatsApp (070 187 5455)</a>,
+            phone (<strong>070 187 5455</strong> / <strong>071 351 0551</strong>), or email <a href="mailto:rentstore@droniex.lk" style="color: #0284c7; text-decoration: none;">rentstore@droniex.lk</a>.
+          </div>
+
+          <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 20px; font-size: 11px; color: #94a3b8;">
+            Direct Order Tracking Link:<br />
+            <a href="${trackUrl}" style="color: #0284c7; text-decoration: none; word-break: break-all;">${trackUrl}</a>
           </div>
         </div>
       `;
