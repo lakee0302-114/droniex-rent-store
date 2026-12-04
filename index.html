@@ -1854,13 +1854,19 @@
       }
     ];
 
+    function getLocalYmd(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     let appState = {
       currentView: 'catalog',
       language: 'en',
       currency: 'LKR',
       rentalMode: 'daily', // Strictly daily / multi-day only
-      pickupDate: '2026-11-12',
-      returnDate: '2026-11-13',
+      pickupDate: getLocalYmd(0),
+      returnDate: getLocalYmd(1),
       rentalDays: 1,
       selectedPackageName: '',
       selectedCategory: 'All',
@@ -2982,7 +2988,7 @@
 
       const basePickup = (appState.currentView === 'verify' && kycPEl && kycPEl.value)
         ? kycPEl.value
-        : (pickupEl && pickupEl.value ? pickupEl.value : (appState.pickupDate || '2026-11-12'));
+        : (pickupEl && pickupEl.value ? pickupEl.value : (appState.pickupDate || getLocalYmd(0)));
 
       const d1 = new Date(basePickup + 'T00:00:00');
       const d2 = new Date(d1.getTime() + days * 24 * 60 * 60 * 1000);
@@ -3764,8 +3770,8 @@
     // INTERACTIVE POP-UP CALENDAR PICKER
     // =========================================================================
     let activeCalendarInputId = null;
-    let calendarViewYear = 2026;
-    let calendarViewMonth = 10; // 0-indexed (10 = November)
+    let calendarViewYear = new Date().getFullYear();
+    let calendarViewMonth = new Date().getMonth();
 
     function openCalendarPopup(inputId, titleText) {
       activeCalendarInputId = inputId;
@@ -3773,7 +3779,7 @@
       const titleEl = document.getElementById('calendarPopupTitle');
       if (titleEl && titleText) titleEl.textContent = titleText;
 
-      const curVal = inputEl && inputEl.value ? new Date(inputEl.value + 'T00:00:00') : new Date('2026-11-12T00:00:00');
+      const curVal = inputEl && inputEl.value ? new Date(inputEl.value + 'T00:00:00') : new Date();
       if (!isNaN(curVal.getTime())) {
         calendarViewYear = curVal.getFullYear();
         calendarViewMonth = curVal.getMonth();
@@ -5449,6 +5455,22 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedState();
+      const todayYmd = getLocalYmd(0);
+      if (!appState.pickupDate || appState.pickupDate < todayYmd) {
+        appState.pickupDate = todayYmd;
+        appState.returnDate = getLocalYmd(1);
+      }
+      if (!appState.returnDate || appState.returnDate <= appState.pickupDate) {
+        appState.returnDate = getLocalYmd(1);
+      }
+      const pIn = document.getElementById('pickupDateInput');
+      const rIn = document.getElementById('returnDateInput');
+      const kpIn = document.getElementById('kycPickupDate');
+      const krIn = document.getElementById('kycReturnDate');
+      if (pIn) pIn.value = appState.pickupDate;
+      if (rIn) rIn.value = appState.returnDate;
+      if (kpIn) kpIn.value = appState.pickupDate;
+      if (krIn) krIn.value = appState.returnDate;
       checkAdminRoute();
       loadWhatsAppGatewaySettings();
       updateVerifiedStatusUI();

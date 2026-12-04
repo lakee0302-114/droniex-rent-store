@@ -1458,8 +1458,8 @@
 
     // Calendar Popup State
     let activeCalendarInputId = '';
-    let calendarViewYear = 2026;
-    let calendarViewMonth = 10; // November (0-indexed)
+    let calendarViewYear = new Date().getFullYear();
+    let calendarViewMonth = new Date().getMonth();
 
     // Toast Notification
     function showToast(msg) {

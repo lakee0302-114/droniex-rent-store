@@ -826,8 +826,8 @@
     ];
     let _adminItems = DEFAULT_ADMIN_ITEMS.map(it => ({ ...it }));
 
-    let currentCalYear = 2026;
-    let currentCalMonth = 10; // Nov
+    let currentCalYear = new Date().getFullYear();
+    let currentCalMonth = new Date().getMonth();
     let calFilter = 'all';
     let currentStatusFilter = 'all';
 
