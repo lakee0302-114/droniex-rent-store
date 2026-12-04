@@ -1372,21 +1372,40 @@
       try { firebase.initializeApp(FIREBASE_CONFIG); } catch (e) { console.warn('Firebase init:', e); }
     }
 
+    let _promoCloseTimer = null;
+
     function openDecPromoAd() {
       if (!isDecemberPromoActive()) return;
       const modal = document.getElementById('decPromoAdModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      const card = document.getElementById('decPromoAdCard');
+      if (!modal || !card) return;
+      if (_promoCloseTimer) { clearTimeout(_promoCloseTimer); _promoCloseTimer = null; }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          modal.classList.remove('opacity-0');
+          modal.classList.add('opacity-100');
+          card.classList.remove('scale-90', 'translate-y-4', 'opacity-0');
+          card.classList.add('scale-100', 'translate-y-0', 'opacity-100');
+        });
+      });
     }
 
     function closeDecPromoAd() {
       const modal = document.getElementById('decPromoAdModal');
-      if (modal) {
+      const card = document.getElementById('decPromoAdCard');
+      if (!modal || !card) return;
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0');
+      card.classList.remove('scale-100', 'translate-y-0', 'opacity-100');
+      card.classList.add('scale-90', 'translate-y-4', 'opacity-0');
+      if (_promoCloseTimer) clearTimeout(_promoCloseTimer);
+      _promoCloseTimer = setTimeout(() => {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-      }
+        _promoCloseTimer = null;
+      }, 280);
     }
 
     const PROMO_END_DATE = '2026-12-31';
@@ -2719,9 +2738,9 @@
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <!-- DECEMBER 25% OFF PROMO AD POPUP -->
-  <div id="decPromoAdModal" onclick="if (event.target === this) closeDecPromoAd();" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-    <div class="relative max-w-sm sm:max-w-md w-full animate-fade-in">
-      <button type="button" onclick="closeDecPromoAd()" aria-label="Close promo ad" class="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-slate-950/90 hover:bg-slate-900 text-white border border-white/30 shadow-xl flex items-center justify-center text-base font-black cursor-pointer transition">✕</button>
+  <div id="decPromoAdModal" onclick="if (event.target === this) closeDecPromoAd();" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print opacity-0 transition-opacity duration-300 ease-out">
+    <div id="decPromoAdCard" class="relative max-w-sm sm:max-w-md w-full transform scale-90 translate-y-4 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+      <button type="button" onclick="closeDecPromoAd()" aria-label="Close promo ad" class="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-slate-950/90 hover:bg-slate-900 text-white border border-white/30 shadow-xl flex items-center justify-center text-base font-black cursor-pointer transition hover:scale-105 active:scale-95">✕</button>
       <a href="#soundCatalogSection" onclick="closeDecPromoAd()" class="block rounded-3xl overflow-hidden shadow-2xl border border-white/20">
         <img src="promo-25-off.jpg" alt="DronieX 25% OFF Rental Offer Valid Until 31 December" class="w-full max-h-[85vh] object-contain bg-blue-600 block" />
       </a>
