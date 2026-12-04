@@ -527,8 +527,8 @@
                 <span>📧</span>
                 <span>Store Notification &amp; Sender Email</span>
               </label>
-              <input type="email" id="emailConfigStoreEmail" placeholder="droniex03@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-sky-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Must match your registered Brevo account email (<strong class="text-white">droniex03@gmail.com</strong>).</p>
+              <input type="email" id="emailConfigStoreEmail" placeholder="rentstore@droniex.lk" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-sky-500 focus:outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Must match your registered Brevo account email (<strong class="text-white">rentstore@droniex.lk</strong>).</p>
             </div>
 
             <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700">
@@ -560,7 +560,7 @@
               <li>Type name: <code class="bg-slate-900 text-sky-300 px-1 py-0.5 rounded font-mono">DronieX Store</code> and click <strong class="text-white">Generate</strong>.</li>
               <li>Copy the generated key (starts with <code class="text-sky-300 font-mono">xkeysib-...</code>) and paste it into the <strong>Brevo API Key</strong> field on the left.</li>
               <li>Click <strong class="text-white">Save Email Settings</strong>, then click <strong class="text-sky-400">Send Test Email</strong> to receive your test invoice!</li>
-              <li class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/60 text-amber-200 mt-2"><strong class="text-amber-300">⚡ Fix for "Unrecognised IP Address":</strong> If Brevo blocks cloud calls, go to <a href="https://app.brevo.com/security/authorised_ips" target="_blank" class="text-amber-400 underline font-semibold">app.brevo.com/security/authorised_ips</a> and click <strong>"Deactivate blocking"</strong> (or check confirmation email sent to <strong class="text-white">droniex03@gmail.com</strong>).</li>
+              <li class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/60 text-amber-200 mt-2"><strong class="text-amber-300">⚡ Fix for "Unrecognised IP Address":</strong> If Brevo blocks cloud calls, go to <a href="https://app.brevo.com/security/authorised_ips" target="_blank" class="text-amber-400 underline font-semibold">app.brevo.com/security/authorised_ips</a> and click <strong>"Deactivate blocking"</strong> (or check confirmation email sent to <strong class="text-white">rentstore@droniex.lk</strong>).</li>
             </ol>
           </div>
         </div>
@@ -1559,7 +1559,7 @@
       const enEl = document.getElementById('emailConfigEnabled');
       const badgeEl = document.getElementById('emailGatewayStatusBadge');
 
-      const storeEmail = (storeEmailEl ? storeEmailEl.value : '').trim() || 'droniex03@gmail.com';
+      const storeEmail = (storeEmailEl ? storeEmailEl.value : '').trim() || 'rentstore@droniex.lk';
       const apiKey = (apiKeyEl ? apiKeyEl.value : '').trim();
       const enabled = enEl ? enEl.checked : true;
 
@@ -1599,7 +1599,7 @@
         } else {
           const errStr = String(data.emailError || '');
           if (errStr.includes('unrecognised IP address') || errStr.includes('authorised_ips')) {
-            alert('⚠️ Brevo Security Alert: Unrecognised Cloud Server IP Address\n\nBecause Vercel runs on cloud servers with dynamic IPs, Brevo requires either approving the IP or deactivating IP restrictions:\n\n1. Open: https://app.brevo.com/security/authorised_ips\n2. Click "Deactivate blocking" (or check the verification link sent to droniex03@gmail.com)\n\nOnce deactivated, customer booking confirmation emails will dispatch automatically!');
+            alert('⚠️ Brevo Security Alert: Unrecognised Cloud Server IP Address\n\nBecause Vercel runs on cloud servers with dynamic IPs, Brevo requires either approving the IP or deactivating IP restrictions:\n\n1. Open: https://app.brevo.com/security/authorised_ips\n2. Click "Deactivate blocking" (or check the verification link sent to rentstore@droniex.lk)\n\nOnce deactivated, customer booking confirmation emails will dispatch automatically!');
           } else {
             alert('Email Error: ' + (data.emailError || 'Failed to dispatch email. Please check your API key.'));
           }
