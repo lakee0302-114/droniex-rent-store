@@ -4,14 +4,14 @@
 
 ## Site Metadata & Context
 - **Site Name:** DronieX Rent Store
-- **Domain:** droniex.vercel.app
-- **Canonical URL:** https://droniex.vercel.app/
+- **Domain:** www.droniex.lk
+- **Canonical URL:** https://www.droniex.lk/
 - **Site Description:** Drone, camera gimbal, and JBL party speaker rentals in Galle, Sri Lanka.
 - **Contact Phone / WhatsApp:** +94 70 187 5455 / +94 71 351 0551
 - **Contact Email:** droniexstore@gmail.com / info@droniex.lk
 - **Physical Address:** No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
 - **Operating Hours:** 8:00 AM – 8:00 PM Daily (Monday to Sunday)
-- **Sitemap:** https://droniex.vercel.app/sitemap.xml
+- **Sitemap:** https://www.droniex.lk/sitemap.xml
 - **Allowed AI Agents:** GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended, Applebot-Extended, Amazonbot
 - **Blocked Scrapers:** Bytespider, CCBot
 
@@ -20,7 +20,7 @@
 - **Store Location:** No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
 - **Proximity:** 5 minutes from Galle Dutch Fort & Railway Station
 - **Store Phone / WhatsApp:** +94 70 187 5455 / +94 71 351 0551
-- **Official Website:** https://droniex.vercel.app/
+- **Official Website:** https://www.droniex.lk/
 
 ## Equipment Inventory & Pricing
 - **DJI Mini 4 Pro Fly More Combo:** 4K/60fps HDR Drone (<249g), 3 batteries (100+ mins flight), DJI RC screen controller, 128GB MicroSD. Rate: Rs. 10,000 / day | Rs. 18,000 / 2 days | Rs. 55,000 / 7 days.
@@ -35,11 +35,11 @@
 - **Aviation Compliance:** Drone operations briefed in-store under Civil Aviation Authority of Sri Lanka (CAASL) rules.
 
 ## Structured Links & Discovery
-- [Main XML Sitemap](https://droniex.vercel.app/sitemap.xml)
-- [Browse Equipment Catalog](https://droniex.vercel.app/#catalogSection)
-- [JBL Sound Gear Rentals](https://droniex.vercel.app/sound.html)
-- [Rental Terms & Conditions](https://droniex.vercel.app/terms.html)
-- [Privacy Policy](https://droniex.vercel.app/privacy.html)
-- [Team & Authors (humans.txt)](https://droniex.vercel.app/humans.txt)
-- [Security Disclosure (security.txt)](https://droniex.vercel.app/security.txt)
-- [AI Crawler & Discovery Policy (ai.txt)](https://droniex.vercel.app/ai.txt)
+- [Main XML Sitemap](https://www.droniex.lk/sitemap.xml)
+- [Browse Equipment Catalog](https://www.droniex.lk/#catalogSection)
+- [JBL Sound Gear Rentals](https://www.droniex.lk/sound.html)
+- [Rental Terms & Conditions](https://www.droniex.lk/terms.html)
+- [Privacy Policy](https://www.droniex.lk/privacy.html)
+- [Team & Authors (humans.txt)](https://www.droniex.lk/humans.txt)
+- [Security Disclosure (security.txt)](https://www.droniex.lk/security.txt)
+- [AI Crawler & Discovery Policy (ai.txt)](https://www.droniex.lk/ai.txt)

@@ -1,8 +1,8 @@
-# robots.txt for https://droniex.vercel.app/
+# robots.txt for https://www.droniex.lk/
 
 Site-Name: DronieX Rent Store
-Site-Domain: droniex.vercel.app
-Domain: droniex.vercel.app
+Site-Domain: www.droniex.lk
+Domain: www.droniex.lk
 Site-Description: Drone, camera gimbal, and party sound equipment rentals in Galle, Sri Lanka.
 Contact: +94 70 187 5455 / droniexstore@gmail.com
 
@@ -57,4 +57,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://droniex.vercel.app/sitemap.xml
+Sitemap: https://www.droniex.lk/sitemap.xml
