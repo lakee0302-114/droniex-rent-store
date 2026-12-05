@@ -11,6 +11,7 @@ Contact: +94 70 187 5455 / rentstore@droniex.lk
 # ------------------------------------------------------------------------------
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
 Disallow: /api/
 
@@ -22,6 +23,7 @@ Allow: /
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
 Disallow: /api/
 
@@ -54,6 +56,7 @@ Disallow: /
 # ------------------------------------------------------------------------------
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
 Disallow: /api/
 
