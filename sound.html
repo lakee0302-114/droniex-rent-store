@@ -1814,7 +1814,7 @@
       try {
         const [resRes, invRes] = await Promise.all([
           fetch(FIREBASE_BASE + '/reservations.json'),
-          fetch(FIREBASE_BASE + '/inventory.json')
+          fetch(FIREBASE_BASE + '/inventory.json?t=' + Date.now(), { cache: 'no-store' })
         ]);
         if (resRes.ok) {
           const bData = await resRes.json();

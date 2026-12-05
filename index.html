@@ -2048,20 +2048,39 @@
 
     async function firebaseSyncInventoryToCloud() {
       try {
-        const itemsConfig = appState.items.map(it => ({
-          id: it.id,
-          title: it.title,
-          available: Boolean(it.available),
-          reservedUntilDate: it.reservedUntilDate || '',
-          reservedFromDate: it.reservedFromDate || '',
-          activeOrderId: it.activeOrderId || '',
-          dailyRateLkr: Number(it.dailyRateLkr) || 0,
-          pack2DaysLkr: Number(it.pack2DaysLkr) || 0,
-          pack7DaysLkr: Number(it.pack7DaysLkr) || 0,
-          hourlyRateLkr: Number(it.hourlyRateLkr) || 0,
-          depositLkr: Number(it.depositLkr) || 0,
-          lateFeePerDayLkr: Number(it.lateFeePerDayLkr) || 0
-        }));
+        let existingCloud = [];
+        try {
+          const curRes = await fetch(FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now(), { cache: 'no-store' });
+          if (curRes.ok) {
+            const curData = await curRes.json();
+            if (Array.isArray(curData)) existingCloud = curData;
+          }
+        } catch (e) {}
+
+        const itemsConfig = appState.items.map(it => {
+          const prev = existingCloud.find(c => c && c.id === it.id) || {};
+          return {
+            ...prev,
+            id: it.id,
+            title: it.title,
+            available: Boolean(it.available),
+            manuallyLocked: Boolean(it.manuallyLocked),
+            reservedUntilDate: it.reservedUntilDate || '',
+            reservedFromDate: it.reservedFromDate || '',
+            activeOrderId: it.activeOrderId || '',
+            dailyRateLkr: Number(it.dailyRateLkr) || 0,
+            pack2DaysLkr: Number(it.pack2DaysLkr) || 0,
+            pack7DaysLkr: Number(it.pack7DaysLkr) || 0,
+            hourlyRateLkr: Number(it.hourlyRateLkr) || 0,
+            depositLkr: Number(it.depositLkr) || 0,
+            lateFeePerDayLkr: Number(it.lateFeePerDayLkr) || 0
+          };
+        });
+        existingCloud.forEach(c => {
+          if (c && c.id && !itemsConfig.some(x => x.id === c.id)) {
+            itemsConfig.push(c);
+          }
+        });
 
         const url = FIREBASE_CONFIG.databaseURL + '/inventory.json';
         const res = await fetch(url, {
@@ -2092,9 +2111,12 @@
             if (!ci || !ci.id) return;
             const localItem = appState.items.find(it => it.id === ci.id);
             if (localItem) {
-              if (ci.available !== undefined && localItem.available !== ci.available) {
+              if (ci.available !== undefined && localItem.available !== Boolean(ci.available)) {
                 localItem.available = Boolean(ci.available);
                 changed = true;
+              }
+              if (ci.manuallyLocked !== undefined) {
+                localItem.manuallyLocked = Boolean(ci.manuallyLocked);
               }
               if (ci.reservedUntilDate !== undefined && localItem.reservedUntilDate !== ci.reservedUntilDate) {
                 localItem.reservedUntilDate = ci.reservedUntilDate;
@@ -2613,7 +2635,9 @@
         }
         if (invLockChanged) {
           renderCatalog();
-          firebaseSyncInventoryToCloud();
+          if (appState.currentView === 'admin') {
+            firebaseSyncInventoryToCloud();
+          }
         }
         if (syncStatusEl) {
           syncStatusEl.textContent = appState.bookings.length > 0
@@ -4944,8 +4968,8 @@
             changed = true;
           }
         } else {
-          // If this item has no active picked-up reservation, it MUST be available!
-          if (!it.available) {
+          // Only auto-unlock if it was locked by an order (not manually locked out by admin)
+          if (!it.available && !it.manuallyLocked && it.activeOrderId) {
             it.available = true;
             it.reservedUntilDate = '';
             it.reservedFromDate = '';
@@ -5338,9 +5362,12 @@
               if (!ci || !ci.id) return;
               const localItem = appState.items.find(it => it.id === ci.id);
               if (localItem) {
-                if (ci.available !== undefined && localItem.available !== ci.available) {
+                if (ci.available !== undefined && localItem.available !== Boolean(ci.available)) {
                   localItem.available = Boolean(ci.available);
                   changed = true;
+                }
+                if (ci.manuallyLocked !== undefined) {
+                  localItem.manuallyLocked = Boolean(ci.manuallyLocked);
                 }
                 if (ci.reservedUntilDate !== undefined && localItem.reservedUntilDate !== ci.reservedUntilDate) {
                   localItem.reservedUntilDate = ci.reservedUntilDate;
