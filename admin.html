@@ -1374,12 +1374,14 @@
         const gearGrid = document.getElementById('adminGearStatusGrid');
         const activeEl = document.activeElement;
         const isEditingGear = gearGrid && activeEl && gearGrid.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
-        const recentlySaved = (Date.now() - _lastInventorySaveAt) < 5000;
+        const recentlySaved = (Date.now() - _lastInventorySaveAt) < 6000;
         if (isManual || (!isEditingGear && !recentlySaved)) {
-          const invRes = await fetch(FIREBASE_BASE + '/inventory.json');
+          const invFetchStart = Date.now();
+          const invRes = await fetch(FIREBASE_BASE + '/inventory.json?t=' + invFetchStart, { cache: 'no-store' });
           if (invRes.ok) {
             const invData = await invRes.json();
-            if (Array.isArray(invData) && invData.length > 0) {
+            const savedDuringFetch = _lastInventorySaveAt >= invFetchStart || (Date.now() - _lastInventorySaveAt) < 6000;
+            if ((isManual || !savedDuringFetch) && Array.isArray(invData) && invData.length > 0) {
               _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
                 const cloud = invData.find(c => c && c.id === def.id);
                 return cloud ? { ...def, ...cloud } : { ...def };
@@ -1817,10 +1819,14 @@
         it.reservedFromDate = '';
         it.activeOrderId = '';
       }
-      await syncAdminInventoryToCloud();
+      const ok = await syncAdminInventoryToCloud();
       renderGearStatusGrid(true);
       renderDashboard();
-      showToast(`${it.title} is now ${it.available ? 'Available' : 'Locked Reserved'} on Store!`);
+      if (ok) {
+        showToast(`${it.title} is now ${it.available ? 'Available' : 'Locked Reserved'} on Store!`);
+      } else {
+        showToast('Failed to sync lock status to Firebase Cloud.');
+      }
     }
 
     async function adminResetAllGearAvailable() {
