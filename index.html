@@ -3202,6 +3202,16 @@
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    function formatBadgeDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      const nowYear = new Date().getFullYear();
+      return d.getFullYear() === nowYear
+        ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('catalogGrid');
       const statTotal = document.getElementById('statTotalItems');
@@ -3291,27 +3301,41 @@
             </div>
           `;
 
+        const todayIso = new Date().toISOString().slice(0, 10);
+        let effectiveUntilDate = item.reservedUntilDate || '';
+        if (!item.available && !effectiveUntilDate && Array.isArray(appState.bookings)) {
+          const activeMatch = appState.bookings.find(b => {
+            if (!b || !b.returnDate) return false;
+            const st = (b.bookingState || b.status || '').toLowerCase();
+            if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
+            const matched = (b.itemId && b.itemId === item.id) || (typeof findItemForBooking === 'function' && findItemForBooking(b)?.id === item.id);
+            if (!matched) return false;
+            return st.includes('picked_up') || st.includes('picked up') || (b.pickupDate && b.pickupDate <= todayIso && b.returnDate >= todayIso);
+          });
+          if (activeMatch) effectiveUntilDate = activeMatch.returnDate;
+        }
+
         const reservedBannerHtml = !item.available
           ? `
             <div class="rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 p-3 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                  <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
                   Reserved · Out on Rental
                 </span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-300">Booked</span>
               </div>
-              ${item.reservedUntilDate ? `
+              ${effectiveUntilDate ? `
                 <div class="flex items-center justify-between text-xs pt-1 border-t border-amber-200/80 dark:border-amber-800/80">
-                  <span class="text-slate-400">Reserved Until:</span>
-                  <span class="font-bold text-amber-900 dark:text-amber-200">${formatShortDate(item.reservedUntilDate)} (${item.reservedUntilDate})</span>
+                  <span class="text-amber-900/75 dark:text-amber-300/80 font-medium">Reserved Until:</span>
+                  <span class="font-bold text-amber-950 dark:text-amber-100">${formatShortDate(effectiveUntilDate)} (${effectiveUntilDate})</span>
                 </div>
                 <div class="flex items-center justify-between text-[11px]">
-                  <span class="text-slate-400">Next Available Pickup:</span>
-                  <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold">${formatShortDate(item.reservedUntilDate)}</span>
+                  <span class="text-amber-900/75 dark:text-amber-300/80 font-medium">Next Available Pickup:</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold">${formatShortDate(effectiveUntilDate)}</span>
                 </div>
               ` : `
-                <div class="text-xs text-amber-800 dark:text-amber-300 pt-1 border-t border-amber-200/80">Currently reserved at DronieX Rent Store — Galle.</div>
+                <div class="text-xs text-amber-800 dark:text-amber-300 pt-1 border-t border-amber-200/80 dark:border-amber-800/80">Currently reserved at DronieX Rent Store — Galle.</div>
               `}
             </div>
           `
@@ -3340,7 +3364,7 @@
                     </span>
                   ` : `
                     <span class="px-3 py-1 rounded-full bg-amber-500 text-white font-bold text-[11px] shadow-sm flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full bg-white"></span> Reserved
+                      <span class="w-2 h-2 rounded-full bg-white"></span> ${effectiveUntilDate ? 'Reserved Until ' + formatBadgeDate(effectiveUntilDate) : 'Reserved'}
                     </span>
                   `}
                 </div>
@@ -3394,6 +3418,8 @@
                   </div>
                 ` : ''}
 
+                ${reservedBannerHtml}
+
                 <!-- Clean Highlights: 3 Key Items -->
                 <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
                   ${(item.includes || []).slice(0, 3).map(inc => {
@@ -3427,12 +3453,12 @@
 
               <div>
                 <button type="button" onclick="openReservationForItem('${item.id}')" ${!item.available ? 'disabled' : ''}
-                  class="w-full py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5 ${
+                  class="w-full py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm flex items-center justify-center gap-1.5 ${
                     item.available
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : 'bg-amber-100 text-amber-800 cursor-not-allowed'
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
+                      : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 cursor-not-allowed'
                   }">
-                  <span>Reserve Online →</span>
+                  <span>${item.available ? 'Reserve Online →' : (effectiveUntilDate ? '🔒 Reserved Until ' + formatShortDate(effectiveUntilDate) : '🔒 Reserved · Out on Rental')}</span>
                 </button>
               </div>
             </div>
@@ -3970,7 +3996,8 @@
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
       if (!item.available) {
-        showToast(`"${item.title}" is currently Out on Rental (Reserved Until ${formatShortDate(item.reservedUntilDate || '')})!`);
+        const untilMsg = item.reservedUntilDate ? ` (Reserved Until ${formatShortDate(item.reservedUntilDate)})` : '';
+        showToast(`"${item.title}" is currently Out on Rental${untilMsg}!`);
         return;
       }
       appState.selectedContractItemId = itemId;
@@ -5158,11 +5185,15 @@
               class="w-24 bg-white border border-slate-300 rounded-lg px-2 py-1 text-amber-800 font-semibold text-xs shadow-xs focus:border-blue-600 focus:outline-none" />
           </td>
 
-          <td class="py-2.5 px-3">
+          <td class="py-2.5 px-3 space-y-1.5">
             <button type="button" onclick="toggleItemAvailability(${idx})"
               class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.available ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
               ${item.available ? '● Available' : ('🔒 Reserved' + (item.reservedUntilDate ? ' Until ' + item.reservedUntilDate : ''))}
             </button>
+            <input type="date" id="ownerUntil_${idx}" value="${item.reservedUntilDate || ''}"
+              onchange="updateItemReservedUntil(${idx}, this.value)"
+              title="Reserved Until Date"
+              class="block w-32 bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-slate-900 text-[11px] shadow-xs focus:border-blue-600 focus:outline-none" />
           </td>
         </tr>
       `).join('');
@@ -5179,14 +5210,37 @@
       showToast(`Updated ${appState.items[idx].title} (${field}) · Cloud Synced`);
     }
 
+    function updateItemReservedUntil(idx, dateVal) {
+      if (!appState.items[idx]) return;
+      appState.items[idx].reservedUntilDate = dateVal || '';
+      if (!appState.items[idx].available) {
+        saveState();
+        renderAdminRateTable();
+        renderCatalog();
+        firebaseSyncInventoryToCloud();
+        showToast(dateVal ? `Reserved Until ${dateVal} saved · Cloud Synced` : `Reserved Until date cleared · Cloud Synced`);
+      }
+    }
+
     function toggleItemAvailability(idx) {
       if (!appState.items[idx]) return;
-      appState.items[idx].available = !appState.items[idx].available;
+      const it = appState.items[idx];
+      it.available = !it.available;
+      if (!it.available) {
+        it.manuallyLocked = true;
+        const untilEl = document.getElementById('ownerUntil_' + idx);
+        it.reservedUntilDate = (untilEl && untilEl.value) ? untilEl.value : (it.reservedUntilDate || '');
+      } else {
+        it.manuallyLocked = false;
+        it.reservedUntilDate = '';
+        it.reservedFromDate = '';
+        it.activeOrderId = '';
+      }
       saveState();
       renderAdminRateTable();
       renderCatalog();
       firebaseSyncInventoryToCloud();
-      showToast(`Status updated for ${appState.items[idx].title} · Cloud Synced`);
+      showToast(`Status updated for ${it.title} · Cloud Synced`);
     }
 
     function handleAddNewItem(e) {
