@@ -2083,15 +2083,6 @@
       // Sync with cloud on opening modal to guarantee real-time accuracy
       applyCloudSoundPrices();
       syncSoundBookingsFromCloud();
-      const trackParam = new URLSearchParams(window.location.search).get('track');
-      if (trackParam && trackParam.trim()) {
-        const trackIn = document.getElementById('trackOrderIdInput');
-        if (trackIn) trackIn.value = trackParam.trim();
-        setTimeout(() => {
-          openSoundTrackModal();
-          trackSoundOrder();
-        }, 250);
-      }
     }
 
     function closeSoundReserveModal() {
@@ -2645,24 +2636,46 @@
       }
     }
 
+    function openSoundTrackModal() {
+      const modal = document.getElementById('soundTrackModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('soundTrackInput');
+      if (input && input.value.trim()) {
+        trackSoundOrder();
+      }
+    }
+
+    function closeSoundTrackModal() {
+      const modal = document.getElementById('soundTrackModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function querySoundOrderTracking() {
+      return trackSoundOrder();
+    }
+
     // Order Tracking Lookup
     async function trackSoundOrder() {
-      const input = document.getElementById('trackOrderIdInput');
-      const resBox = document.getElementById('trackOrderResultBox');
+      const input = document.getElementById('soundTrackInput');
+      const resBox = document.getElementById('soundTrackResult');
       if (!input || !resBox) return;
 
-      const orderId = input.value.trim();
+      const orderId = input.value.trim().toUpperCase();
       if (!orderId) {
         resBox.classList.remove('hidden');
-        resBox.innerHTML = '<span class="text-rose-400 font-semibold">Please enter your Order / Tracking ID (e.g. DX-SND-2026-XXXX).</span>';
+        resBox.innerHTML = '<span class="text-rose-600 dark:text-rose-400 font-semibold">Please enter your Order / Tracking ID (e.g. DX-SND-2026-XXXX).</span>';
         return;
       }
 
       resBox.classList.remove('hidden');
-      resBox.innerHTML = '<span class="text-slate-400 animate-pulse">Searching store database...</span>';
+      resBox.innerHTML = '<span class="text-slate-500 dark:text-slate-400 animate-pulse">Searching store database...</span>';
 
       try {
-        const res = await fetch(`${FIREBASE_BASE}/reservations/${orderId}.json`);
+        const res = await fetch(`${FIREBASE_BASE}/reservations/${encodeURIComponent(orderId)}.json?t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
 
         if (data && data.orderId) {
@@ -2670,31 +2683,31 @@
           const isReturned = data.bookingState === 'returned' || (data.status || '').includes('Returned');
 
           resBox.innerHTML = `
-            <div class="space-y-1.5 text-xs text-left">
-              <div class="flex items-center justify-between border-b border-slate-700 pb-1.5 mb-2">
-                <span class="font-mono font-bold text-orange-400 text-sm">#${data.orderId}</span>
+            <div class="space-y-1.5 text-xs text-left text-slate-800 dark:text-slate-200">
+              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5 mb-2">
+                <span class="font-mono font-bold text-orange-600 dark:text-orange-400 text-sm">#${data.orderId}</span>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
                   isPickedUp
-                    ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
                     : isReturned
-                    ? 'bg-slate-800 text-slate-300'
-                    : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                 }">
                   ${data.status || 'Active Reservation'}
                 </span>
               </div>
-              <div>👤 <strong>Customer:</strong> ${data.customerName}</div>
-              <div>📦 <strong>Gear:</strong> ${data.itemsSummary}</div>
+              <div>👤 <strong>Customer:</strong> ${data.customerName || 'Customer'}</div>
+              <div>📦 <strong>Gear:</strong> ${data.itemsSummary || data.packageName || 'Sound Equipment'}</div>
               <div>📅 <strong>Schedule:</strong> ${data.schedule || (data.pickupDate + ' to ' + data.returnDate)}</div>
-              <div>💰 <strong>Fee:</strong> Rs. ${Number(data.totalLkr).toLocaleString('en-LK')}</div>
-              <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-700">📍 Pickup at No. 131, Galwadugoda, Galle (Hotline: 070 187 5455)</div>
+              <div>💰 <strong>Fee:</strong> Rs. ${Number(data.totalLkr || 0).toLocaleString('en-LK')}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-700">📍 Pickup at No. 131, Galwadugoda, Galle (Hotline: 070 187 5455)</div>
             </div>
           `;
         } else {
-          resBox.innerHTML = '<span class="text-rose-400 font-semibold">No reservation found matching this Tracking ID. Please double check the ID.</span>';
+          resBox.innerHTML = '<span class="text-rose-600 dark:text-rose-400 font-semibold">No reservation found matching this Tracking ID. Please double check the ID.</span>';
         }
       } catch (err) {
-        resBox.innerHTML = '<span class="text-rose-400 font-semibold">Unable to connect to database. Please check your internet connection.</span>';
+        resBox.innerHTML = '<span class="text-rose-600 dark:text-rose-400 font-semibold">Unable to connect to database. Please check your internet connection.</span>';
       }
     }
 
@@ -2702,8 +2715,17 @@
     document.addEventListener('DOMContentLoaded', () => {
       initSoundTheme();
       initDefaultDates();
+      applyCloudSoundPrices();
       syncSoundBookingsFromCloud();
       setInterval(syncSoundBookingsFromCloud, 8000);
+      const trackParam = new URLSearchParams(window.location.search).get('track');
+      if (trackParam && trackParam.trim()) {
+        const trackIn = document.getElementById('soundTrackInput');
+        if (trackIn) trackIn.value = trackParam.trim();
+        setTimeout(() => {
+          openSoundTrackModal();
+        }, 250);
+      }
     });
 
   </script>
