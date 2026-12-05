@@ -1372,7 +1372,8 @@
           _initialOrdersLoaded = true;
         }
         const gearGrid = document.getElementById('adminGearStatusGrid');
-        const isEditingGear = gearGrid && gearGrid.contains(document.activeElement);
+        const activeEl = document.activeElement;
+        const isEditingGear = gearGrid && activeEl && gearGrid.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
         const recentlySaved = (Date.now() - _lastInventorySaveAt) < 5000;
         if (isManual || (!isEditingGear && !recentlySaved)) {
           const invRes = await fetch(FIREBASE_BASE + '/inventory.json');
@@ -1704,7 +1705,9 @@
     function renderGearStatusGrid(forceRender = false) {
       const container = document.getElementById('adminGearStatusGrid');
       if (!container) return;
-      if (!forceRender && container.contains(document.activeElement)) return;
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && container.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+      if (!forceRender && isTyping) return;
       container.innerHTML = _adminItems.map(it => {
         const isAvail = Boolean(it.available);
         const defItem = DEFAULT_ADMIN_ITEMS.find(d => d.id === it.id) || {};
@@ -1815,6 +1818,7 @@
         it.activeOrderId = '';
       }
       await syncAdminInventoryToCloud();
+      renderGearStatusGrid(true);
       renderDashboard();
       showToast(`${it.title} is now ${it.available ? 'Available' : 'Locked Reserved'} on Store!`);
     }
