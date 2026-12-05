@@ -1242,15 +1242,45 @@
       const items = [];
       const summary = (b.itemsSummary || b.equipmentTitle || b.packageName || b.gear || '').toLowerCase();
       const pkgName = (b.packageName || '').toLowerCase();
-      
-      const isCombo = summary.includes('combo') || pkgName.includes('combo') || 
-                      ((summary.includes('partybox') || summary.includes('320')) && (summary.includes('mic') || summary.includes('microphone')));
+      const summaryClean = summary.replace(/fly more combo/g, '').trim();
+      const pkgClean = pkgName.replace(/fly more combo/g, '').trim();
 
-      const hasPartyBox = isCombo || summary.includes('partybox') || summary.includes('party box') || summary.includes('320') || summary.includes('speaker');
-      const hasMics = isCombo || summary.includes('wireless mic') || summary.includes('dual mic') || summary.includes('microphone') || summary.includes('mics');
-      const hasMini4 = summary.includes('mini 4 pro') || summary.includes('fly more combo');
-      const hasOsmoSE = summary.includes('osmo mobile se') || summary.includes('mobile se');
-      const hasOsmo7P = summary.includes('osmo mobile 7p') || summary.includes('mobile 7p');
+      const isSoundBooking = b.gearType === 'sound' ||
+        b.itemId === 'jbl-partybox-320' ||
+        b.itemId === 'jbl-partybox-320-solo' ||
+        b.itemId === 'jbl-partybox-320-combo' ||
+        b.itemId === 'jbl-wireless-mic' ||
+        b.itemId === 'jbl-dual-mics-only' ||
+        summaryClean.includes('jbl') ||
+        summaryClean.includes('partybox') ||
+        summaryClean.includes('party box') ||
+        summaryClean.includes('speaker') ||
+        summaryClean.includes('sound') ||
+        summaryClean.includes('wireless mic') ||
+        summaryClean.includes('dual mic') ||
+        summaryClean.includes('microphone') ||
+        summaryClean.includes('mics');
+
+      const isCombo = b.itemId === 'jbl-partybox-320-combo' ||
+                      (isSoundBooking && (
+                        summaryClean.includes('combo') ||
+                        pkgClean.includes('combo') ||
+                        ((summaryClean.includes('partybox') || summaryClean.includes('320')) && (summaryClean.includes('mic') || summaryClean.includes('microphone')))
+                      ));
+
+      const hasPartyBox = b.itemId === 'jbl-partybox-320-combo' ||
+                          b.itemId === 'jbl-partybox-320-solo' ||
+                          b.itemId === 'jbl-partybox-320' ||
+                          isCombo ||
+                          (isSoundBooking && (summaryClean.includes('partybox') || summaryClean.includes('party box') || summaryClean.includes('320') || summaryClean.includes('speaker')));
+      const hasMics = b.itemId === 'jbl-partybox-320-combo' ||
+                      b.itemId === 'jbl-dual-mics-only' ||
+                      b.itemId === 'jbl-wireless-mic' ||
+                      isCombo ||
+                      (isSoundBooking && (summaryClean.includes('wireless mic') || summaryClean.includes('dual mic') || summaryClean.includes('microphone') || summaryClean.includes('mics')));
+      const hasMini4 = b.itemId === 'dji-mini-4-pro-combo' || summary.includes('mini 4 pro') || summary.includes('fly more combo');
+      const hasOsmoSE = b.itemId === 'dji-osmo-mobile-se' || summary.includes('osmo mobile se') || summary.includes('mobile se');
+      const hasOsmo7P = b.itemId === 'dji-osmo-mobile-7p' || summary.includes('osmo mobile 7p') || summary.includes('mobile 7p');
 
       if (hasPartyBox) {
         const it = _adminItems.find(i => i.id === 'jbl-partybox-320');
