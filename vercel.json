@@ -58,6 +58,7 @@
     { "source": "/.well-known/llms.txt", "destination": "/llms.txt" },
     { "source": "/.well-known/LLMs.txt", "destination": "/llms.txt" },
     { "source": "/Security.txt", "destination": "/security.txt" },
+    { "source": "/.well-known/mta-sts.txt", "destination": "/mta-sts.txt" },
     { "source": "/Humans.txt", "destination": "/humans.txt" },
     { "source": "/Ads.txt", "destination": "/ads.txt" }
   ]
