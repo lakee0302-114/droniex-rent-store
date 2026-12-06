@@ -277,11 +277,6 @@ module.exports = async (req, res) => {
             <a href="${cancelWaUrl}" style="color: #059669; font-weight: 700; text-decoration: underline;">WhatsApp (070 187 5455)</a>,
             phone (<strong>070 187 5455</strong>), or email <a href="mailto:rentstore@droniex.lk" style="color: #0284c7; text-decoration: none;">rentstore@droniex.lk</a>.
           </div>
-
-          <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 20px; font-size: 11px; color: #94a3b8;">
-            Direct Order Tracking Link:<br />
-            <a href="${trackUrl}" style="color: #0284c7; text-decoration: none; word-break: break-all;">${trackUrl}</a>
-          </div>
         </div>
       `;
 
