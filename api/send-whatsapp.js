@@ -261,6 +261,11 @@ module.exports = async (req, res) => {
           <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 20px 0; font-size: 12px; line-height: 1.6; color: #166534;">
             <strong>📍 Store Pickup Location:</strong><br />
             No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000.<br />
+            <div style="margin: 8px 0;">
+              <a href="https://maps.app.goo.gl/uDF84DTuVNTLxa6w9" target="_blank" style="display: inline-block; background-color: #16a34a; color: #ffffff; font-size: 12px; font-weight: 700; text-decoration: none; padding: 8px 14px; border-radius: 8px;">
+                🗺️ Open Store Location on Google Maps
+              </a>
+            </div>
             <strong>📞 Store Hotline:</strong> 070 187 5455<br />
             <em>Please present your Tracking ID and original NIC/Passport upon store pickup.</em>
           </div>
