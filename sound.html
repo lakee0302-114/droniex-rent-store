@@ -2240,10 +2240,17 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Close on Escape key
+    // Close active overlay popups on Escape key
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeSoundReserveModal();
+        const cal = document.getElementById('calendarPopupModal');
+        if (cal && !cal.classList.contains('hidden')) { closeCalendarPopup(); return; }
+        const trk = document.getElementById('soundTrackModal');
+        if (trk && !trk.classList.contains('hidden')) { closeSoundTrackModal(); return; }
+        const suc = document.getElementById('soundSuccessModal');
+        if (suc && !suc.classList.contains('hidden')) { closeSoundSuccessModal(); return; }
+        const inv = document.getElementById('soundInvoiceModal');
+        if (inv && !inv.classList.contains('hidden')) { closeSoundInvoiceModal(); return; }
       }
     });
 
@@ -2484,13 +2491,22 @@
       const pickupTimeStr = formatSoundTime12h(document.getElementById('modalPickupTime')?.value || '09:00');
       const returnTimeStr = formatSoundTime12h(document.getElementById('modalReturnTime')?.value || '18:00');
 
-      if (!name || !phone || !wa || !nic || !email || !address) {
-        alert('Please fill in all required customer details (Name, Phone, WhatsApp, NIC/Passport, Email, and Address).');
+      if (!name || !phone || !wa || !nic || !email || !address || !emergencyPhone) {
+        alert('Please fill in all required customer details (Name, Phone, WhatsApp, NIC/Passport, Email, Address, and Emergency Contact Phone).');
         return;
       }
 
       if (!pDate || !rDate) {
         alert('Please select valid Pickup and Return dates.');
+        return;
+      }
+
+      const conflict = checkSoundDateConflict(_activePackageKey, pDate, rDate);
+      if (conflict) {
+        showToast(`⚠️ Cannot reserve: Already booked from ${conflict.pickupDate} to ${conflict.returnDate}! Please pick other dates.`);
+        updateSoundAvailabilityNotice();
+        const alertEl = document.getElementById('soundDateConflictAlert');
+        if (alertEl) alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
