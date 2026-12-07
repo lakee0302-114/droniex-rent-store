@@ -1096,6 +1096,14 @@
                 <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs">📅</span>
               </div>
             </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Pickup Time *</label>
+              <input type="time" id="modalPickupTime" value="09:00" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-bold focus:border-orange-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Return Time *</label>
+              <input type="time" id="modalReturnTime" value="18:00" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-bold focus:border-orange-600 focus:outline-none" />
+            </div>
           </div>
 
           <!-- Quick Duration Presets in Modal -->
@@ -1122,9 +1130,18 @@
             <span class="text-[10px] text-slate-400 font-normal">Original NIC verified at store pickup</span>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name (as in NIC / Passport) *</label>
-            <input type="text" id="soundCustomerName" required placeholder="e.g. Kasun Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name (as in NIC / Passport) *</label>
+              <input type="text" id="soundCustomerName" required placeholder="e.g. Kasun Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Customer Type *</label>
+              <select id="soundCustomerType" onchange="updateSoundCustomerTypeUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none">
+                <option value="Sri Lankan Resident (NIC)">🇱🇰 Sri Lankan Resident (NIC)</option>
+                <option value="Foreign Tourist (Passport)">🌍 Foreign Tourist (Passport)</option>
+              </select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1164,8 +1181,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">ID Number (NIC / Passport) *</label>
-              <input type="text" id="soundCustomerNic" required placeholder="e.g. 2000XXXXXXXX or Passport" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+              <label id="soundNicLabel" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Number *</label>
+              <input type="text" id="soundCustomerNic" required placeholder="e.g. 2000XXXXXXXX or 981234567V" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method *</label>
@@ -1178,12 +1195,40 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Residential Address *</label>
+              <label id="soundAddressLabel" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Permanent Address *</label>
               <input type="text" id="soundCustomerAddress" required placeholder="e.g. No. 45, Wakwella Road, Galle" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Event / Villa Location (Optional)</label>
               <input type="text" id="soundEventLocation" placeholder="e.g. Unawatuna Beach Villa" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Name *</label>
+              <input type="text" id="soundEmergencyName" required placeholder="e.g. Nimal Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Phone *</label>
+              <input type="tel" id="soundEmergencyPhone" required placeholder="e.g. 071 234 5678" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Optional NIC / Passport Pre-Verification Upload -->
+          <div class="p-3 rounded-xl bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-900/50 space-y-2">
+            <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">🪪 Optional: Upload NIC / Passport Photos (Faster Store Pickup)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NIC Front / Passport Photo</label>
+                <input type="file" id="soundIdFrontFile" accept="image/*" onchange="handleSoundIdUpload(this, 'front')" class="w-full text-[11px] text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-600 file:text-white hover:file:bg-orange-700 cursor-pointer" />
+                <div id="soundIdFrontPreview" class="hidden mt-1.5 flex items-center gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NIC Back (Optional)</label>
+                <input type="file" id="soundIdBackFile" accept="image/*" onchange="handleSoundIdUpload(this, 'back')" class="w-full text-[11px] text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+                <div id="soundIdBackPreview" class="hidden mt-1.5 flex items-center gap-2"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1207,12 +1252,24 @@
           </p>
         </div>
 
-        <!-- Terms Agreement Checkbox -->
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
-          <label class="flex items-start gap-2.5 cursor-pointer text-xs">
+        <!-- Scrollable Audio Terms & Agreement Checkbox (01-06) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">Audio Rental Terms &amp; Conditions (01–06)</span>
+            <span class="text-[10px] text-slate-400">Scroll to review</span>
+          </div>
+          <div class="max-h-32 overflow-y-auto pr-1 custom-scrollbar space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p><strong class="text-slate-900 dark:text-white">01. Inspection at Pickup:</strong> Speaker, wireless mics, receiver, and cables are sound-tested and condition-recorded together at pickup.</p>
+            <p><strong class="text-slate-900 dark:text-white">02. Full Financial Liability:</strong> Renter is 100% liable for speaker blowouts, physical impact, water/rain damage, theft, or loss of any microphone/accessory.</p>
+            <p><strong class="text-slate-900 dark:text-white">03. Weather &amp; Noise Compliance:</strong> Keep gear away from heavy rain, pool/sea water, and excessive heat; comply with local Galle/Sri Lanka sound &amp; noise regulations.</p>
+            <p><strong class="text-slate-900 dark:text-white">04. No Sub-Renting:</strong> Equipment must not be sub-rented, opened, modified, or handed over to any third party.</p>
+            <p><strong class="text-slate-900 dark:text-white">05. Late Return Penalties:</strong> Late returns incur additional daily rental fees; non-return may result in legal action.</p>
+            <p><strong class="text-slate-900 dark:text-white">06. Refundable Security Deposit:</strong> Any security deposit collected at pickup is refunded in full upon safe, clean, and on-time return of all items.</p>
+          </div>
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs pt-1.5 border-t border-slate-200 dark:border-slate-700">
             <input type="checkbox" id="soundTermsAgree" required class="mt-0.5 rounded text-orange-600 focus:ring-orange-500" />
-            <span class="text-slate-700 dark:text-slate-300 leading-relaxed">
-              I agree to the <a href="#soundTermsSection" target="_blank" class="text-orange-600 dark:text-orange-400 font-bold underline">Sound &amp; Audio Equipment Rental Terms</a>: Keep equipment safe from rain/submersion, use genuine power cable, and return all microphones/accessories on time.
+            <span class="text-slate-700 dark:text-slate-300 leading-relaxed font-semibold">
+              I have read and agree to the DronieX.lk Audio Rental Terms &amp; Conditions (01–06) and will present my original NIC/Passport upon pickup.
             </span>
           </label>
         </div>
@@ -2425,23 +2482,88 @@
       closeCalendarPopup();
     }
 
+    const _soundUploadedIdPhotos = { front: '', back: '' };
+
+    function updateSoundCustomerTypeUI() {
+      const sel = document.getElementById('soundCustomerType');
+      const isTourist = sel && sel.value.includes('Tourist');
+      const nicLbl = document.getElementById('soundNicLabel');
+      const nicInp = document.getElementById('soundCustomerNic');
+      const addrLbl = document.getElementById('soundAddressLabel');
+      const addrInp = document.getElementById('soundCustomerAddress');
+      if (nicLbl) nicLbl.textContent = isTourist ? 'Passport Number *' : 'NIC Number *';
+      if (nicInp) nicInp.placeholder = isTourist ? 'e.g. N12345678 (Passport No.)' : 'e.g. 2000XXXXXXXX or 981234567V';
+      if (addrLbl) addrLbl.textContent = isTourist ? 'Local Hotel / Villa Address in Galle *' : 'Permanent Address *';
+      if (addrInp) addrInp.placeholder = isTourist ? 'e.g. Jetwing Lighthouse / Unawatuna Villa' : 'e.g. No. 45, Wakwella Road, Galle';
+    }
+
+    function handleSoundIdUpload(input, side) {
+      const file = input && input.files && input.files[0];
+      const prevEl = document.getElementById(side === 'front' ? 'soundIdFrontPreview' : 'soundIdBackPreview');
+      if (!file) {
+        _soundUploadedIdPhotos[side] = '';
+        if (prevEl) { prevEl.innerHTML = ''; prevEl.classList.add('hidden'); }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 640;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          _soundUploadedIdPhotos[side] = dataUrl;
+          if (prevEl) {
+            prevEl.innerHTML = `<img src="${dataUrl}" alt="ID ${side}" class="w-10 h-7 object-cover rounded border border-orange-300" /><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Ready</span>`;
+            prevEl.classList.remove('hidden');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatSoundTime12h(t24) {
+      if (!t24 || !t24.includes(':')) return t24 || '';
+      const [hStr, mStr] = t24.split(':');
+      let h = parseInt(hStr, 10);
+      if (isNaN(h)) return t24;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
     // =========================================================================
     // SUBMIT SOUND RESERVATION
     // =========================================================================
     async function submitSoundReservation() {
       const name = (document.getElementById('soundCustomerName')?.value || '').trim();
+      const customerType = document.getElementById('soundCustomerType')?.value || 'Sri Lankan Resident (NIC)';
       const phone = (document.getElementById('soundCustomerPhone')?.value || '').trim();
       const wa = (document.getElementById('soundCustomerWa')?.value || '').trim();
       const nic = (document.getElementById('soundCustomerNic')?.value || '').trim();
       const email = (document.getElementById('soundCustomerEmail')?.value || '').trim();
       const address = (document.getElementById('soundCustomerAddress')?.value || '').trim();
+      const emergencyName = (document.getElementById('soundEmergencyName')?.value || '').trim();
+      const emergencyPhone = (document.getElementById('soundEmergencyPhone')?.value || '').trim();
       const payMethod = document.getElementById('soundPaymentMethod')?.value || 'Pay on Store';
       const location = (document.getElementById('soundEventLocation')?.value || '').trim();
       const pDate = document.getElementById('modalPickupDate')?.value;
       const rDate = document.getElementById('modalReturnDate')?.value;
+      const pickupTimeStr = formatSoundTime12h(document.getElementById('modalPickupTime')?.value || '09:00');
+      const returnTimeStr = formatSoundTime12h(document.getElementById('modalReturnTime')?.value || '18:00');
 
       if (!name || !phone || !wa || !nic || !email || !address) {
-        alert('Please fill in all required customer details (Name, Phone, WhatsApp, NIC, Email, and Address).');
+        alert('Please fill in all required customer details (Name, Phone, WhatsApp, NIC/Passport, Email, and Address).');
         return;
       }
 
@@ -2467,6 +2589,7 @@
         itemId: pkg.id,
         gearType: 'sound',
         category: 'Music & Sound Equipment',
+        customerType: customerType,
         customerName: name,
         phone: phone,
         whatsapp: wa,
@@ -2476,13 +2599,19 @@
         nic: nic,
         email: email,
         address: address,
+        emergencyName: emergencyName,
+        emergencyPhone: emergencyPhone,
+        idFrontPhoto: _soundUploadedIdPhotos.front || '',
+        idBackPhoto: _soundUploadedIdPhotos.back || '',
         eventLocation: location || 'Galle District',
         packageName: pkg.name,
         itemsSummary: `${pkg.name} (x1)`,
         pickupDate: pDate,
+        pickupTime: pickupTimeStr,
         returnDate: rDate,
+        returnTime: returnTimeStr,
         rentalDays: days,
-        schedule: `${pDate} to ${rDate} (${days} Day${days > 1 ? 's' : ''})`,
+        schedule: `${pDate} (${pickupTimeStr}) to ${rDate} (${returnTimeStr}) · ${days} Day${days > 1 ? 's' : ''}`,
         totalLkr: totalLkr,
         discount: Math.max(0, baseTotalLkr - totalLkr),
         paymentMethod: payMethod,

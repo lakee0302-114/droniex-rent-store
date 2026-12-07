@@ -968,8 +968,15 @@
         <!-- Reservation Form -->
         <form id="kycForm" onsubmit="saveVerification(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name (as per NIC / Passport) *</label>
             <input type="text" id="kycFullName" required placeholder="e.g. Kasun Perera" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Customer Type *</label>
+            <select id="kycCustomerType" onchange="updateKycCustomerTypeUI()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none shadow-xs">
+              <option value="Sri Lankan Resident (NIC)">🇱🇰 Sri Lankan Resident (NIC)</option>
+              <option value="Foreign Tourist (Passport)">🌍 Foreign Tourist (Passport)</option>
+            </select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -1007,8 +1014,8 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ID Number (NIC / Passport) *</label>
-            <input type="text" id="kycNic" required placeholder="e.g. 200112345678 or Passport Number" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
+            <label id="kycNicLabel" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NIC Number *</label>
+            <input type="text" id="kycNic" required placeholder="e.g. 200112345678 or 981234567V" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
@@ -1021,9 +1028,17 @@
               <option value="Online Transfer">Online Bank Transfer</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Address *</label>
+          <div>
+            <label id="kycAddressLabel" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Permanent Address *</label>
             <input type="text" id="kycAddress" required placeholder="e.g. No. 45, Wakwella Road, Galle" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Emergency Contact Name *</label>
+            <input type="text" id="kycEmergencyName" required placeholder="e.g. Nimal Perera (Parent / Friend)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Emergency Contact Phone *</label>
+            <input type="tel" id="kycEmergencyPhone" required placeholder="e.g. 071 234 5678" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Required Pickup Date *</label>
@@ -1035,6 +1050,10 @@
             </div>
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Pickup Time *</label>
+            <input type="time" id="kycPickupTime" value="09:00" required class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white font-semibold focus:border-blue-600 focus:outline-none shadow-xs" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Return Date *</label>
             <div class="relative cursor-pointer" onclick="openCalendarPopup('kycReturnDate', 'Select Return Date')">
               <input type="date" id="kycReturnDate" value="2026-11-13" readonly required onchange="syncDatesFromReservationForm()" oninput="syncDatesFromReservationForm()" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-slate-900 dark:text-white font-semibold cursor-pointer focus:border-blue-600 focus:outline-none shadow-xs" />
@@ -1043,45 +1062,77 @@
               </span>
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Return Time *</label>
+            <input type="time" id="kycReturnTime" value="18:00" required class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white font-semibold focus:border-blue-600 focus:outline-none shadow-xs" />
+          </div>
 
-          <!-- TERMS & CONDITIONS (01-04) -->
+          <!-- Optional NIC / Passport Pre-Verification Upload -->
+          <div class="sm:col-span-2 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-200">🪪 Optional: Upload NIC / Passport Photos (Faster Store Handover)</div>
+              <span class="text-[10px] font-semibold text-blue-600 dark:text-blue-400">Encrypted &amp; used strictly for rental verification</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Front / Passport Photo Page</label>
+                <input type="file" id="kycIdFrontFile" accept="image/*" onchange="handleKycIdUpload(this, 'front')" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+                <div id="kycIdFrontPreview" class="hidden mt-2 flex items-center gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Back (Optional for Passport)</label>
+                <input type="file" id="kycIdBackFile" accept="image/*" onchange="handleKycIdUpload(this, 'back')" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+                <div id="kycIdBackPreview" class="hidden mt-2 flex items-center gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TERMS & CONDITIONS (01-06) -->
           <div class="sm:col-span-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 space-y-4">
-            <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
-              <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
-              <h3 class="text-xs sm:text-sm font-extrabold tracking-wider text-slate-900 dark:text-white uppercase">Rental Terms &amp; Conditions</h3>
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                <h3 class="text-xs sm:text-sm font-extrabold tracking-wider text-slate-900 dark:text-white uppercase">Rental Terms &amp; Conditions (01–06)</h3>
+              </div>
+              <span class="text-[10px] font-semibold text-slate-400">Scroll to review all clauses</span>
             </div>
 
-            <div class="space-y-3 text-xs leading-relaxed">
+            <div class="max-h-48 overflow-y-auto pr-1 custom-scrollbar space-y-2.5 text-xs leading-relaxed">
               <div class="flex gap-3 items-start">
                 <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">01</span>
-                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Liability for Damages:</strong> The client is fully responsible for any damage, loss, or malfunction occurring during the rental period. All repair or replacement costs must be borne entirely by the client.</p>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Inspection at Pickup:</strong> Equipment and accessories are tested and condition-recorded together with the renter at pickup. Renter confirms full operational condition upon signing the handover agreement.</p>
               </div>
-
               <div class="flex gap-3 items-start">
                 <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">02</span>
-                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Return Condition:</strong> Equipment must be returned clean and fully functional, in the exact condition as received, by the agreed return date and time.</p>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Full Financial Liability:</strong> The renter bears 100% financial responsibility for any crash, water/salt damage, physical impact, theft, or loss of the equipment or accessories during the rental period.</p>
               </div>
-
               <div class="flex gap-3 items-start">
                 <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">03</span>
-                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Late Return:</strong> Failure to return equipment on time will result in additional charges per day. DronieX reserves the right to take legal action for non-return.</p>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">CAASL Drone Laws &amp; No-Fly Zones:</strong> Drones must be operated strictly under Civil Aviation Authority of Sri Lanka (CAASL) &amp; MOD rules. Unauthorized flying inside <strong>Galle Fort</strong>, military/high-security zones, and airports is strictly prohibited.</p>
               </div>
-
               <div class="flex gap-3 items-start">
                 <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">04</span>
-                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Agreement:</strong> By confirming below, the client confirms they have read, understood, and fully agreed to all terms stated above (physical rental agreement is completed in-store upon pickup).</p>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">No Sub-Renting:</strong> Equipment may not be sub-rented, loaned, pledged, or transferred to any third party. Only the registered renter may operate or hold custody of the gear.</p>
+              </div>
+              <div class="flex gap-3 items-start">
+                <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">05</span>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Late Return Penalties:</strong> Equipment must be returned clean and complete by the agreed return date &amp; time. Late returns incur additional daily rental charges; non-return may result in legal action.</p>
+              </div>
+              <div class="flex gap-3 items-start">
+                <span class="text-sm font-black text-blue-600 dark:text-blue-400 w-6 flex-shrink-0">06</span>
+                <p class="font-medium text-slate-700 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Refundable Security Deposit:</strong> Any refundable security deposit collected at pickup will be returned in full upon safe, undamaged, and on-time return of all equipment and accessories.</p>
               </div>
             </div>
 
             <!-- DRONE-ONLY CAASL / MOD NOTICE -->
             <div id="droneOnlyCaaslNotice" class="hidden bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-xl p-3.5 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-              <div class="font-bold text-amber-900 dark:text-amber-300">Drone Statutory Compliance (CAASL &amp; MOD — Applies to DJI Mini 4 Pro Drone):</div>
-              <p class="text-amber-800 dark:text-amber-400">The DJI Mini 4 Pro Drone must be operated strictly in compliance with Civil Aviation Authority of Sri Lanka (CAASL) and Ministry of Defence (MOD) regulations. Flying over High-Security Zones, airports, or military bases is strictly prohibited.</p>
+              <div class="font-bold text-amber-900 dark:text-amber-300">⚠️ CAASL &amp; Galle Fort No-Fly Zone Warning (DJI Mini 4 Pro):</div>
+              <p class="text-amber-800 dark:text-amber-400">Do NOT fly inside Galle Fort heritage zone without valid CAASL/MOD clearance, or near military zones, prisons, and airports. All legal fines or confiscations are the sole responsibility of the pilot/renter.</p>
             </div>
 
             <label class="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 font-semibold">
               <input type="checkbox" id="kycComplianceCheck" required class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-0" />
-              <span>I have read, understood, and agree to the Terms &amp; Conditions (01–04) above.</span>
+              <span>I have read and agree to the DronieX.lk Rental Terms &amp; Conditions (01–06) and will present my original NIC/Passport upon pickup.</span>
             </label>
           </div>
 
@@ -4260,6 +4311,74 @@
       }
     }
 
+    const _kycUploadedIdPhotos = { front: '', back: '' };
+
+    function updateKycCustomerTypeUI() {
+      const sel = document.getElementById('kycCustomerType');
+      const isTourist = sel && sel.value.includes('Tourist');
+      const nicLbl = document.getElementById('kycNicLabel');
+      const nicInp = document.getElementById('kycNic');
+      const addrLbl = document.getElementById('kycAddressLabel');
+      const addrInp = document.getElementById('kycAddress');
+      if (nicLbl) nicLbl.textContent = isTourist ? 'Passport Number *' : 'NIC Number *';
+      if (nicInp) nicInp.placeholder = isTourist ? 'e.g. N12345678 (Passport No.)' : 'e.g. 200112345678 or 981234567V';
+      if (addrLbl) addrLbl.textContent = isTourist ? 'Local Hotel / Villa Address in Galle *' : 'Permanent Address *';
+      if (addrInp) addrInp.placeholder = isTourist ? 'e.g. Jetwing Lighthouse / Unawatuna Villa' : 'e.g. No. 45, Wakwella Road, Galle';
+    }
+
+    function compressIdImageFile(file, callback) {
+      if (!file) { callback(''); return; }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 640;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.68));
+        };
+        img.onerror = () => callback('');
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => callback('');
+      reader.readAsDataURL(file);
+    }
+
+    function handleKycIdUpload(input, side) {
+      const file = input && input.files && input.files[0];
+      const prevEl = document.getElementById(side === 'front' ? 'kycIdFrontPreview' : 'kycIdBackPreview');
+      if (!file) {
+        _kycUploadedIdPhotos[side] = '';
+        if (prevEl) { prevEl.innerHTML = ''; prevEl.classList.add('hidden'); }
+        return;
+      }
+      compressIdImageFile(file, (dataUrl) => {
+        _kycUploadedIdPhotos[side] = dataUrl;
+        if (prevEl && dataUrl) {
+          prevEl.innerHTML = `<img src="${dataUrl}" alt="ID ${side}" class="w-12 h-9 object-cover rounded-lg border border-blue-300" /><span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✓ Ready for pre-verification</span>`;
+          prevEl.classList.remove('hidden');
+        }
+      });
+    }
+
+    function formatTime12h(t24) {
+      if (!t24 || !t24.includes(':')) return t24 || '';
+      const [hStr, mStr] = t24.split(':');
+      let h = parseInt(hStr, 10);
+      if (isNaN(h)) return t24;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
     function saveVerification(e) {
       e.preventDefault();
       syncDatesFromReservationForm();
@@ -4286,14 +4405,23 @@
         waVal = phoneVal;
       }
 
+      const customerTypeVal = document.getElementById('kycCustomerType')?.value || 'Sri Lankan Resident (NIC)';
+      const emergencyNameVal = (document.getElementById('kycEmergencyName')?.value || '').trim();
+      const emergencyPhoneVal = (document.getElementById('kycEmergencyPhone')?.value || '').trim();
+      const pickupTimeVal = formatTime12h(document.getElementById('kycPickupTime')?.value || '09:00');
+      const returnTimeVal = formatTime12h(document.getElementById('kycReturnTime')?.value || '18:00');
+
       appState.customer = {
         verified: true,
+        customerType: customerTypeVal,
         fullName: document.getElementById('kycFullName').value.trim(),
         nic: document.getElementById('kycNic').value.trim(),
         phone1: phoneVal,
         whatsapp: waVal,
         email: (document.getElementById('kycEmail')?.value || '').trim(),
         address: document.getElementById('kycAddress').value.trim(),
+        emergencyName: emergencyNameVal,
+        emergencyPhone: emergencyPhoneVal,
         paymentMethod: payMethod
       };
 
@@ -4302,6 +4430,7 @@
       const newBooking = {
         orderId: newOrderId,
         itemId: item.id,
+        customerType: customerTypeVal,
         customerName: appState.customer.fullName,
         phone: phoneVal,
         whatsapp: waVal,
@@ -4311,13 +4440,22 @@
         nic: appState.customer.nic,
         email: appState.customer.email,
         address: appState.customer.address,
+        emergencyName: emergencyNameVal,
+        emergencyPhone: emergencyPhoneVal,
+        idFrontPhoto: _kycUploadedIdPhotos.front || '',
+        idBackPhoto: _kycUploadedIdPhotos.back || '',
         paymentMethod: payMethod,
         packageName: packName,
         pickupDate: appState.pickupDate,
+        pickupTime: pickupTimeVal,
         returnDate: appState.returnDate,
+        returnTime: returnTimeVal,
         rentalDays: appState.rentalDays,
+        serialNo: item.serialNo || '',
+        rcSerialNo: item.rcSerialNo || '',
+        depositLkr: Number(item.depositLkr || 0),
         itemsSummary: `${item.title} (x1)`,
-        schedule: `${appState.pickupDate} to ${appState.returnDate} (${appState.rentalDays} Day${appState.rentalDays > 1 ? 's' : ''})`,
+        schedule: `${appState.pickupDate} (${pickupTimeVal}) to ${appState.returnDate} (${returnTimeVal}) · ${appState.rentalDays} Day${appState.rentalDays > 1 ? 's' : ''}`,
         totalLkr: getUnitRentalCostLkr(item),
         discount: Math.max(0, getBaseUnitRentalCostLkr(item) - getUnitRentalCostLkr(item)),
         bookingState: 'pending',
