@@ -1195,15 +1195,9 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Name *</label>
-              <input type="text" id="soundEmergencyName" required placeholder="e.g. Nimal Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Phone *</label>
-              <input type="tel" id="soundEmergencyPhone" required placeholder="e.g. 071 234 5678" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
-            </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Phone *</label>
+            <input type="tel" id="soundEmergencyPhone" required placeholder="e.g. 071 234 5678" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
           </div>
 
           <!-- Optional NIC / Passport Pre-Verification Upload -->
@@ -2530,7 +2524,6 @@
       const nic = (document.getElementById('soundCustomerNic')?.value || '').trim();
       const email = (document.getElementById('soundCustomerEmail')?.value || '').trim();
       const address = (document.getElementById('soundCustomerAddress')?.value || '').trim();
-      const emergencyName = (document.getElementById('soundEmergencyName')?.value || '').trim();
       const emergencyPhone = (document.getElementById('soundEmergencyPhone')?.value || '').trim();
       const payMethod = document.getElementById('soundPaymentMethod')?.value || 'Pay on Store';
       const location = (document.getElementById('soundEventLocation')?.value || '').trim();
@@ -2575,7 +2568,6 @@
         nic: nic,
         email: email,
         address: address,
-        emergencyName: emergencyName,
         emergencyPhone: emergencyPhone,
         idFrontPhoto: _soundUploadedIdPhotos.front || '',
         idBackPhoto: _soundUploadedIdPhotos.back || '',
