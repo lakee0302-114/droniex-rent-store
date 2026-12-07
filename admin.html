@@ -777,8 +777,8 @@
             <input id="editAgrFee" type="number" min="0" step="50" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Advance / Security Deposit (LKR)</label>
-            <input id="editAgrAdvFee" type="number" min="0" step="50" placeholder="e.g. 5000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Advance Paid (LKR · Optional)</label>
+            <input id="editAgrAdvFee" type="number" min="0" step="50" placeholder="Optional" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Emergency Contact</label>
@@ -2701,7 +2701,7 @@
       document.getElementById('editAgrDateIn').value = b.agreementDateIn || formatInvoiceDate(rDate || pDate);
       document.getElementById('editAgrTimeIn').value = b.returnTime || '';
       document.getElementById('editAgrFee').value = Number(b.totalLkr || 0) || '';
-      document.getElementById('editAgrAdvFee').value = b.advanceFee || b.depositLkr || '';
+      document.getElementById('editAgrAdvFee').value = b.advanceFee || '';
       const emergCombined = [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
@@ -2800,7 +2800,7 @@
 
       const total = Number(b.totalLkr || 0);
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
-      const advFee = b.advanceFee || b.depositLkr || '';
+      const advFee = b.advanceFee || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2819,18 +2819,18 @@
         },
         {
           no: '03',
-          en: '<strong>No Sub-Renting &amp; Late Return:</strong> Equipment must not be transferred to third parties. Late returns incur daily rental penalties; non-return may result in legal action.',
+          en: '<strong>No Sub-Renting &amp; Late Return:</strong> Equipment must not be transferred to third parties and must be returned clean &amp; complete on time. Late returns incur daily rental penalties; non-return may result in legal action.',
           si: 'තෙවන පාර්ශවයකට ලබා නොදීම සහ ප්‍රමාද ගාස්තු: උපකරණය වෙනත් අයෙකුට ලබා දිය නොහැක. නියමිත වේලාවට ආපසු නොදෙන්නේ නම් දෛනික අමතර ගාස්තු අය කෙරේ.'
         },
         {
           no: '04',
-          en: '<strong>Refundable Deposit &amp; Agreement:</strong> Any security deposit is refunded upon safe, clean, on-time return. Signing below confirms full acceptance of all terms.',
-          si: 'ආපසු ගෙවන තැන්පතුව සහ එකඟතාව: උපකරණය නිරුපද්‍රිතව නියමිත වේලාවට භාර දුන් පසු තැන්පතුව ආපසු ගෙවනු ලැබේ. පහත අත්සනින් සියලු කොන්දේසිවලට එකඟ වේ.'
+          en: '<strong>Agreement Confirmation:</strong> By signing below, the renter confirms they have read, understood, and fully agreed to all terms stated in this rental agreement.',
+          si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම හා කොන්දේසි කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
         }
       ] : cfg.type === 'audio' ? [
         {
           no: '01',
-          en: '<strong>Inspection &amp; Liability:</strong> Speaker, mics &amp; cables are tested at pickup. Client is 100% liable for speaker damage, water/rain damage, loss, or theft during the rental period.',
+          en: '<strong>Inspection &amp; Liability:</strong> Speaker, wireless mics &amp; cables are tested at pickup. Client is 100% liable for speaker damage, water/rain damage, loss, or theft during the rental period.',
           si: 'පරීක්ෂාව සහ වගකීම: උපකරණ ගෙනයන විට පරීක්ෂා කරන අතර, කුලී කාලය තුළ සිදුවන හානි, ජල හානි, නැතිවීම් හෝ සොරකම් සඳහා සේවාදායකයා සම්පූර්ණ වගකීම දරයි.'
         },
         {
@@ -2845,8 +2845,8 @@
         },
         {
           no: '04',
-          en: '<strong>Refundable Deposit &amp; Agreement:</strong> Any security deposit is refunded upon safe, on-time return. Signing below confirms full agreement to all terms.',
-          si: 'තැන්පතුව සහ එකඟතාව: උපකරණ නිරුපද්‍රිතව නියමිත වේලාවට භාර දුන් පසු තැන්පතුව ආපසු ගෙවනු ලැබේ. පහත අත්සනින් සියලු කොන්දේසිවලට එකඟ වේ.'
+          en: '<strong>Agreement Confirmation:</strong> By signing below, the client confirms they have read, understood, and fully agreed to all terms stated in this rental agreement.',
+          si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම හා කොන්දේසි කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
         }
       ] : [
         {
@@ -2861,161 +2861,156 @@
         },
         {
           no: '03',
-          en: '<strong>Late Return &amp; Deposit:</strong> Late returns incur daily penalties. Any refundable security deposit is returned in full upon safe, undamaged return.',
-          si: 'ප්‍රමාද ගාස්තු සහ තැන්පතුව: ප්‍රමාද ආපසු දීම් සඳහා දෛනික ගාස්තු අය කෙරේ. උපකරණය නිරුපද්‍රිතව භාර දුන් පසු තැන්පතුව ආපසු ගෙවනු ලැබේ.'
+          en: '<strong>Late Return Penalties:</strong> Failure to return equipment on time will result in additional daily charges. DronieX reserves the right to take legal action for non-return.',
+          si: 'ප්‍රමාද ගාස්තු: නියමිත කාලයට ආපසු නොදෙන්නේ නම් දෛනික අමතර ගාස්තු අය කෙරේ. ආපසු නොදෙන්නේ නම් නෛතික ක්‍රියාමාර්ග ගැනීමට DronieX හට අයිතිය ඇත.'
         },
         {
           no: '04',
-          en: '<strong>Agreement:</strong> By signing below, the client confirms they have read, understood, and fully agreed to all terms stated in this document.',
+          en: '<strong>Agreement Confirmation:</strong> By signing below, the client confirms they have read, understood, and fully agreed to all terms stated in this document.',
           si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
         }
       ];
 
       const termsHtml = termsList.map((t, idx) => `
-        <div style="display: flex; gap: 8px; ${idx < termsList.length - 1 ? 'margin-bottom: 4.5px;' : ''}">
-          <div style="font-weight: 900; font-size: 9px; color: #4b5563; min-width: 15px;">${t.no}</div>
+        <div style="display: flex; gap: 9px; ${idx < termsList.length - 1 ? 'margin-bottom: 6.5px;' : ''}">
+          <div style="font-weight: 900; font-size: 9.5px; color: #000000; min-width: 16px;">${t.no}</div>
           <div>
-            <div>${t.en}</div>
-            <div style="color: #4b5563; margin-top: 0.5px;">${t.si}</div>
+            <div style="color: #000000;">${t.en}</div>
+            <div style="color: #222222; margin-top: 1px;">${t.si}</div>
           </div>
         </div>
       `).join('');
 
       return `
-        <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif; color: #111827; padding: 10mm 14mm 9mm 14mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+        <div class="invoice-a4-page" style="width: 210mm; min-height: 297mm; max-height: 297mm; margin: 0 auto; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif; color: #000000; padding: 12mm 14mm 11mm 14mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
           <div>
-            <!-- HEADER -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #111827; padding-bottom: 7px;">
+            <!-- HEADER: PURE BLACK LOGO + FULL BUSINESS DETAILS FIRST -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #000000; padding-bottom: 9px;">
               <div>
-                <img src="invoice-logo.png" alt="DronieX" style="height: 36px; width: auto; object-fit: contain; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-                <div style="display: none; font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #111827; line-height: 1;">DRONIEX<sup style="font-size: 10px;">©</sup></div>
-                <div style="font-size: 8px; color: #4b5563; margin-top: 2px; font-weight: 600;">DronieX.lk · No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000 · Tel: 070 187 5455</div>
+                <img src="agreement-logo-black.png" alt="DronieX Rent Store" style="height: 44px; width: auto; object-fit: contain; display: block; margin-bottom: 5px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <div style="display: none; font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #000000; line-height: 1; margin-bottom: 4px;">DRONIEX RENT STORE©</div>
+                <div style="font-size: 9px; color: #000000; font-weight: 800; line-height: 1.45;">DronieX Rent Store — Galle &nbsp;|&nbsp; Proprietor: Lakditha Abeysinghe</div>
+                <div style="font-size: 8.5px; color: #000000; font-weight: 600; line-height: 1.45;">No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka</div>
+                <div style="font-size: 8.5px; color: #000000; font-weight: 600; line-height: 1.45;">Hotline / WhatsApp: +94 70 187 5455 &nbsp;|&nbsp; Email: rentstore@droniex.lk &nbsp;|&nbsp; Web: www.droniex.lk</div>
               </div>
-              <div style="text-align: right;">
-                <div style="font-size: 16px; font-weight: 900; letter-spacing: 0.4px; color: #111827; text-transform: uppercase;">${cfg.title}</div>
-                <div style="font-size: 8px; color: #4b5563; font-weight: 700;">Hybrid Digital-to-Print Handover Contract</div>
+              <div style="text-align: right; flex-shrink: 0; padding-left: 12px;">
+                <div style="background: #000000; color: #ffffff; font-size: 8.5px; font-weight: 800; letter-spacing: 1.4px; padding: 3.5px 10px; text-transform: uppercase; display: inline-block; margin-bottom: 6px;">OFFICIAL DOCUMENT</div>
+                <div style="font-size: 16px; font-weight: 900; letter-spacing: 0.4px; color: #000000; text-transform: uppercase; line-height: 1.2;">${cfg.title}</div>
               </div>
             </div>
 
             <!-- AGREEMENT NO & DATE ISSUED BAR -->
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0 7px 0; border-bottom: 1px solid #d1d5db; margin-bottom: 9px; font-size: 10px;">
-              <div style="display: flex; align-items: center; gap: 18px;">
-                <div>
-                  <span style="color: #4b5563; font-weight: 600;">Agreement No:</span>
-                  <span contenteditable="true" style="font-weight: 800; color: #111827; border-bottom: 1px solid #6b7280; padding: 0 5px; min-width: 80px; display: inline-block;">${esc(orderIdClean)}</span>
-                </div>
-                <div>
-                  <span style="color: #4b5563; font-weight: 600;">Date Issued:</span>
-                  <span contenteditable="true" style="font-weight: 800; color: #111827; border-bottom: 1px solid #6b7280; padding: 0 5px; min-width: 85px; display: inline-block;">${esc(formattedIssuedDate)}</span>
-                </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1.5px solid #000000; margin-bottom: 12px; font-size: 10.5px; color: #000000;">
+              <div>
+                <span style="font-weight: 700;">Agreement No:</span>
+                <span contenteditable="true" style="font-weight: 900; color: #000000; border-bottom: 1px solid #000000; padding: 0 8px; min-width: 90px; display: inline-block;">${esc(orderIdClean)}</span>
               </div>
-              <div style="background: #111827; color: #ffffff; font-size: 8.5px; font-weight: 800; letter-spacing: 1.2px; padding: 3px 9px; text-transform: uppercase;">OFFICIAL DOCUMENT</div>
+              <div>
+                <span style="font-weight: 700;">Date Issued:</span>
+                <span contenteditable="true" style="font-weight: 900; color: #000000; border-bottom: 1px solid #000000; padding: 0 8px; min-width: 95px; display: inline-block;">${esc(formattedIssuedDate)}</span>
+              </div>
             </div>
 
-            <!-- CLIENT INFORMATION (2-COLUMN COMPACT GRID) -->
-            <div style="margin-bottom: 9px;">
-              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;">RENTER INFORMATION</div>
+            <!-- RENTER INFORMATION -->
+            <div style="margin-bottom: 12px;">
+              <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 11.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; color: #000000;">RENTER INFORMATION</div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px 18px;">
                 <div>
-                  <div style="font-size: 8.5px; font-weight: 800; color: #111827; text-transform: uppercase;">FULL NAME <span style="font-weight:500;color:#6b7280;text-transform:none;">/ සම්පූර්ණ නම</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10.5px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(b.customerName || '')}</div>
+                  <div style="font-size: 8.5px; font-weight: 800; color: #000000; text-transform: uppercase;">FULL NAME <span style="font-weight:500;color:#222222;text-transform:none;">/ සම්පූර්ණ නම</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px; color: #000000;">${esc(b.customerName || '')}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8.5px; font-weight: 800; color: #111827; text-transform: uppercase;">NIC / PASSPORT NO. <span style="font-weight:500;color:#6b7280;text-transform:none;">/ ජා.හැ. අංකය</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10.5px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(b.nic || '')}</div>
+                  <div style="font-size: 8.5px; font-weight: 800; color: #000000; text-transform: uppercase;">NIC / PASSPORT NO. <span style="font-weight:500;color:#222222;text-transform:none;">/ ජා.හැ. අංකය</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px; color: #000000;">${esc(b.nic || '')}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8.5px; font-weight: 800; color: #111827; text-transform: uppercase;">MOBILE / WHATSAPP <span style="font-weight:500;color:#6b7280;text-transform:none;">/ දුරකථන අංකය</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10.5px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(b.phone || b.whatsapp || '')}</div>
+                  <div style="font-size: 8.5px; font-weight: 800; color: #000000; text-transform: uppercase;">MOBILE / WHATSAPP <span style="font-weight:500;color:#222222;text-transform:none;">/ දුරකථන අංකය</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 11px; font-weight: 700; min-height: 17px; padding: 1px 2px; color: #000000;">${esc(b.phone || b.whatsapp || '')}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8.5px; font-weight: 800; color: #111827; text-transform: uppercase;">EMERGENCY CONTACT <span style="font-weight:500;color:#6b7280;text-transform:none;">/ හදිසි ඇමතුම්</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10px; font-weight: 600; min-height: 15px; padding: 1px 2px;">${esc(emergencyText)}</div>
+                  <div style="font-size: 8.5px; font-weight: 800; color: #000000; text-transform: uppercase;">EMERGENCY CONTACT <span style="font-weight:500;color:#222222;text-transform:none;">/ හදිසි ඇමතුම්</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10.5px; font-weight: 700; min-height: 17px; padding: 1px 2px; color: #000000;">${esc(emergencyText)}</div>
                 </div>
                 <div style="grid-column: span 2;">
-                  <div style="font-size: 8.5px; font-weight: 800; color: #111827; text-transform: uppercase;">ADDRESS / HOTEL IN GALLE <span style="font-weight:500;color:#6b7280;text-transform:none;">/ ලිපිනය</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10px; font-weight: 600; min-height: 15px; padding: 1px 2px;">${esc(b.address || '')}</div>
+                  <div style="font-size: 8.5px; font-weight: 800; color: #000000; text-transform: uppercase;">ADDRESS <span style="font-weight:500;color:#222222;text-transform:none;">/ ලිපිනය</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10.5px; font-weight: 600; min-height: 17px; padding: 1px 2px; color: #000000;">${esc(b.address || '')}</div>
                 </div>
               </div>
             </div>
 
-            <!-- RENTAL DETAILS & SERIAL NUMBERS -->
-            <div style="margin-bottom: 9px;">
-              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px;">EQUIPMENT, SERIAL NUMBERS &amp; SCHEDULE</div>
+            <!-- EQUIPMENT, SERIAL NUMBERS & SCHEDULE -->
+            <div style="margin-bottom: 12px;">
+              <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 11.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; color: #000000;">EQUIPMENT, SERIAL NUMBERS &amp; SCHEDULE</div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 7px;">
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #111827; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <span class="gimbal-chk-box" data-checked="${cfg.checked1 ? '1' : '0'}" style="width: 14px; height: 14px; border: 1.5px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked1 ? '#111827' : '#ffffff'}; color: #ffffff;">${cfg.checked1 ? '✓' : ''}</span>
-                  <span style="font-size: 10px; font-weight: 900; letter-spacing: 0.2px;">${cfg.equip1Name}</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 9px;">
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
+                  <span class="gimbal-chk-box" data-checked="${cfg.checked1 ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked1 ? '#000000' : '#ffffff'}; color: #ffffff;">${cfg.checked1 ? '✓' : ''}</span>
+                  <span style="font-size: 10.5px; font-weight: 900; letter-spacing: 0.2px; color: #000000;">${cfg.equip1Name}</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #111827; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                  <span class="gimbal-chk-box" data-checked="${cfg.checked2 ? '1' : '0'}" style="width: 14px; height: 14px; border: 1.5px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked2 ? '#111827' : '#ffffff'}; color: #ffffff;">${cfg.checked2 ? '✓' : ''}</span>
-                  <span style="font-size: 10px; font-weight: 900; letter-spacing: 0.2px;">${cfg.equip2Name}</span>
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
+                  <span class="gimbal-chk-box" data-checked="${cfg.checked2 ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked2 ? '#000000' : '#ffffff'}; color: #ffffff;">${cfg.checked2 ? '✓' : ''}</span>
+                  <span style="font-size: 10.5px; font-weight: 900; letter-spacing: 0.2px; color: #000000;">${cfg.equip2Name}</span>
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px 12px; margin-bottom: 7px;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px 14px; margin-bottom: 9px;">
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">EQUIPMENT SERIAL NO.</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 9.5px; font-family: monospace; font-weight: 700; min-height: 14px; padding: 1px 2px;">${esc(b.serialNo || '')}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">EQUIPMENT SERIAL NO.</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.serialNo || '')}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">${cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 9.5px; font-family: monospace; font-weight: 700; min-height: 14px; padding: 1px 2px;">${esc(b.rcSerialNo || '')}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.rcSerialNo || '')}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">BATTERY / ACCESSORY S/Ns</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 9.5px; font-family: monospace; font-weight: 700; min-height: 14px; padding: 1px 2px;">${esc(b.batterySerials || '')}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">BATTERY / ACCESSORY S/Ns</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.batterySerials || '')}</div>
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px 14px;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px 14px;">
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">PICKUP DATE &amp; TIME <span style="font-weight:500;color:#6b7280;">/ ගෙනයන</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(formattedDateOut)}${b.pickupTime ? ' · ' + esc(b.pickupTime) : ''}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">PICKUP DATE &amp; TIME <span style="font-weight:500;color:#222222;">/ ගෙනයන</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10.5px; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(formattedDateOut)}${b.pickupTime ? ' · ' + esc(b.pickupTime) : ''}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">RETURN DATE &amp; TIME <span style="font-weight:500;color:#6b7280;">/ ආපසු</span></div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(formattedDateIn)}${b.returnTime ? ' · ' + esc(b.returnTime) : ''}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">RETURN DATE &amp; TIME <span style="font-weight:500;color:#222222;">/ ආපසු</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10.5px; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(formattedDateIn)}${b.returnTime ? ' · ' + esc(b.returnTime) : ''}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #111827; text-transform: uppercase;">RENTAL FEE / DEPOSIT (LKR)</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #374151; font-size: 10px; font-weight: 700; min-height: 15px; padding: 1px 2px;">${esc(formattedFee)}${formattedAdv ? ' | Dep: ' + esc(formattedAdv) : ''}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">RENTAL FEE (LKR) <span style="font-weight:500;color:#222222;">/ කුළී ගාස්තුව</span></div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10.5px; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(formattedFee)}${formattedAdv ? ' (Adv: ' + esc(formattedAdv) + ')' : ''}</div>
                 </div>
               </div>
             </div>
 
             <!-- TERMS & CONDITIONS -->
-            <div style="margin-bottom: 8px;">
-              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 5px;">
-                TERMS &amp; CONDITIONS <span style="font-weight: 600; font-size: 9.5px; color: #4b5563; text-transform: none;">/ නියම සහ කොන්දේසි</span>
+            <div style="margin-bottom: 12px;">
+              <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 11.5px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; color: #000000;">
+                TERMS &amp; CONDITIONS <span style="font-weight: 600; font-size: 10px; color: #222222; text-transform: none;">/ නියම සහ කොන්දේසි</span>
               </div>
 
-              <div style="background: #f9fafb; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 7px 10px; font-size: 8.2px; line-height: 1.38;">
+              <div style="border: 1px solid #000000; padding: 9px 11px; font-size: 8.6px; line-height: 1.44; color: #000000;">
                 ${termsHtml}
               </div>
             </div>
 
-            <!-- HANDOVER VERIFICATION CHECKLIST -->
-            <div style="margin-bottom: 6px;">
-              <div style="border-left: 4px solid #111827; padding-left: 8px; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 5px;">HANDOVER VERIFICATION CHECKLIST <span style="font-weight:500;color:#6b7280;text-transform:none;">(Staff Use)</span></div>
-              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1px solid #374151; padding: 5px 7px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 8.5px; font-weight: 700;">
-                  <span class="gimbal-chk-box" data-checked="0" style="width: 12px; height: 12px; border: 1.2px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
+            <!-- HANDOVER VERIFICATION CHECKLIST (NO VIDEO/FOOTAGES, NO DEPOSIT) -->
+            <div style="margin-bottom: 8px;">
+              <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; color: #000000;">HANDOVER VERIFICATION CHECKLIST <span style="font-weight:500;color:#222222;text-transform:none;">(Staff Use)</span></div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
                   <span>Original ID Verified</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1px solid #374151; padding: 5px 7px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 8.5px; font-weight: 700;">
-                  <span class="gimbal-chk-box" data-checked="${(b.idFrontPhoto || b.idBackPhoto) ? '1' : '0'}" style="width: 12px; height: 12px; border: 1.2px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; flex-shrink: 0; background: ${(b.idFrontPhoto || b.idBackPhoto) ? '#111827' : '#ffffff'}; color: #ffffff;">${(b.idFrontPhoto || b.idBackPhoto) ? '✓' : ''}</span>
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
                   <span>ID Copy Attached</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1px solid #374151; padding: 5px 7px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 8.5px; font-weight: 700;">
-                  <span class="gimbal-chk-box" data-checked="0" style="width: 12px; height: 12px; border: 1.2px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
-                  <span>Condition Video Recorded</span>
-                </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1px solid #374151; padding: 5px 7px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 8.5px; font-weight: 700;">
-                  <span class="gimbal-chk-box" data-checked="${formattedAdv ? '1' : '0'}" style="width: 12px; height: 12px; border: 1.2px solid #111827; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; flex-shrink: 0; background: ${formattedAdv ? '#111827' : '#ffffff'}; color: #ffffff;">${formattedAdv ? '✓' : ''}</span>
-                  <span>Deposit Collected</span>
+                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
+                  <span>Equipment Tested &amp; Checked</span>
                 </div>
               </div>
             </div>
@@ -3023,23 +3018,23 @@
 
           <!-- SIGNATURES & FOOTER -->
           <div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-bottom: 10px; padding-top: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin-bottom: 12px; padding-top: 18px;">
               <div>
-                <div style="border-top: 1.5px solid #111827; padding-top: 4px; font-size: 9px; font-weight: 900; text-transform: uppercase;">RENTER SIGNATURE (WET SIGNATURE)</div>
-                <div style="font-size: 8px; color: #6b7280;">සේවාලාභී අත්සන</div>
-                <div style="font-size: 8px; color: #4b5563; margin-top: 4px;">Date / දිනය: ___________________________</div>
+                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">RENTER SIGNATURE (WET SIGNATURE)</div>
+                <div style="font-size: 8.5px; color: #222222;">සේවාලාභී අත්සන</div>
+                <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ___________________________</div>
               </div>
               <div>
-                <div style="border-top: 1.5px solid #111827; padding-top: 4px; font-size: 9px; font-weight: 900; text-transform: uppercase;">AUTHORIZED OWNER SIGNATURE — DRONIEX</div>
-                <div style="font-size: 8px; color: #6b7280;">බලයලත් අත්සන — DronieX</div>
-                <div style="font-size: 8px; color: #4b5563; margin-top: 4px;">Date / දිනය: ___________________________</div>
+                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">AUTHORIZED OWNER SIGNATURE — DRONIEX</div>
+                <div style="font-size: 8.5px; color: #222222;">බලයලත් අත්සන — DronieX</div>
+                <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ___________________________</div>
               </div>
             </div>
 
-            <div style="border-top: 1px solid #d1d5db; padding-top: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 8px; color: #4b5563;">
-              <div style="font-weight: 900; color: #111827; letter-spacing: 0.8px;">DRONIEX.LK ©</div>
-              <div>Lakditha Abeysinghe &nbsp;|&nbsp; DronieX Rent Store — Galwadugoda, Galle</div>
-              <div style="font-style: italic; color: #6b7280;">Thank you for choosing DronieX!</div>
+            <div style="border-top: 1.5px solid #000000; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 8.5px; color: #000000; font-weight: 600;">
+              <div style="font-weight: 900; letter-spacing: 0.8px;">DRONIEX RENT STORE ©</div>
+              <div>No. 131, Galwadugoda, Galle &nbsp;|&nbsp; 070 187 5455 &nbsp;|&nbsp; www.droniex.lk</div>
+              <div style="font-style: italic;">Thank you for choosing DronieX!</div>
             </div>
           </div>
         </div>
