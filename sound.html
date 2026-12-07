@@ -378,7 +378,7 @@
   <!-- =========================================================================
        3. MAIN BODY CONTAINER
        ========================================================================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8 sm:space-y-10">
+  <main id="soundMainCatalog" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8 sm:space-y-10">
 
     <!-- HERO SECTION: SOUND & PARTY EQUIPMENT -->
     <section class="relative rounded-3xl overflow-hidden border border-orange-200/60 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 sm:p-10 lg:p-14 text-center">
@@ -1009,47 +1009,25 @@
   </main>
 
   <!-- =========================================================================
-       9. MASTER FOOTER
+       10. DEDICATED SOUND RESERVATION PAGE VIEW (FULL PAGE BOOKING ENGINE)
        ========================================================================= -->
-  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 text-xs text-slate-500 dark:text-slate-400 no-print">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-      <div>
-        <div class="flex items-center justify-center sm:justify-start gap-2">
-          <span class="font-black text-slate-900 dark:text-white">DronieX Store</span>
-          <span class="px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 text-[10px] font-bold">Sound &amp; Drone Hub</span>
-        </div>
-        <p class="text-[11px] mt-1">Galwadugoda, Galle 80000 · Hotline: 070 187 5455 · <a href="mailto:rentstore@droniex.lk" class="hover:text-orange-500 transition">rentstore@droniex.lk</a></p>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold">
-        <a href="/" class="hover:text-blue-600 transition">Drone Rentals</a>
-        <a href="#soundCatalogSection" class="hover:text-orange-600 transition">Sound Gear</a>
-        <a href="/terms" class="hover:text-orange-600 transition">Terms of Service</a>
-        <a href="/privacy" class="hover:text-orange-600 transition">Privacy Policy</a>
-      </div>
-
-      <p class="text-[11px]">
-        &copy; 2026 DronieX. All rights reserved.
-      </p>
-    </div>
-  </footer>
-
-  <!-- =========================================================================
-       10. SOUND RESERVATION MODAL (INTERACTIVE BOOKING ENGINE)
-       ========================================================================= -->
-  <div id="soundReserveModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-start justify-center p-3 sm:p-6 overflow-y-auto no-print">
-    <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-5 sm:p-7 space-y-5 shadow-2xl my-4 sm:my-8">
+  <section id="soundReserveModal" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 no-print">
+    <div class="relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl w-full p-6 sm:p-8 space-y-6 shadow-sm">
       
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950 px-2 py-0.5 rounded border border-orange-200 dark:border-orange-800">
-            Online Reservation Form
-          </span>
-          <h3 class="text-lg font-black text-slate-900 dark:text-white mt-1">Reserve Sound &amp; Music Equipment</h3>
+      <!-- Page Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <img src="droniex-logo.jpg" alt="DronieX Logo" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs" />
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+              Online Sound Equipment Reservation · DronieX Rent Store
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">Reserve Sound &amp; Music Equipment</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Complete your booking details below. In-store sound check and physical handover take place at Galwadugoda, Galle.</p>
+          </div>
         </div>
-        <button type="button" onclick="closeSoundReserveModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center cursor-pointer transition font-black text-lg shadow-xs" title="Close">
-          ✕
+        <button type="button" onclick="closeSoundReserveModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          ← Back to Sound Gear
         </button>
       </div>
 
@@ -1254,7 +1232,33 @@
       </form>
 
     </div>
-  </div>
+  </section>
+
+  <!-- =========================================================================
+       9. MASTER FOOTER
+       ========================================================================= -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 text-xs text-slate-500 dark:text-slate-400 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+          <span class="font-black text-slate-900 dark:text-white">DronieX Store</span>
+          <span class="px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 text-[10px] font-bold">Sound &amp; Drone Hub</span>
+        </div>
+        <p class="text-[11px] mt-1">Galwadugoda, Galle 80000 · Hotline: 070 187 5455 · <a href="mailto:rentstore@droniex.lk" class="hover:text-orange-500 transition">rentstore@droniex.lk</a></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold">
+        <a href="/" class="hover:text-blue-600 transition">Drone Rentals</a>
+        <a href="#soundCatalogSection" class="hover:text-orange-600 transition">Sound Gear</a>
+        <a href="/terms" class="hover:text-orange-600 transition">Terms of Service</a>
+        <a href="/privacy" class="hover:text-orange-600 transition">Privacy Policy</a>
+      </div>
+
+      <p class="text-[11px]">
+        &copy; 2026 DronieX. All rights reserved.
+      </p>
+    </div>
+  </footer>
 
   <!-- =========================================================================
        11. ORDER SUCCESS MODAL
@@ -2213,24 +2217,27 @@
 
       updateSoundModalPrice();
 
+      const mainCat = document.getElementById('soundMainCatalog');
       const modal = document.getElementById('soundReserveModal');
+      if (mainCat) mainCat.classList.add('hidden');
       if (modal) {
         modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        modal.scrollTop = 0;
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      // Sync with cloud on opening modal to guarantee real-time accuracy
+      // Sync with cloud on opening page to guarantee real-time accuracy
       applyCloudSoundPrices();
       syncSoundBookingsFromCloud();
     }
 
     function closeSoundReserveModal() {
+      const mainCat = document.getElementById('soundMainCatalog');
       const modal = document.getElementById('soundReserveModal');
       if (modal) {
         modal.classList.add('hidden');
-        modal.classList.remove('flex');
       }
+      if (mainCat) mainCat.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // Close on Escape key
@@ -2992,6 +2999,12 @@
       var target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
+      if (target.offsetParent === null && typeof closeSoundReserveModal === 'function') {
+        var mainCat = document.getElementById('soundMainCatalog');
+        var resView = document.getElementById('soundReserveModal');
+        if (resView) resView.classList.add('hidden');
+        if (mainCat) mainCat.classList.remove('hidden');
+      }
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (window.location.hash && history.replaceState) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
