@@ -1130,18 +1130,9 @@
             <span class="text-[10px] text-slate-400 font-normal">Original NIC verified at store pickup</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name (as in NIC / Passport) *</label>
-              <input type="text" id="soundCustomerName" required placeholder="e.g. Kasun Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Customer Type *</label>
-              <select id="soundCustomerType" onchange="updateSoundCustomerTypeUI()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none">
-                <option value="Sri Lankan Resident (NIC)">🇱🇰 Sri Lankan Resident (NIC)</option>
-                <option value="Foreign Tourist (Passport)">🌍 Foreign Tourist (Passport)</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name (as in NIC / Passport) *</label>
+            <input type="text" id="soundCustomerName" required placeholder="e.g. Kasun Perera" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1181,8 +1172,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label id="soundNicLabel" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Number *</label>
-              <input type="text" id="soundCustomerNic" required placeholder="e.g. 2000XXXXXXXX or 981234567V" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">ID Number (NIC / Passport) *</label>
+              <input type="text" id="soundCustomerNic" required placeholder="e.g. 2000XXXXXXXX or Passport" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method *</label>
@@ -1195,7 +1186,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label id="soundAddressLabel" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Permanent Address *</label>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Address (Permanent / Hotel in Galle) *</label>
               <input type="text" id="soundCustomerAddress" required placeholder="e.g. No. 45, Wakwella Road, Galle" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
             </div>
             <div>
@@ -2484,19 +2475,6 @@
 
     const _soundUploadedIdPhotos = { front: '', back: '' };
 
-    function updateSoundCustomerTypeUI() {
-      const sel = document.getElementById('soundCustomerType');
-      const isTourist = sel && sel.value.includes('Tourist');
-      const nicLbl = document.getElementById('soundNicLabel');
-      const nicInp = document.getElementById('soundCustomerNic');
-      const addrLbl = document.getElementById('soundAddressLabel');
-      const addrInp = document.getElementById('soundCustomerAddress');
-      if (nicLbl) nicLbl.textContent = isTourist ? 'Passport Number *' : 'NIC Number *';
-      if (nicInp) nicInp.placeholder = isTourist ? 'e.g. N12345678 (Passport No.)' : 'e.g. 2000XXXXXXXX or 981234567V';
-      if (addrLbl) addrLbl.textContent = isTourist ? 'Local Hotel / Villa Address in Galle *' : 'Permanent Address *';
-      if (addrInp) addrInp.placeholder = isTourist ? 'e.g. Jetwing Lighthouse / Unawatuna Villa' : 'e.g. No. 45, Wakwella Road, Galle';
-    }
-
     function handleSoundIdUpload(input, side) {
       const file = input && input.files && input.files[0];
       const prevEl = document.getElementById(side === 'front' ? 'soundIdFrontPreview' : 'soundIdBackPreview');
@@ -2547,7 +2525,6 @@
     // =========================================================================
     async function submitSoundReservation() {
       const name = (document.getElementById('soundCustomerName')?.value || '').trim();
-      const customerType = document.getElementById('soundCustomerType')?.value || 'Sri Lankan Resident (NIC)';
       const phone = (document.getElementById('soundCustomerPhone')?.value || '').trim();
       const wa = (document.getElementById('soundCustomerWa')?.value || '').trim();
       const nic = (document.getElementById('soundCustomerNic')?.value || '').trim();
@@ -2589,7 +2566,6 @@
         itemId: pkg.id,
         gearType: 'sound',
         category: 'Music & Sound Equipment',
-        customerType: customerType,
         customerName: name,
         phone: phone,
         whatsapp: wa,
