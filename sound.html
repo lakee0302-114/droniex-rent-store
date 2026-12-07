@@ -1199,23 +1199,6 @@
             <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Emergency Contact Phone *</label>
             <input type="tel" id="soundEmergencyPhone" required placeholder="e.g. 071 234 5678" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
           </div>
-
-          <!-- Optional NIC / Passport Pre-Verification Upload -->
-          <div class="p-3 rounded-xl bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-900/50 space-y-2">
-            <div class="text-[11px] font-bold text-slate-800 dark:text-slate-200">🪪 Optional: Upload NIC / Passport Photos (Faster Store Pickup)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NIC Front / Passport Photo</label>
-                <input type="file" id="soundIdFrontFile" accept="image/*" onchange="handleSoundIdUpload(this, 'front')" class="w-full text-[11px] text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-600 file:text-white hover:file:bg-orange-700 cursor-pointer" />
-                <div id="soundIdFrontPreview" class="hidden mt-1.5 flex items-center gap-2"></div>
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NIC Back (Optional)</label>
-                <input type="file" id="soundIdBackFile" accept="image/*" onchange="handleSoundIdUpload(this, 'back')" class="w-full text-[11px] text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" />
-                <div id="soundIdBackPreview" class="hidden mt-1.5 flex items-center gap-2"></div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- Live Price Calculation Summary -->
@@ -2467,43 +2450,6 @@
       closeCalendarPopup();
     }
 
-    const _soundUploadedIdPhotos = { front: '', back: '' };
-
-    function handleSoundIdUpload(input, side) {
-      const file = input && input.files && input.files[0];
-      const prevEl = document.getElementById(side === 'front' ? 'soundIdFrontPreview' : 'soundIdBackPreview');
-      if (!file) {
-        _soundUploadedIdPhotos[side] = '';
-        if (prevEl) { prevEl.innerHTML = ''; prevEl.classList.add('hidden'); }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          const maxDim = 640;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            const ratio = Math.min(maxDim / w, maxDim / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-          _soundUploadedIdPhotos[side] = dataUrl;
-          if (prevEl) {
-            prevEl.innerHTML = `<img src="${dataUrl}" alt="ID ${side}" class="w-10 h-7 object-cover rounded border border-orange-300" /><span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Ready</span>`;
-            prevEl.classList.remove('hidden');
-          }
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
     function formatSoundTime12h(t24) {
       if (!t24 || !t24.includes(':')) return t24 || '';
       const [hStr, mStr] = t24.split(':');
@@ -2569,8 +2515,6 @@
         email: email,
         address: address,
         emergencyPhone: emergencyPhone,
-        idFrontPhoto: _soundUploadedIdPhotos.front || '',
-        idBackPhoto: _soundUploadedIdPhotos.back || '',
         eventLocation: location || 'Galle District',
         packageName: pkg.name,
         itemsSummary: `${pkg.name} (x1)`,

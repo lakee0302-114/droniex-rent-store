@@ -1056,26 +1056,6 @@
             <input type="time" id="kycReturnTime" value="18:00" required class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white font-semibold focus:border-blue-600 focus:outline-none shadow-xs" />
           </div>
 
-          <!-- Optional NIC / Passport Pre-Verification Upload -->
-          <div class="sm:col-span-2 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold text-slate-800 dark:text-slate-200">🪪 Optional: Upload NIC / Passport Photos (Faster Store Handover)</div>
-              <span class="text-[10px] font-semibold text-blue-600 dark:text-blue-400">Encrypted &amp; used strictly for rental verification</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Front / Passport Photo Page</label>
-                <input type="file" id="kycIdFrontFile" accept="image/*" onchange="handleKycIdUpload(this, 'front')" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
-                <div id="kycIdFrontPreview" class="hidden mt-2 flex items-center gap-2"></div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">NIC Back (Optional for Passport)</label>
-                <input type="file" id="kycIdBackFile" accept="image/*" onchange="handleKycIdUpload(this, 'back')" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" />
-                <div id="kycIdBackPreview" class="hidden mt-2 flex items-center gap-2"></div>
-              </div>
-            </div>
-          </div>
-
           <!-- TERMS & CONDITIONS (01-06) -->
           <div class="sm:col-span-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2.5">
@@ -4300,51 +4280,6 @@
       }
     }
 
-    const _kycUploadedIdPhotos = { front: '', back: '' };
-
-    function compressIdImageFile(file, callback) {
-      if (!file) { callback(''); return; }
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          const maxDim = 640;
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            const ratio = Math.min(maxDim / w, maxDim / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.68));
-        };
-        img.onerror = () => callback('');
-        img.src = ev.target.result;
-      };
-      reader.onerror = () => callback('');
-      reader.readAsDataURL(file);
-    }
-
-    function handleKycIdUpload(input, side) {
-      const file = input && input.files && input.files[0];
-      const prevEl = document.getElementById(side === 'front' ? 'kycIdFrontPreview' : 'kycIdBackPreview');
-      if (!file) {
-        _kycUploadedIdPhotos[side] = '';
-        if (prevEl) { prevEl.innerHTML = ''; prevEl.classList.add('hidden'); }
-        return;
-      }
-      compressIdImageFile(file, (dataUrl) => {
-        _kycUploadedIdPhotos[side] = dataUrl;
-        if (prevEl && dataUrl) {
-          prevEl.innerHTML = `<img src="${dataUrl}" alt="ID ${side}" class="w-12 h-9 object-cover rounded-lg border border-blue-300" /><span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✓ Ready for pre-verification</span>`;
-          prevEl.classList.remove('hidden');
-        }
-      });
-    }
-
     function formatTime12h(t24) {
       if (!t24 || !t24.includes(':')) return t24 || '';
       const [hStr, mStr] = t24.split(':');
@@ -4412,8 +4347,6 @@
         email: appState.customer.email,
         address: appState.customer.address,
         emergencyPhone: emergencyPhoneVal,
-        idFrontPhoto: _kycUploadedIdPhotos.front || '',
-        idBackPhoto: _kycUploadedIdPhotos.back || '',
         paymentMethod: payMethod,
         packageName: packName,
         pickupDate: appState.pickupDate,
