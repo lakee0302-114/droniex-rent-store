@@ -236,7 +236,7 @@ module.exports = async (req, res) => {
         gearLower.includes('mic') ||
         gearLower.includes('speaker');
       const trackUrl = cleanOrderId
-        ? `https://www.droniex.lk${isSoundOrder ? '/sound' : ''}?track=${encodeURIComponent(cleanOrderId)}`
+        ? `https://www.droniex.lk${isSoundOrder ? '/jbl-partybox-rent-galle' : ''}?track=${encodeURIComponent(cleanOrderId)}`
         : 'https://www.droniex.lk';
       const cancelWaUrl = `https://wa.me/94701875455?text=${encodeURIComponent(`Hello DronieX, I would like to cancel or modify my reservation ${cleanOrderId ? '(' + cleanOrderId + ')' : ''}.`)}`;
 
