@@ -381,8 +381,8 @@
 
   <!-- STICKY MASTER NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs no-print">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-      
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+
       <!-- Brand Logo & Hidden Nav Bindings -->
       <div class="flex items-center gap-3">
         <button type="button" onclick="handleLogoClick(event)" class="flex items-center gap-2.5 text-left group flex-shrink-0 cursor-pointer" title="DronieX Store Galle">
@@ -427,7 +427,7 @@
       </nav>
 
       <!-- Right Actions: Theme Toggle + Fast Direct WhatsApp / Reserve Action -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <!-- Theme Toggle Button (Light / Dark) -->
         <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
           <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -519,18 +519,18 @@
       <section id="rentalDatesBar" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xs">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           
-          <div class="flex flex-1 items-center gap-3">
-            <div class="flex-1">
+          <div class="flex flex-1 items-center gap-2 sm:gap-3 min-w-0">
+            <div class="flex-1 min-w-0">
               <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Pickup Date</label>
               <div class="relative cursor-pointer" onclick="openCalendarPopup('pickupDateInput', 'Select Pickup Date')">
-                <input type="date" id="pickupDateInput" value="2026-11-26" readonly onchange="updateRentalSchedule()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
+                <input type="date" id="pickupDateInput" value="2026-11-26" readonly onchange="updateRentalSchedule()" class="w-full min-w-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
               </div>
             </div>
 
-            <div class="flex-1" id="returnDateWrapper">
+            <div class="flex-1 min-w-0" id="returnDateWrapper">
               <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Return Date</label>
               <div class="relative cursor-pointer" onclick="openCalendarPopup('returnDateInput', 'Select Return Date')">
-                <input type="date" id="returnDateInput" value="2026-11-27" readonly onchange="updateRentalSchedule()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
+                <input type="date" id="returnDateInput" value="2026-11-27" readonly onchange="updateRentalSchedule()" class="w-full min-w-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
               </div>
             </div>
           </div>
@@ -863,14 +863,14 @@
       <!-- CALL TO ACTION STRIP -->
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-white p-5 sm:p-7 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg sm:text-xl font-black text-white">Reserve Your DJI Gear in Galle</h2>
-          <p class="text-xs text-slate-300 mt-0.5">Instant WhatsApp hold • 3 batteries included • 5 min to Galle Fort.</p>
+          <h2 class="text-lg sm:text-xl font-black text-white">Reserve Your Gear in Galle</h2>
+          <p class="text-xs text-slate-300 mt-0.5">Instant WhatsApp hold • Pay at pickup • 5 min to Galle Fort.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="sheen-btn py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md transition">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="sheen-btn py-3 sm:py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-xs text-center whitespace-nowrap shadow-md transition">
             WhatsApp (070 187 5455) →
           </a>
-          <button type="button" onclick="switchView('verify')" class="sheen-btn py-2 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs shadow-md transition cursor-pointer">
+          <button type="button" onclick="switchView('verify')" class="sheen-btn py-3 sm:py-2 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-black text-sm sm:text-xs text-center whitespace-nowrap shadow-md transition cursor-pointer">
             Online Booking Form
           </button>
         </div>
@@ -3608,7 +3608,7 @@
             </div>
 
             <!-- Card Footer: Big Price & Two Clear Action Buttons -->
-            <div class="p-6 pt-0 space-y-3">
+            <div class="px-4 pb-4 sm:p-6 sm:pt-0 space-y-3">
               <div class="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-4">
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Total Rate:</span>
