@@ -418,7 +418,7 @@
         <a href="#storeHubSection" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Store &amp; Location</a>
         <a href="#reviewsSection" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Reviews</a>
         <a href="#faqSection" class="hover:text-blue-600 dark:hover:text-blue-400 transition">FAQ</a>
-        <a href="/jbl-partybox-rent-galle" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-bold transition">
+        <a href="#catalogSection" onclick="filterByCategory('Sound &amp; Party Gear'); return false;" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-bold transition">
           <svg class="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/></svg>
           <span>Sound Gear</span>
         </a>
@@ -451,7 +451,7 @@
       <a href="#storeHubSection" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Store &amp; Location</a>
       <a href="#reviewsSection" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Reviews</a>
       <a href="#faqSection" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">FAQ</a>
-      <a href="/jbl-partybox-rent-galle" class="px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/80 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800 whitespace-nowrap font-bold transition flex items-center gap-1">
+      <a href="#catalogSection" onclick="filterByCategory('Sound &amp; Party Gear'); return false;" class="px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/80 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-800 whitespace-nowrap font-bold transition flex items-center gap-1">
         <span>Sound Gear</span>
       </a>
     </nav>
@@ -462,37 +462,6 @@
 
     <!-- VIEW 1: CATALOG, PACKAGES & HOME SHOWCASE -->
     <div id="view-catalog" class="space-y-8">
-
-      <!-- SEPARATE DEDICATED JBL SOUND BANNER (Compact & Clean) -->
-      <section class="rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50/50 dark:from-orange-950/40 dark:via-slate-900 dark:to-orange-950/20 border border-orange-300 dark:border-orange-500/50 p-4 sm:p-5 shadow-xs transition hover:shadow-sm">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="space-y-1.5 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-orange-600 text-white font-bold text-[10px] uppercase tracking-wider shadow-xs">
-                Audio &amp; Party Gear
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/60 text-orange-900 dark:text-orange-200 font-semibold text-[10px]">
-                Galle Beach &amp; Villa Events
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold text-[10px]">
-                ● Available at Store
-              </span>
-            </div>
-            <h2 class="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              JBL PartyBox 320 &amp; Wireless Mics Rental
-            </h2>
-            <p class="text-xs text-slate-600 dark:text-slate-300 max-w-xl font-medium leading-relaxed">
-              240W high-power portable party speaker with dynamic LED lights &amp; dual wireless microphones for parties, weddings &amp; celebrations in Galle.
-            </p>
-          </div>
-
-          <div class="shrink-0 w-full sm:w-auto">
-            <a href="/jbl-partybox-rent-galle" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-1.5 whitespace-nowrap text-center">
-              <span>View Sound Gear &amp; Rates →</span>
-            </a>
-          </div>
-        </div>
-      </section>
 
       <!-- SIMPLIFIED, INTUITIVE & WELCOMING HERO SECTION -->
       <section class="relative rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 sm:p-10 lg:p-12 text-center">
@@ -1413,6 +1382,7 @@
             <select id="newItemCategory" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none shadow-xs">
               <option value="Aerial Drones">Aerial Drones</option>
               <option value="Smartphone Gimbals">Smartphone Gimbals</option>
+              <option value="Sound & Party Gear">Sound &amp; Party Gear</option>
             </select>
           </div>
           <div>
@@ -1871,6 +1841,113 @@
           { days: 7, name: 'Weekly Pro Vlogger (07 Days)', priceLkr: 9000, note: '7 full days at the most cost-effective rate' }
         ],
         badge: 'Pro Gimbal · Rs. 1,800/Day'
+      },
+      // Sound gear. IDs match the admin portal and the JBL page, so bookings and
+      // availability are shared. `gear` lists the physical units an item uses;
+      // the combo is `virtual` (built from the speaker + mics) and never synced to the cloud inventory.
+      {
+        id: 'jbl-partybox-320-combo',
+        title: 'JBL PartyBox 320 + Dual Wireless Mics',
+        subtitle: 'Party Speaker + Pair of JBL Wireless Microphones',
+        category: 'Sound & Party Gear',
+        type: 'Set',
+        gear: ['partybox', 'mic'],
+        virtual: true,
+        dailyRateLkr: 5000,
+        pack2DaysLkr: 10000,
+        pack7DaysLkr: 35000,
+        depositLkr: 0,
+        lateFeePerDayLkr: 5000,
+        available: true,
+        selectedDays: 1,
+        popularRank: 4,
+        serialNo: '',
+        rcSerialNo: '',
+        batterySdSpec: 'JBL PartyBox Stage 320 + 2 Wireless Mics + Receiver',
+        image: 'jbl-partybox-320.png',
+        gallery: ['jbl-partybox-320.png', 'jbl-wireless-mic.png'],
+        fallbackImage: 'jbl-partybox-320.png',
+        officialUrl: 'https://www.jbl.com/party-speakers/',
+        includes: [
+          'JBL PartyBox Stage 320 Portable Party Speaker (240W) with LED Light Show',
+          'Pair of JBL Wireless Microphones + Receiver',
+          'Power Cord & Accessories',
+          'Ideal for parties, weddings, villa & beach events in Galle'
+        ],
+        packages: [
+          { days: 1, name: 'Party Combo (01 Day)', priceLkr: 5000, note: 'Speaker + 2 wireless mics' },
+          { days: 2, name: 'Weekend Party Combo (02 Days)', priceLkr: 10000, note: 'Speaker + 2 wireless mics' },
+          { days: 7, name: 'Weekly Party Combo (07 Days)', priceLkr: 35000, note: 'Speaker + 2 wireless mics' }
+        ],
+        badge: 'Speaker + Mics · Rs. 5,000/Day'
+      },
+      {
+        id: 'jbl-partybox-320',
+        title: 'JBL PartyBox Stage 320 — Party Speaker',
+        subtitle: '240W Portable Party Speaker with LED Light Show',
+        category: 'Sound & Party Gear',
+        type: 'Item',
+        gear: ['partybox'],
+        dailyRateLkr: 4000,
+        pack2DaysLkr: 8000,
+        pack7DaysLkr: 28000,
+        depositLkr: 0,
+        lateFeePerDayLkr: 4000,
+        available: true,
+        selectedDays: 1,
+        popularRank: 5,
+        serialNo: '',
+        rcSerialNo: '',
+        batterySdSpec: 'JBL PartyBox Stage 320 + Power Cord',
+        image: 'jbl-partybox-320.png',
+        gallery: ['jbl-partybox-320.png'],
+        fallbackImage: 'jbl-partybox-320.png',
+        officialUrl: 'https://www.jbl.com/party-speakers/',
+        includes: [
+          'JBL PartyBox Stage 320 Portable Party Speaker (240W)',
+          'Dynamic LED Light Show & Bluetooth Connectivity',
+          'Power Cord & Accessories'
+        ],
+        packages: [
+          { days: 1, name: 'Speaker Only (01 Day)', priceLkr: 4000, note: 'JBL PartyBox Stage 320' },
+          { days: 2, name: 'Speaker Only (02 Days)', priceLkr: 8000, note: 'JBL PartyBox Stage 320' },
+          { days: 7, name: 'Speaker Only (07 Days)', priceLkr: 28000, note: 'JBL PartyBox Stage 320' }
+        ],
+        badge: 'Party Speaker · Rs. 4,000/Day'
+      },
+      {
+        id: 'jbl-wireless-mic',
+        title: 'JBL Dual Wireless Microphones',
+        subtitle: 'Pair of Wireless Mics with UHF Receiver',
+        category: 'Sound & Party Gear',
+        type: 'Item',
+        gear: ['mic'],
+        dailyRateLkr: 2000,
+        pack2DaysLkr: 4000,
+        pack7DaysLkr: 14000,
+        depositLkr: 0,
+        lateFeePerDayLkr: 2000,
+        available: true,
+        selectedDays: 1,
+        popularRank: 6,
+        serialNo: '',
+        rcSerialNo: '',
+        batterySdSpec: '2 Wireless Microphones + UHF Receiver Dongle',
+        image: 'jbl-wireless-mic.png',
+        gallery: ['jbl-wireless-mic.png'],
+        fallbackImage: 'jbl-wireless-mic.png',
+        officialUrl: 'https://www.jbl.com/party-speakers/',
+        includes: [
+          'Pair of JBL Wireless Microphones',
+          'UHF Receiver Dongle',
+          'Works with JBL PartyBox speakers'
+        ],
+        packages: [
+          { days: 1, name: 'Mics Only (01 Day)', priceLkr: 2000, note: 'Pair of wireless mics' },
+          { days: 2, name: 'Mics Only (02 Days)', priceLkr: 4000, note: 'Pair of wireless mics' },
+          { days: 7, name: 'Mics Only (07 Days)', priceLkr: 14000, note: 'Pair of wireless mics' }
+        ],
+        badge: 'Wireless Mics · Rs. 2,000/Day'
       }
     ];
 
@@ -2087,7 +2164,8 @@
           }
         } catch (e) {}
 
-        const itemsConfig = appState.items.map(it => {
+        // Virtual items (the JBL combo) are derived from real gear and never stored in the cloud inventory
+        const itemsConfig = appState.items.filter(it => !it.virtual).map(it => {
           const prev = existingCloud.find(c => c && c.id === it.id) || {};
           return {
             ...prev,
@@ -2186,6 +2264,17 @@
               }
             }
           });
+
+          // Combo rate is stored on the speaker's cloud record (set from the admin portal)
+          const pbCloud = cloudItems.find(ci => ci && ci.id === 'jbl-partybox-320');
+          const combo = appState.items.find(it => it.id === 'jbl-partybox-320-combo');
+          if (pbCloud && combo && Number(pbCloud.comboRateLkr) > 0 && combo.dailyRateLkr !== Number(pbCloud.comboRateLkr)) {
+            combo.dailyRateLkr = Number(pbCloud.comboRateLkr);
+            combo.pack2DaysLkr = combo.dailyRateLkr * 2;
+            combo.pack7DaysLkr = combo.dailyRateLkr * 7;
+            combo.packages.forEach(pk => { pk.priceLkr = combo.dailyRateLkr * pk.days; });
+            changed = true;
+          }
 
           if (changed) {
             saveState();
@@ -3204,7 +3293,7 @@
     function renderCategoryPills() {
       const bar = document.getElementById('categoryFilterBar');
       if (!bar) return;
-      const categories = ['All', 'Aerial Drones', 'Smartphone Gimbals'];
+      const categories = ['All', 'Aerial Drones', 'Smartphone Gimbals', 'Sound & Party Gear'];
       bar.innerHTML = categories.map(cat => {
         const active = appState.selectedCategory === cat;
         const count = cat === 'All'
@@ -3241,6 +3330,7 @@
     }
 
     function renderCatalog() {
+      deriveVirtualItemAvailability();
       const grid = document.getElementById('catalogGrid');
       const statTotal = document.getElementById('statTotalItems');
       if (statTotal) statTotal.textContent = String(appState.items.length);
@@ -3293,6 +3383,7 @@
         const periodTotal = applyPromoPrice(basePeriodTotal);
         const activePackLabel = getPackageLabelForDays(item, currentItemDays);
         const isDrone = item.category === 'Aerial Drones';
+        const isSound = item.category === 'Sound & Party Gear';
         const activeIdx = item.activePhotoIdx || 0;
 
         const valuePacksHtml = (item.packages && item.packages.length > 1)
@@ -3336,8 +3427,7 @@
             if (!b || !b.returnDate) return false;
             const st = (b.bookingState || b.status || '').toLowerCase();
             if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
-            const matched = (b.itemId && b.itemId === item.id) || (typeof findItemForBooking === 'function' && findItemForBooking(b)?.id === item.id);
-            if (!matched) return false;
+            if (!bookingUsesItem(b, item)) return false;
             return st.includes('picked_up') || st.includes('picked up') || (b.pickupDate && b.pickupDate <= todayIso && b.returnDate >= todayIso);
           });
           if (activeMatch) effectiveUntilDate = activeMatch.returnDate;
@@ -3377,11 +3467,11 @@
             <div>
               <!-- Big Clear Product Image Header with 3-4 Photo Switcher -->
               <div class="relative h-64 bg-slate-100 dark:bg-slate-800/60 overflow-hidden flex items-center justify-center">
-                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
+                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full ${isSound ? 'object-contain p-6' : 'object-cover'} transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
 
                 <div class="absolute top-3.5 left-3.5">
-                  <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
-                    ${isDrone ? '4K Drone Combo' : 'Smartphone Gimbal'}
+                  <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : isSound ? 'bg-orange-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
+                    ${isDrone ? '4K Drone Combo' : isSound ? (item.virtual ? 'Speaker + Mics' : 'Sound Gear') : 'Smartphone Gimbal'}
                   </span>
                 </div>
 
@@ -3687,10 +3777,10 @@
     function getActiveBookingsForItem(itemId) {
       if (!itemId) return [];
       const allBookings = Array.isArray(appState.bookings) ? appState.bookings : [];
+      const item = appState.items.find(it => it.id === itemId) || { id: itemId };
       return allBookings.filter(b => {
         if (!b || !b.pickupDate || !b.returnDate) return false;
-        const isMatchingItem = (b.itemId && b.itemId === itemId) || (typeof findItemForBooking === 'function' && findItemForBooking(b) && findItemForBooking(b).id === itemId);
-        if (!isMatchingItem) return false;
+        if (!bookingUsesItem(b, item)) return false;
         const st = (b.bookingState || b.status || '').toLowerCase();
         if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
         return true;
@@ -4138,7 +4228,8 @@
         if (heading) heading.textContent = `Drone Reservation Form — ${item.title}`;
       } else {
         if (droneCaasl) droneCaasl.classList.add('hidden');
-        if (heading) heading.textContent = `Gimbal Reservation Form — ${item ? item.title : ''}`;
+        const kind = item && item.category === 'Sound & Party Gear' ? 'Sound Gear' : 'Gimbal';
+        if (heading) heading.textContent = `${kind} Reservation Form — ${item ? item.title : ''}`;
       }
 
       if (item) {
@@ -5013,21 +5104,56 @@
       if (summary.includes('osmo mobile 7p') || summary.includes('mobile 7p')) {
         return appState.items.find(it => it.id === 'dji-osmo-mobile-7p');
       }
+      // Sound gear booked on the JBL page uses its own package IDs and titles
+      const soundAlias = { 'jbl-partybox-320-solo': 'jbl-partybox-320', 'jbl-dual-mics-only': 'jbl-wireless-mic' };
+      if (b.itemId && soundAlias[b.itemId]) {
+        return appState.items.find(it => it.id === soundAlias[b.itemId]) || null;
+      }
+      const s = (b.itemsSummary || b.equipmentTitle || b.packageName || '').toLowerCase();
+      const hasSpeaker = s.includes('partybox') || s.includes('party box');
+      const hasMics = s.includes('wireless mic') || s.includes('dual mic') || s.includes('microphone') || /\bmics?\b/.test(s);
+      if (hasSpeaker && hasMics) return appState.items.find(it => it.id === 'jbl-partybox-320-combo') || null;
+      if (hasSpeaker) return appState.items.find(it => it.id === 'jbl-partybox-320') || null;
+      if (hasMics) return appState.items.find(it => it.id === 'jbl-wireless-mic') || null;
       return appState.items.find(it => (b.itemsSummary || '').includes(it.title)) || null;
     }
 
+    // True when booking `b` ties up `item`: same item, or an item sharing physical gear
+    // (e.g. a speaker + mics combo booking also blocks the speaker-only and mics-only cards).
+    function bookingUsesItem(b, item) {
+      if (!b || !item) return false;
+      if (b.itemId && b.itemId === item.id) return true;
+      const booked = findItemForBooking(b);
+      if (!booked) return false;
+      if (booked.id === item.id) return true;
+      const a = Array.isArray(booked.gear) ? booked.gear : [];
+      const c = Array.isArray(item.gear) ? item.gear : [];
+      return a.some(g => c.includes(g));
+    }
+
+    // The combo card is built from the speaker and the mics, so it is only free when both are.
+    function deriveVirtualItemAvailability() {
+      appState.items.filter(it => it.virtual && Array.isArray(it.gear)).forEach(combo => {
+        const parts = appState.items.filter(p => !p.virtual && Array.isArray(p.gear) && p.gear.some(g => combo.gear.includes(g)));
+        const blocked = parts.filter(p => !p.available);
+        if (blocked.length) {
+          combo.available = false;
+          combo.reservedUntilDate = blocked.map(p => p.reservedUntilDate || '').sort().pop() || combo.reservedUntilDate || '';
+        } else if (!combo.activeOrderId && !combo.manuallyLocked) {
+          combo.available = true;
+          combo.reservedUntilDate = '';
+        }
+      });
+    }
+
     function reconcileInventoryWithBookings() {
-      const pickedUpBookings = (appState.bookings || []).filter(b => 
+      const pickedUpBookings = (appState.bookings || []).filter(b =>
         b && (b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up'))
       );
 
       let changed = false;
       appState.items.forEach(it => {
-        const activeBooking = pickedUpBookings.find(b => {
-          if (b.itemId && b.itemId === it.id) return true;
-          const matchItem = findItemForBooking(b);
-          return matchItem && matchItem.id === it.id;
-        });
+        const activeBooking = pickedUpBookings.find(b => bookingUsesItem(b, it));
 
         if (activeBooking) {
           const ret = activeBooking.returnDate || '';
