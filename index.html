@@ -1853,6 +1853,8 @@
         type: 'Set',
         gear: ['partybox', 'mic'],
         virtual: true,
+        variantGroup: 'jbl-partybox',
+        variantLabel: 'Speaker + 2 Mics',
         dailyRateLkr: 5000,
         pack2DaysLkr: 10000,
         pack7DaysLkr: 35000,
@@ -1888,6 +1890,8 @@
         category: 'Sound & Party Gear',
         type: 'Item',
         gear: ['partybox'],
+        variantGroup: 'jbl-partybox',
+        variantLabel: 'Speaker Only',
         dailyRateLkr: 4000,
         pack2DaysLkr: 8000,
         pack7DaysLkr: 28000,
@@ -3296,9 +3300,7 @@
       const categories = ['All', 'Aerial Drones', 'Smartphone Gimbals', 'Sound & Party Gear'];
       bar.innerHTML = categories.map(cat => {
         const active = appState.selectedCategory === cat;
-        const count = cat === 'All'
-          ? appState.items.length
-          : appState.items.filter(i => i.category === cat).length;
+        const count = countCatalogCards(cat === 'All' ? appState.items : appState.items.filter(i => i.category === cat));
         return `
           <button type="button" onclick="filterByCategory('${cat.replace(/'/g, "\\'")}')"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
@@ -3329,11 +3331,43 @@
         : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    // Items sharing a `variantGroup` (e.g. speaker only / speaker + mics) show as one card with an option toggle.
+    function countCatalogCards(items) {
+      const groups = new Set();
+      return items.filter(i => !i.variantGroup || (!groups.has(i.variantGroup) && groups.add(i.variantGroup))).length;
+    }
+
+    function collapseVariantGroups(items) {
+      if (!appState.variantChoice) appState.variantChoice = {};
+      const seen = new Set();
+      const out = [];
+      items.forEach(item => {
+        const g = item.variantGroup;
+        if (!g) { out.push(item); return; }
+        if (seen.has(g)) return;
+        seen.add(g);
+        const members = items.filter(i => i.variantGroup === g);
+        out.push(members.find(i => i.id === appState.variantChoice[g]) || members[0]);
+      });
+      return out;
+    }
+
+    function selectVariant(groupId, itemId) {
+      if (!appState.variantChoice) appState.variantChoice = {};
+      const members = appState.items.filter(i => i.variantGroup === groupId);
+      const prev = members.find(i => i.id === appState.variantChoice[groupId]) || members[0];
+      const next = appState.items.find(i => i.id === itemId);
+      if (!next) return;
+      if (prev && prev.selectedDays) next.selectedDays = prev.selectedDays;
+      appState.variantChoice[groupId] = itemId;
+      renderCatalog();
+    }
+
     function renderCatalog() {
       deriveVirtualItemAvailability();
       const grid = document.getElementById('catalogGrid');
       const statTotal = document.getElementById('statTotalItems');
-      if (statTotal) statTotal.textContent = String(appState.items.length);
+      if (statTotal) statTotal.textContent = String(countCatalogCards(appState.items));
       if (!grid) return;
 
       const availOnlyEl = document.getElementById('availableOnlyToggle');
@@ -3360,6 +3394,7 @@
       } else {
         filtered.sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99));
       }
+      filtered = collapseVariantGroups(filtered);
 
       if (filtered.length === 0) {
         grid.innerHTML = `
@@ -3511,6 +3546,25 @@
                   <h3 class="text-lg font-black text-slate-900 dark:text-white leading-snug">${item.title}</h3>
                   <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${item.subtitle || item.category}</p>
                 </div>
+
+                ${item.variantGroup ? `
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Choose Option:</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${appState.items.filter(v => v.variantGroup === item.variantGroup).map(v => `
+                        <button type="button" onclick="selectVariant('${item.variantGroup}', '${v.id}')"
+                          class="p-2.5 rounded-xl border text-center transition cursor-pointer ${
+                            v.id === item.id
+                              ? 'bg-orange-600 border-orange-600 text-white shadow-xs'
+                              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+                          }">
+                          <div class="text-xs font-black">${v.variantLabel}</div>
+                          <div class="text-[10px] font-semibold ${v.id === item.id ? 'text-orange-100' : 'text-slate-500 dark:text-slate-400'}">Rs. ${applyPromoPrice(v.dailyRateLkr).toLocaleString()} / Day${v.available ? '' : ' · Booked'}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
 
                 <!-- Simple Duration Packages -->
                 ${item.packages && item.packages.length > 1 ? `
