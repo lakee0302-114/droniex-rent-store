@@ -3337,6 +3337,11 @@
       return items.filter(i => !i.variantGroup || (!groups.has(i.variantGroup) && groups.add(i.variantGroup))).length;
     }
 
+    // Shown until the customer picks: the option listed first (lowest variantOrder), i.e. Speaker Only
+    function defaultVariant(members) {
+      return members.slice().sort((a, b) => (a.variantOrder || 0) - (b.variantOrder || 0))[0];
+    }
+
     function collapseVariantGroups(items) {
       if (!appState.variantChoice) appState.variantChoice = {};
       const seen = new Set();
@@ -3347,7 +3352,7 @@
         if (seen.has(g)) return;
         seen.add(g);
         const members = items.filter(i => i.variantGroup === g);
-        out.push(members.find(i => i.id === appState.variantChoice[g]) || members[0]);
+        out.push(members.find(i => i.id === appState.variantChoice[g]) || defaultVariant(members));
       });
       return out;
     }
@@ -3355,7 +3360,7 @@
     function selectVariant(groupId, itemId) {
       if (!appState.variantChoice) appState.variantChoice = {};
       const members = appState.items.filter(i => i.variantGroup === groupId);
-      const prev = members.find(i => i.id === appState.variantChoice[groupId]) || members[0];
+      const prev = members.find(i => i.id === appState.variantChoice[groupId]) || defaultVariant(members);
       const next = appState.items.find(i => i.id === itemId);
       if (!next) return;
       if (prev && prev.selectedDays) next.selectedDays = prev.selectedDays;
