@@ -1855,6 +1855,7 @@
         virtual: true,
         variantGroup: 'jbl-partybox',
         variantLabel: 'Speaker + 2 Mics',
+        variantOrder: 2,
         dailyRateLkr: 5000,
         pack2DaysLkr: 10000,
         pack7DaysLkr: 35000,
@@ -1892,6 +1893,7 @@
         gear: ['partybox'],
         variantGroup: 'jbl-partybox',
         variantLabel: 'Speaker Only',
+        variantOrder: 1,
         dailyRateLkr: 4000,
         pack2DaysLkr: 8000,
         pack7DaysLkr: 28000,
@@ -3551,7 +3553,7 @@
                   <div class="space-y-1.5">
                     <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Choose Option:</div>
                     <div class="grid grid-cols-2 gap-2">
-                      ${appState.items.filter(v => v.variantGroup === item.variantGroup).map(v => `
+                      ${appState.items.filter(v => v.variantGroup === item.variantGroup).sort((a, b) => (a.variantOrder || 0) - (b.variantOrder || 0)).map(v => `
                         <button type="button" onclick="selectVariant('${item.variantGroup}', '${v.id}')"
                           class="p-2.5 rounded-xl border text-center transition cursor-pointer ${
                             v.id === item.id
