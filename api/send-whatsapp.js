@@ -107,7 +107,7 @@ module.exports = async (req, res) => {
       `💰 *Total Amount:* Rs. ${totalAmount ? Number(totalAmount).toLocaleString('en-LK') : '—'}\n` +
       `💳 *Payment Method:* Pay at Store Pickup\n` +
       `━━━━━━━━━━━━━━━━━━━━━\n` +
-      `📍 *Store Pickup: Galwadugoda, Galle (Hotline: 070 187 5455)*\n` +
+      `📍 *Store Pickup: Humes Road, Galle (Hotline: 070 187 5455)*\n` +
       `👉 *Admin Portal:* https://www.droniex.lk/admin.html`;
 
     // =========================================================================
@@ -260,7 +260,7 @@ module.exports = async (req, res) => {
 
           <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 20px 0; font-size: 12px; line-height: 1.6; color: #166534;">
             <strong>📍 Store Pickup Location:</strong><br />
-            No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000.<br />
+            No. 131, Humes Road, Galle 80000.<br />
             <div style="margin: 8px 0;">
               <a href="https://maps.app.goo.gl/uDF84DTuVNTLxa6w9" target="_blank" style="display: inline-block; background-color: #16a34a; color: #ffffff; font-size: 12px; font-weight: 700; text-decoration: none; padding: 8px 14px; border-radius: 8px;">
                 🗺️ Open Store Location on Google Maps

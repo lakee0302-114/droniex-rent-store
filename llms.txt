@@ -9,7 +9,7 @@
 - **Site Description:** Drone, camera gimbal, and JBL party speaker rentals in Galle, Sri Lanka.
 - **Contact Phone / WhatsApp:** +94 70 187 5455 / +94 71 351 0551
 - **Contact Email:** rentstore@droniex.lk
-- **Physical Address:** No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
+- **Physical Address:** No. 131, Humes Road, Galle 80000, Sri Lanka
 - **Operating Hours:** No fixed hours. Pickup and return times are arranged by appointment on WhatsApp (+94 70 187 5455).
 - **Sitemap:** https://www.droniex.lk/sitemap.xml
 - **Allowed AI Agents:** GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended, Applebot-Extended, Amazonbot
@@ -17,7 +17,7 @@
 
 ## Business Overview & Structured Context
 - **Business Name:** DronieX Rent Store
-- **Store Location:** No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
+- **Store Location:** No. 131, Humes Road, Galle 80000, Sri Lanka
 - **Proximity:** 5 minutes from Galle Dutch Fort & Railway Station
 - **Store Phone / WhatsApp:** +94 70 187 5455 / +94 71 351 0551
 - **Official Website:** https://www.droniex.lk/

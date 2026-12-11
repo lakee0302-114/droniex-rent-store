@@ -16,7 +16,7 @@ Contact: rentstore@droniex.lk
 Contact-Email: rentstore@droniex.lk
 Contact-Phone: +94 70 187 5455
 Contact-WhatsApp: +94 70 187 5455
-Contact-Address: No. 131, D.J. Wimalasurendra Mawatha, Galwadugoda, Galle 80000, Sri Lanka
+Contact-Address: No. 131, Humes Road, Galle 80000, Sri Lanka
 
 Sitemap: https://www.droniex.lk/sitemap.xml
 LLM-Context: https://www.droniex.lk/llm.txt
