@@ -1703,12 +1703,12 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-black text-slate-900 dark:text-white">Select Equipment / Package</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose a drone or gimbal package to reserve</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose your drone, gimbal or sound gear</p>
           </div>
           <button type="button" onclick="closeReserveItemPicker()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition cursor-pointer">✕</button>
         </div>
       </div>
-      <div id="reserveItemPickerList" class="p-3 sm:p-4 space-y-2 overflow-y-auto custom-scrollbar">
+      <div id="reserveItemPickerList" class="p-3 sm:p-4 space-y-2 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -4242,6 +4242,7 @@
       }).join('');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      setPageScrollLock(true);
     }
 
     function closeReserveItemPicker() {
@@ -4249,6 +4250,17 @@
       if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      setPageScrollLock(false);
+    }
+
+    // Stops the page behind a popup from scrolling; the padding stands in for the hidden scrollbar so nothing shifts
+    function setPageScrollLock(locked) {
+      const root = document.documentElement;
+      const barWidth = window.innerWidth - root.clientWidth;
+      if (locked && barWidth > 0) document.body.style.paddingRight = barWidth + 'px';
+      if (!locked) document.body.style.paddingRight = '';
+      root.style.overflow = locked ? 'hidden' : '';
+      document.body.style.overflow = locked ? 'hidden' : '';
     }
 
     function selectReserveItemFromPicker(itemId) {
