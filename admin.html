@@ -510,7 +510,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="emailGatewayStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
-              ⚪ Standby (Enter Brevo API Key)
+              ⚪ Standby
             </span>
           </div>
         </div>
@@ -522,8 +522,7 @@
                 <span>🔑</span>
                 <span>Brevo API Key</span>
               </label>
-              <input type="password" id="emailConfigApiKey" placeholder="xkeysib-..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-sky-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Found in your Brevo dashboard under <strong class="text-sky-400">SMTP &amp; API</strong>.</p>
+              <p class="text-[11px] text-slate-400">The key is not entered here. It is kept in Vercel as <strong class="text-sky-400">EMAIL_API_KEY</strong> (Settings → Environment Variables), then redeploy.</p>
             </div>
 
             <div>
@@ -562,7 +561,7 @@
               <li>In your Brevo tab, go directly to: <a href="https://app.brevo.com/settings/keys/api" target="_blank" class="text-sky-400 underline font-semibold">app.brevo.com/settings/keys/api</a>.</li>
               <li>Click the blue/green button: <strong class="text-white">"Generate a new API key"</strong>.</li>
               <li>Type name: <code class="bg-slate-900 text-sky-300 px-1 py-0.5 rounded font-mono">DronieX Store</code> and click <strong class="text-white">Generate</strong>.</li>
-              <li>Copy the generated key (starts with <code class="text-sky-300 font-mono">xkeysib-...</code>) and paste it into the <strong>Brevo API Key</strong> field on the left.</li>
+              <li>Copy the generated key (starts with <code class="text-sky-300 font-mono">xkeysib-...</code>) and paste it into <strong>EMAIL_API_KEY</strong> in Vercel, then redeploy.</li>
               <li>Click <strong class="text-white">Save Email Settings</strong>, then click <strong class="text-sky-400">Send Test Email</strong> to receive your test invoice!</li>
               <li class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/60 text-amber-200 mt-2"><strong class="text-amber-300">⚡ Fix for "Unrecognised IP Address":</strong> If Brevo blocks cloud calls, go to <a href="https://app.brevo.com/security/authorised_ips" target="_blank" class="text-amber-400 underline font-semibold">app.brevo.com/security/authorised_ips</a> and click <strong>"Deactivate blocking"</strong> (or check confirmation email sent to <strong class="text-white">rentstore@droniex.lk</strong>).</li>
             </ol>
@@ -1612,16 +1611,14 @@
         const cfg = await res.json();
         if (cfg) {
           const storeEmailEl = document.getElementById('emailConfigStoreEmail');
-          const apiKeyEl = document.getElementById('emailConfigApiKey');
           const enEl = document.getElementById('emailConfigEnabled');
           const badgeEl = document.getElementById('emailGatewayStatusBadge');
 
           if (storeEmailEl && cfg.storeEmail) storeEmailEl.value = cfg.storeEmail;
-          if (apiKeyEl && cfg.apiKey) apiKeyEl.value = cfg.apiKey;
           if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
 
           if (badgeEl) {
-            if (cfg.apiKey && cfg.enabled !== false) {
+            if (cfg.enabled !== false) {
               badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
               badgeEl.textContent = '🟢 Email Active';
             } else {
@@ -1635,23 +1632,21 @@
 
     async function saveEmailSettings() {
       const storeEmailEl = document.getElementById('emailConfigStoreEmail');
-      const apiKeyEl = document.getElementById('emailConfigApiKey');
       const enEl = document.getElementById('emailConfigEnabled');
       const badgeEl = document.getElementById('emailGatewayStatusBadge');
 
       const storeEmail = (storeEmailEl ? storeEmailEl.value : '').trim() || 'rentstore@droniex.lk';
-      const apiKey = (apiKeyEl ? apiKeyEl.value : '').trim();
       const enabled = enEl ? enEl.checked : true;
 
       try {
         await fetch(FIREBASE_BASE + '/config/email.json', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ storeEmail, apiKey, enabled, updatedAt: new Date().toISOString() })
+          body: JSON.stringify({ storeEmail, enabled, updatedAt: new Date().toISOString() })
         });
 
         if (badgeEl) {
-          if (apiKey && enabled) {
+          if (enabled) {
             badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
             badgeEl.textContent = '🟢 Email Active';
           } else {

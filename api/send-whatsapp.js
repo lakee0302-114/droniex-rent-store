@@ -145,7 +145,8 @@ module.exports = async (req, res) => {
     // =========================================================================
     let emailSent = false;
     let emailError = null;
-    const emailApiKey = (emailConfig.apiKey || process.env.EMAIL_API_KEY || process.env.BREVO_API_KEY || '').trim();
+    // The key comes from the server environment only, never from the database
+    const emailApiKey = (process.env.EMAIL_API_KEY || process.env.BREVO_API_KEY || '').trim();
     const storeEmail = (emailConfig.storeEmail || 'rentstore@droniex.lk').trim();
     const emailEnabled = emailConfig.enabled !== false;
     const targetEmail = (email || '').trim();
@@ -243,7 +244,10 @@ module.exports = async (req, res) => {
       return res.status(200).json({
         success: emailSent,
         emailSent,
-        emailError: emailError || (emailSent ? null : 'Failed to dispatch test email.')
+        emailError: emailError || (emailSent ? null
+          : !emailApiKey ? 'EMAIL_API_KEY is not set in Vercel.'
+          : !emailApiKey.startsWith('xkeysib-') ? 'EMAIL_API_KEY is not a Brevo API key (it should start with xkeysib-).'
+          : 'Failed to dispatch test email.')
       });
     }
 

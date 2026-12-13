@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
         if (emRes.ok) emailConfig = await emRes.json();
       } catch (e) {}
 
-      const apiKey = emailConfig.apiKey || process.env.BREVO_API_KEY || '';
+      const apiKey = (process.env.EMAIL_API_KEY || process.env.BREVO_API_KEY || '').trim();
       if (apiKey && apiKey.startsWith('xkeysib-')) {
         try {
           const smsRes = await fetch('https://api.brevo.com/v3/transactionalSMS/send', {
