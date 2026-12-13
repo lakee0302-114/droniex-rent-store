@@ -1,5 +1,5 @@
 // Vercel Serverless Function: DronieX Multi-Channel Notification Engine
-// Supports: ntfy Silent Push Notifications (Phone Lock-Screen), UltraMsg WhatsApp, Brevo Email, Direct wa.me
+// Supports: ntfy Silent Push Notifications (Phone Lock-Screen), Brevo Email, Direct wa.me
 // Path: /api/send-whatsapp
 
 module.exports = async (req, res) => {
@@ -18,7 +18,6 @@ module.exports = async (req, res) => {
       email,
       message,
       orderId,
-      test,
       testNtfy,
       testEmail,
       notifyAdmin,
@@ -30,33 +29,20 @@ module.exports = async (req, res) => {
     } = req.body || {};
 
     const targetInput = (whatsapp || phone || '').toString().trim();
-    if (!targetInput && !test && !testNtfy && !testEmail) {
+    if (!targetInput && !testNtfy && !testEmail) {
       return res.status(400).json({ error: 'Phone or WhatsApp number is required' });
     }
 
     const FIREBASE_BASE = 'https://droniex-rent-store-default-rtdb.asia-southeast1.firebasedatabase.app';
-    let instanceId = process.env.ULTRAMSG_INSTANCE_ID || '';
-    let token = process.env.ULTRAMSG_TOKEN || '';
     let adminAlertPhone = '0701875455';
-    let waEnabled = true;
     let emailConfig = {};
     let ntfyConfig = {};
 
     try {
-      const [waRes, emRes, ntRes] = await Promise.all([
-        fetch(FIREBASE_BASE + '/config/whatsapp.json'),
+      const [emRes, ntRes] = await Promise.all([
         fetch(FIREBASE_BASE + '/config/email.json'),
         fetch(FIREBASE_BASE + '/config/ntfy.json')
       ]);
-      if (waRes.ok) {
-        const config = await waRes.json();
-        if (config) {
-          if (config.instanceId) instanceId = config.instanceId.trim();
-          if (config.token) token = config.token.trim();
-          if (config.enabled !== undefined) waEnabled = Boolean(config.enabled);
-          if (config.adminAlertPhone) adminAlertPhone = config.adminAlertPhone.toString().trim();
-        }
-      }
       if (emRes.ok) emailConfig = (await emRes.json()) || {};
       if (ntRes.ok) ntfyConfig = (await ntRes.json()) || {};
     } catch (fbErr) {
@@ -152,69 +138,6 @@ module.exports = async (req, res) => {
         ntfyTopic,
         ntfyError: ntfyError || (ntfySent ? null : 'Failed to post to ntfy')
       });
-    }
-
-    // =========================================================================
-    // 2. DISPATCH TO ULTRAMSG (WHATSAPP GATEWAY)
-    // =========================================================================
-    let ultraResult = null;
-    let adminResult = null;
-    let ultraSent = false;
-    let ultraError = null;
-
-    if (instanceId && token && (waEnabled || test)) {
-      let cleanInstanceId = instanceId.replace(/[^a-zA-Z0-9]/g, '');
-      if (!cleanInstanceId.toLowerCase().startsWith('instance')) {
-        cleanInstanceId = 'instance' + cleanInstanceId;
-      }
-      const ultraUrl = `https://api.ultramsg.com/${cleanInstanceId}/messages/chat`;
-
-      // Customer dispatch
-      if (targetPhone && message && !test) {
-        try {
-          const params = new URLSearchParams();
-          params.append('token', token);
-          params.append('to', targetPhone);
-          params.append('body', message);
-
-          const ultraRes = await fetch(ultraUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: params.toString()
-          });
-          ultraResult = await ultraRes.json();
-          ultraSent = Boolean(ultraResult && (ultraResult.sent === 'true' || ultraResult.sent === true || ultraResult.id || ultraResult.message === 'ok'));
-          if (!ultraSent && ultraResult && ultraResult.error) {
-            ultraError = ultraResult.error;
-          }
-        } catch (uErr) {
-          ultraError = uErr.message;
-        }
-      }
-
-      // Store Owner WhatsApp Alert dispatch
-      if (notifyAdmin || test) {
-        try {
-          const adminParams = new URLSearchParams();
-          adminParams.append('token', token);
-          adminParams.append('to', storeAdminPhone);
-          adminParams.append('body', test ? (message || 'Hello from DronieX WhatsApp Gateway!') : adminBody);
-
-          const adminRes = await fetch(ultraUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: adminParams.toString()
-          });
-          adminResult = await adminRes.json();
-          const adminSent = Boolean(adminResult && (adminResult.sent === 'true' || adminResult.sent === true || adminResult.id || adminResult.message === 'ok'));
-          if (adminSent) ultraSent = true;
-          if (!adminSent && adminResult && adminResult.error) {
-            ultraError = adminResult.error;
-          }
-        } catch (adminErr) {
-          console.warn('UltraMsg admin dispatch error:', adminErr);
-        }
-      }
     }
 
     // =========================================================================
@@ -329,8 +252,7 @@ module.exports = async (req, res) => {
     const directCustomerWaUrl = targetPhone ? `https://wa.me/${targetPhone}?text=${encodeURIComponent(message || '')}` : '';
 
     return res.status(200).json({
-      success: Boolean(ultraSent || emailSent || ntfySent),
-      ultraSent,
+      success: Boolean(emailSent || ntfySent),
       emailSent,
       ntfySent,
       orderId: orderId || '',
