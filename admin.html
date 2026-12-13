@@ -835,11 +835,31 @@
        ========================================================================= -->
   <script>
     // Master PIN removed — Pure Firebase Authentication
+    // Anyone can write to the booking database (and put text in the address bar), and this page builds HTML from
+    // both, so anything that could turn into markup or script is swapped for a harmless look-alike.
+    function dxClean(v) {
+      if (typeof v === 'string') {
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+          .replace(/\\/g, '/').replace(/&(?=[#a-z0-9])/gi, '＆').replace(/^\s*[=@]+/, '');
+      }
+      if (Array.isArray(v)) return v.map(dxClean);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dxClean(x)]));
+      return v;
+    }
+    function dxBooking(record) {
+      if (!record || typeof record !== 'object' || !record.orderId) return null;
+      const b = dxClean(record);
+      ['orderId', 'pickupDate', 'returnDate', 'status', 'bookingState', 'itemsSummary'].forEach(k => {
+        if (b[k] !== undefined) b[k] = String(b[k]);
+      });
+      return b;
+    }
+
     const FIREBASE_BASE = 'https://droniex-rent-store-default-rtdb.asia-southeast1.firebasedatabase.app';
 
     let _adminBookings = [];
     const DEFAULT_ADMIN_ITEMS = [
-      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 20000, pack7DaysLkr: 65000 },
+      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 18000, pack7DaysLkr: 65000 },
       { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200, pack2DaysLkr: 2200, pack7DaysLkr: 6000 },
       { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
       { id: 'insta360-x4', title: 'Insta360 X4 — 8K 360° Camera', category: 'drone', icon: '📷', available: true, dailyRateLkr: 2500, pack2DaysLkr: 5000, pack7DaysLkr: 17500 },
@@ -1405,7 +1425,7 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === 'object') {
-            _adminBookings = Object.values(data).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            _adminBookings = Object.values(data).map(dxBooking).filter(Boolean).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
           } else {
             _adminBookings = [];
           }
@@ -1436,7 +1456,7 @@
           const invFetchStart = Date.now();
           const invRes = await fetch(FIREBASE_BASE + '/inventory.json?t=' + invFetchStart, { cache: 'no-store' });
           if (invRes.ok) {
-            const invData = await invRes.json();
+            const invData = dxClean(await invRes.json());
             const savedDuringFetch = _lastInventorySaveAt >= invFetchStart || (Date.now() - _lastInventorySaveAt) < 6000;
             if ((isManual || !savedDuringFetch) && Array.isArray(invData) && invData.length > 0) {
               _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
@@ -2272,7 +2292,7 @@
       document.getElementById('editOrdTimeOut').value = b.pickupTime || '';
       document.getElementById('editOrdTimeIn').value = b.returnTime || '';
       document.getElementById('editOrdTotal').value = Number(b.totalLkr || 0) || 0;
-      document.getElementById('editOrdAdvance').value = b.advanceFee || b.depositLkr || '';
+      document.getElementById('editOrdAdvance').value = b.advanceFee || b.advancePaidLkr || b.depositLkr || '';
 
       const modal = document.getElementById('editOrderModal');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
@@ -2291,6 +2311,10 @@
 
       const pDate = document.getElementById('editOrdPickupDate').value;
       const rDate = document.getElementById('editOrdReturnDate').value;
+      if (pDate && rDate && rDate < pDate) {
+        showToast('Return date cannot be before the pickup date.');
+        return;
+      }
       let days = Number(b.rentalDays || b.days || 1) || 1;
       if (pDate && rDate) {
         const diff = Math.round((new Date(rDate) - new Date(pDate)) / 86400000);
@@ -2312,7 +2336,9 @@
       }
       b.pickupTime = document.getElementById('editOrdTimeOut').value.trim();
       b.returnTime = document.getElementById('editOrdTimeIn').value.trim();
-      b.totalLkr = Number(document.getElementById('editOrdTotal').value || 0);
+      const newTotal = Number(document.getElementById('editOrdTotal').value || 0);
+      if (newTotal !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
+      b.totalLkr = newTotal;
       const advVal = document.getElementById('editOrdAdvance').value;
       b.advanceFee = advVal ? Number(advVal) : '';
 
@@ -2335,6 +2361,7 @@
             pickupTime: b.pickupTime,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            discount: Number(b.discount || 0),
             advanceFee: b.advanceFee
           })
         });
@@ -2723,7 +2750,7 @@
       document.getElementById('editAgrDateIn').value = b.agreementDateIn || formatInvoiceDate(rDate || pDate);
       document.getElementById('editAgrTimeIn').value = b.returnTime || '';
       document.getElementById('editAgrFee').value = Number(b.totalLkr || 0) || '';
-      document.getElementById('editAgrAdvFee').value = b.advanceFee || '';
+      document.getElementById('editAgrAdvFee').value = b.advanceFee || b.advancePaidLkr || '';
       const emergCombined = [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
@@ -2765,7 +2792,9 @@
       b.pickupTime = document.getElementById('editAgrTimeOut').value.trim();
       b.agreementDateIn = document.getElementById('editAgrDateIn').value.trim();
       b.returnTime = document.getElementById('editAgrTimeIn').value.trim();
-      b.totalLkr = Number(document.getElementById('editAgrFee').value || 0);
+      const agreedFee = Number(document.getElementById('editAgrFee').value || 0);
+      if (agreedFee !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
+      b.totalLkr = agreedFee;
       b.advanceFee = document.getElementById('editAgrAdvFee').value ? Number(document.getElementById('editAgrAdvFee').value) : '';
       b.emergencyContact = (document.getElementById('editAgrEmergency')?.value || '').trim();
       b.serialNo = (document.getElementById('editAgrSerialNo')?.value || '').trim();
@@ -2790,6 +2819,7 @@
             agreementDateIn: b.agreementDateIn,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            discount: Number(b.discount || 0),
             advanceFee: b.advanceFee,
             emergencyContact: b.emergencyContact,
             serialNo: b.serialNo,
@@ -2822,7 +2852,7 @@
 
       const total = Number(b.totalLkr || 0);
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
-      const advFee = b.advanceFee || '';
+      const advFee = b.advanceFee || b.advancePaidLkr || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3165,13 +3195,17 @@
       const cleanDesc = rawDesc.replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || b.days || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const rate = days > 0 ? (total / days) : total;
-
-      const formattedRate = rate.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedSubTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const discountVal = Number(b.discount || 0);
-      const formattedDiscount = discountVal > 0 ? discountVal.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00';
-      const formattedTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const discountVal = Math.max(0, Number(b.discount || 0));
+      const subTotal = total + discountVal;
+      // Received so far is the advance; the rest is settled when the gear is collected
+      const collected = b.bookingState === 'picked_up' || b.bookingState === 'returned' || /Picked Up|Out on Rental|Returned/.test(b.status || '');
+      const advancePaid = Math.min(total, Number(b.advancePaidLkr || b.advanceFee || 0));
+      const balanceDue = collected ? 0 : total - advancePaid;
+      const money = (n) => n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedRate = money(subTotal / days);
+      const formattedSubTotal = money(subTotal);
+      const formattedDiscount = money(discountVal);
+      const formattedTotal = money(total);
 
       content.innerHTML = `
         <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
@@ -3206,7 +3240,7 @@
                 
                 <div style="margin-top: 24px;">
                   <div style="font-size: 12px; font-weight: 700; color: #4b5563;">Balance Due</div>
-                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR 0.00</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR ${money(balanceDue)}</div>
                 </div>
               </div>
             </div>
@@ -3253,7 +3287,7 @@
                   <td style="padding: 12px 14px; font-weight: 600; color: #111827;">${cleanDesc}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${days.toFixed(2)}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${formattedRate}</td>
-                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedTotal}</td>
+                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedSubTotal}</td>
                 </tr>
               </tbody>
             </table>
@@ -3273,6 +3307,7 @@
                   <span style="font-size: 13.5px; font-weight: 800; color: #111827;">Total</span>
                   <span style="font-size: 14.5px; font-weight: 800; color: #111827;">LKR ${formattedTotal}</span>
                 </div>
+                ${advancePaid > 0 ? `<div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;"><span style="font-weight: 600;">Advance Paid</span><span style="font-weight: 700; color: #111827;">(-) ${money(advancePaid)}</span></div>` : ''}
               </div>
             </div>
 
@@ -3326,8 +3361,10 @@
         '"' + (b.address || '').replace(/"/g, '""') + '"'
       ]);
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const encodedUri = encodeURI(csvContent);
+      // A cell starting with = + - or @ would run as a formula in Excel (phone numbers are left alone)
+      const cell = (v) => String(v).replace(/^("?)(?=[=@]|[+\-](?![\d\s()-]*"?$))/, "$1'");
+      const csvBody = [headers.join(','), ...rows.map(r => r.map(cell).join(','))].join('\n');
+      const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(String.fromCharCode(0xFEFF) + csvBody);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
       link.setAttribute('download', 'DronieX_Reservations_' + new Date().toISOString().slice(0, 10) + '.csv');

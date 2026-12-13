@@ -1455,6 +1455,48 @@
     // =========================================================================
     // 14. SOUND LOGIC & CLOUD CALENDAR ENGINE
     // =========================================================================
+    // Anyone can write to the booking database (and put text in the address bar), and this page builds HTML from
+    // both, so anything that could turn into markup or script is swapped for a harmless look-alike.
+    function dxClean(v) {
+      if (typeof v === 'string') {
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+          .replace(/\\/g, '/').replace(/&(?=[#a-z0-9])/gi, '＆').replace(/^\s*[=@]+/, '');
+      }
+      if (Array.isArray(v)) return v.map(dxClean);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dxClean(x)]));
+      return v;
+    }
+    function dxBooking(record) {
+      if (!record || typeof record !== 'object' || !record.orderId) return null;
+      const b = dxClean(record);
+      ['orderId', 'pickupDate', 'returnDate', 'status', 'bookingState', 'itemsSummary'].forEach(k => {
+        if (b[k] !== undefined) b[k] = String(b[k]);
+      });
+      return b;
+    }
+    // What a stranger tracking a reference is shown instead of the full name
+    function dxShortName(name) {
+      const [first = 'Customer', ...rest] = String(name || '').trim().split(/\s+/);
+      return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
+    }
+    function dxToday() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    // Six random digits, checked against the database, so a new booking cannot overwrite an older one
+    async function dxNewOrderId(prefix) {
+      for (let tries = 0; ; tries++) {
+        const id = prefix + Math.floor(100000 + Math.random() * 900000);
+        if (tries >= 4) return id;
+        try {
+          const res = await fetch(`${FIREBASE_BASE}/reservations/${id}.json`, { cache: 'no-store' });
+          if (!res.ok || (await res.json()) === null) return id;
+        } catch (e) {
+          return id;
+        }
+      }
+    }
+
     const FIREBASE_BASE = 'https://droniex-rent-store-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCksMhbBk0wIzXmmx-a1RJSmwRYWAqlPWg',
@@ -1602,7 +1644,9 @@
     }
 
     // Quick Days Selector in Reservation Modal
+    let _quickDays = 0; // the 1 / 2 / 7 day button last pressed, until a return date is picked by hand
     function setQuickModalDays(days) {
+      _quickDays = days;
       const pInput = document.getElementById('modalPickupDate');
       const rInput = document.getElementById('modalReturnDate');
       if (!pInput || !rInput) return;
@@ -1616,6 +1660,12 @@
       const d = String(rDate.getDate()).padStart(2, '0');
 
       rInput.value = `${y}-${m}-${d}`;
+      // Keep the schedule bar in step, or the next date pick would bring back its old dates
+      const sp = document.getElementById('soundPickupDate');
+      const sr = document.getElementById('soundReturnDate');
+      if (sp) sp.value = pInput.value;
+      if (sr) sr.value = rInput.value;
+      calculateSoundDuration();
       updateSoundModalPrice();
       showToast(`Selected ${days} Day${days > 1 ? 's' : ''} rental period!`);
     }
@@ -1946,11 +1996,11 @@
         if (resRes.ok) {
           const bData = await resRes.json();
           if (bData && typeof bData === 'object') {
-            _soundBookings = Object.values(bData);
+            _soundBookings = Object.values(bData).map(dxBooking).filter(Boolean);
           }
         }
         if (invRes.ok) {
-          const iData = await invRes.json();
+          const iData = dxClean(await invRes.json());
           if (Array.isArray(iData)) {
             _soundInventory = iData;
             applyCloudSoundPrices();
@@ -2360,7 +2410,7 @@
         html += `<div></div>`;
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = dxToday();
 
       for (let d = 1; d <= daysInMonth; d++) {
         const yyyy = calendarViewYear;
@@ -2408,6 +2458,13 @@
 
     function selectCalendarDate(dateStr) {
       if (!activeCalendarInputId) return;
+      if (activeCalendarInputId.endsWith('ReturnDate')) {
+        const picked = document.getElementById(activeCalendarInputId.replace('Return', 'Pickup'))?.value;
+        if (picked && dateStr < picked) {
+          showToast('Return Date cannot be before the Pickup Date.');
+          return;
+        }
+      }
       const inputEl = document.getElementById(activeCalendarInputId);
       if (inputEl) inputEl.value = dateStr;
 
@@ -2423,9 +2480,9 @@
         const sr = document.getElementById('soundReturnDate');
         const curRet = (mr ? mr.value : '') || (sr ? sr.value : '');
 
-        if (!curRet || curRet <= dateStr) {
+        if (_quickDays || !curRet || curRet <= dateStr) {
           const dPick = new Date(dateStr + 'T00:00:00');
-          const nextD = new Date(dPick.getTime() + 24 * 60 * 60 * 1000);
+          const nextD = new Date(dPick.getTime() + (_quickDays || 1) * 24 * 60 * 60 * 1000);
           const nextY = nextD.getFullYear();
           const nextM = String(nextD.getMonth() + 1).padStart(2, '0');
           const nextDay = String(nextD.getDate()).padStart(2, '0');
@@ -2434,6 +2491,7 @@
           if (sr) sr.value = nextStr;
         }
       } else if (activeCalendarInputId === 'modalReturnDate' || activeCalendarInputId === 'soundReturnDate') {
+        _quickDays = 0;
         const mr = document.getElementById('modalReturnDate');
         const sr = document.getElementById('soundReturnDate');
         if (mr) mr.value = dateStr;
@@ -2483,6 +2541,11 @@
         return;
       }
 
+      if (pDate < dxToday() || rDate < pDate) {
+        alert('Please choose a pickup date from today onwards, with a return date on or after it.');
+        return;
+      }
+
       const conflict = checkSoundDateConflict(_activePackageKey, pDate, rDate);
       if (conflict) {
         showToast(`Cannot reserve: Already booked from ${conflict.pickupDate} to ${conflict.returnDate}! Please pick other dates.`);
@@ -2501,8 +2564,12 @@
       const baseTotalLkr = pkg.daily * days;
       const totalLkr = applyPromoPrice(pkg.daily) * days;
 
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-      const newOrderId = `DX-SND-2026-${randomSuffix}`;
+      const submitBtn = document.getElementById('soundSubmitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Logging Reservation...</span>';
+      }
+      const newOrderId = await dxNewOrderId(`DX-SND-${new Date().getFullYear()}-`);
 
       const booking = {
         orderId: newOrderId,
@@ -2538,55 +2605,55 @@
 
       _lastConfirmedBooking = booking;
 
-      const submitBtn = document.getElementById('soundSubmitBtn');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Logging Reservation...</span>';
-      }
+      const resetButton = () => {
+        if (!submitBtn) return;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Confirm Online Reservation →</span>';
+      };
 
+      // 1. Insert into Firebase. Only call it booked once the database has really accepted it
       try {
-        // 1. Insert into Firebase Realtime Database
-        await fetch(`${FIREBASE_BASE}/reservations/${newOrderId}.json`, {
+        const res = await fetch(`${FIREBASE_BASE}/reservations/${newOrderId}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(booking)
         });
-
-        // 2. Trigger Automated Notification via /api/send-whatsapp
-        try {
-          await fetch('/api/send-whatsapp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: newOrderId,
-              phone: phone,
-              whatsapp: wa,
-              email: email,
-              customerPhone: phone,
-              customerName: name,
-              schedule: booking.schedule,
-              notifyAdmin: true,
-              gear: booking.itemsSummary,
-              totalAmount: totalLkr,
-              paymentMethod: payMethod
-            })
-          });
-        } catch (apiErr) {
-          console.warn('API notification error:', apiErr);
-        }
-
+        if (!res.ok) throw new Error('Database refused the booking (' + res.status + ')');
       } catch (err) {
         console.error('Reservation error:', err);
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<span>Confirm Online Reservation →</span>';
-        }
-        closeSoundReserveModal();
-        openSoundSuccessModal(booking);
-        // Refresh local cache of bookings
-        syncSoundBookingsFromCloud();
+        resetButton();
+        alert('Your reservation could NOT be saved. Please check your internet connection and try again, or call 070 187 5455.');
+        return;
       }
+
+      // 2. Trigger Automated Notification via /api/send-whatsapp
+      try {
+        await fetch('/api/send-whatsapp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: newOrderId,
+            phone: phone,
+            whatsapp: wa,
+            email: email,
+            customerPhone: phone,
+            customerName: name,
+            schedule: booking.schedule,
+            notifyAdmin: true,
+            gear: booking.itemsSummary,
+            totalAmount: totalLkr,
+            paymentMethod: payMethod
+          })
+        });
+      } catch (apiErr) {
+        console.warn('API notification error:', apiErr);
+      }
+
+      resetButton();
+      closeSoundReserveModal();
+      openSoundSuccessModal(booking);
+      // Refresh local cache of bookings
+      syncSoundBookingsFromCloud();
     }
 
     // Success Modal
@@ -2674,11 +2741,13 @@
       const cleanDesc = (b.itemsSummary || 'JBL Sound Equipment').replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const rate = days > 0 ? (total / days) : total;
-
-      const formattedRate = rate.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedSubTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const discountVal = Math.max(0, Number(b.discount || 0));
+      const subTotal = total + discountVal;
+      const advancePaid = Math.min(total, Number(b.advancePaidLkr || 0));
+      const money = (n) => n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedRate = money(subTotal / days);
+      const formattedSubTotal = money(subTotal);
+      const formattedTotal = money(total);
 
       content.innerHTML = `
         <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
@@ -2705,7 +2774,7 @@
                 <div style="font-size: 15px; font-weight: 700; color: #111827; margin-top: 8px;"># ${invNumber}</div>
                 <div style="margin-top: 24px;">
                   <div style="font-size: 12px; font-weight: 700; color: #4b5563;">Balance Due</div>
-                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR 0.00</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR ${money(total - advancePaid)}</div>
                 </div>
               </div>
             </div>
@@ -2748,7 +2817,7 @@
                   <td style="padding: 12px 14px; font-weight: 600; color: #111827;">${cleanDesc}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${days.toFixed(2)}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${formattedRate}</td>
-                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedTotal}</td>
+                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedSubTotal}</td>
                 </tr>
               </tbody>
             </table>
@@ -2761,12 +2830,13 @@
                 </div>
                 <div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;">
                   <span style="font-weight: 600;">Discount</span>
-                  <span style="font-weight: 700; color: #111827;">(-) 0.00</span>
+                  <span style="font-weight: 700; color: #111827;">(-) ${money(discountVal)}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f3f4f6; padding: 10px 14px; border-radius: 4px; margin-top: 4px;">
                   <span style="font-size: 13.5px; font-weight: 800; color: #111827;">Total</span>
                   <span style="font-size: 14.5px; font-weight: 800; color: #111827;">LKR ${formattedTotal}</span>
                 </div>
+                ${advancePaid > 0 ? `<div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;"><span style="font-weight: 600;">Advance Paid</span><span style="font-weight: 700; color: #111827;">(-) ${money(advancePaid)}</span></div>` : ''}
               </div>
             </div>
 
@@ -2824,7 +2894,7 @@
       const resBox = document.getElementById('soundTrackResult');
       if (!input || !resBox) return;
 
-      const orderId = input.value.trim().toUpperCase();
+      const orderId = dxClean(input.value.trim().toUpperCase());
       if (!orderId) {
         resBox.classList.remove('hidden');
         resBox.innerHTML = '<span class="text-rose-600 dark:text-rose-400 font-semibold">Please enter your Order / Tracking ID (e.g. DX-SND-2026-XXXX).</span>';
@@ -2836,7 +2906,7 @@
 
       try {
         const res = await fetch(`${FIREBASE_BASE}/reservations/${encodeURIComponent(orderId)}.json?t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
+        const data = dxBooking(await res.json());
 
         if (data && data.orderId) {
           const isPickedUp = data.bookingState === 'picked_up' || (data.status || '').includes('Picked Up');
@@ -2856,7 +2926,7 @@
                   ${data.status || 'Active Reservation'}
                 </span>
               </div>
-              <div><strong>Customer:</strong> ${data.customerName || 'Customer'}</div>
+              <div><strong>Customer:</strong> ${dxShortName(data.customerName)}</div>
               <div><strong>Gear:</strong> ${data.itemsSummary || data.packageName || 'Sound Equipment'}</div>
               <div><strong>Schedule:</strong> ${data.schedule || (data.pickupDate + ' to ' + data.returnDate)}</div>
               <div><strong>Fee:</strong> Rs. ${Number(data.totalLkr || 0).toLocaleString('en-LK')}</div>

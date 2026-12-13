@@ -1733,7 +1733,7 @@
         category: 'Aerial Drones',
         type: 'Set',
         dailyRateLkr: 10000,
-        pack2DaysLkr: 20000,
+        pack2DaysLkr: 18000,
         pack7DaysLkr: 65000,
         depositLkr: 25000,
         lateFeePerDayLkr: 2500,
@@ -1759,7 +1759,7 @@
         ],
         packages: [
           { days: 1, name: 'Standard Daily Drone Rental (01 Day)', priceLkr: 10000, note: 'Full Fly More Combo Kit' },
-          { days: 2, name: 'Weekend Explorer Package (02 Days)', priceLkr: 20000, note: '48-Hour Full Weekend Drone Kit' },
+          { days: 2, name: 'Weekend Explorer Package (02 Days)', priceLkr: 18000, note: '48-Hour Full Weekend Drone Kit' },
           { days: 7, name: 'Weekly Rental Pack (07 Days)', priceLkr: 65000, note: '7-Day Tour / Road Trip Kit' }
         ],
         badge: '4K Camera Drone · Rs. 10,000/Day'
@@ -2033,7 +2033,7 @@
       try {
         const saved = localStorage.getItem('droniex_store_state_v9');
         if (saved) {
-          const parsed = JSON.parse(saved);
+          const parsed = dxClean(JSON.parse(saved));
           if (Array.isArray(parsed.items) && parsed.items.length > 0) {
             // Always merge onto DEFAULT_ITEMS so rich media, specs, packages, and images are never lost!
             appState.items = DEFAULT_ITEMS.map(def => {
@@ -2058,7 +2058,7 @@
             appState.customer = parsed.customer;
           }
           if (Array.isArray(parsed.bookings) && parsed.bookings.length > 0) {
-            appState.bookings = parsed.bookings;
+            appState.bookings = parsed.bookings.map(dxBooking).filter(b => b && dxCanSee(b.orderId));
           }
         }
       } catch (e) {
@@ -2071,7 +2071,7 @@
         localStorage.setItem('droniex_store_state_v9', JSON.stringify({
           items: appState.items,
           customer: appState.customer,
-          bookings: appState.bookings
+          bookings: appState.bookings.filter(b => b && dxCanSee(b.orderId))
         }));
       } catch (e) {
         // Ignore storage errors
@@ -2100,6 +2100,54 @@
     // GOOGLE FIREBASE REALTIME CLOUD DATABASE (Native REST & Real-time Sync)
     // Project: droniex-rent-store | Region: Singapore (asia-southeast1)
     // =========================================================================
+    // Anyone can write to the booking database (and put text in the address bar), and this page builds HTML from
+    // both, so anything that could turn into markup or script is swapped for a harmless look-alike.
+    function dxClean(v) {
+      if (typeof v === 'string') {
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+          .replace(/\\/g, '/').replace(/&(?=[#a-z0-9])/gi, '＆').replace(/^\s*[=@]+/, '');
+      }
+      if (Array.isArray(v)) return v.map(dxClean);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dxClean(x)]));
+      return v;
+    }
+    function dxBooking(record) {
+      if (!record || typeof record !== 'object' || !record.orderId) return null;
+      const b = dxClean(record);
+      ['orderId', 'pickupDate', 'returnDate', 'status', 'bookingState', 'itemsSummary'].forEach(k => {
+        if (b[k] !== undefined) b[k] = String(b[k]);
+      });
+      return b;
+    }
+    // What a stranger tracking a reference is shown instead of the full name
+    function dxShortName(name) {
+      const [first = 'Customer', ...rest] = String(name || '').trim().split(/\s+/);
+      return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
+    }
+
+    // A visitor's browser keeps only the bookings made on it; other customers' details are for staff
+    function dxIsStaff() {
+      const auth = sessionStorage.getItem('droniex_admin_auth');
+      return auth === 'firebase' || auth === ADMIN_SECURITY_PIN;
+    }
+    function dxMyOrders() {
+      try { return JSON.parse(localStorage.getItem('droniex_my_orders')) || []; } catch (e) { return []; }
+    }
+    function dxRememberOrder(orderId) {
+      try { localStorage.setItem('droniex_my_orders', JSON.stringify([...dxMyOrders(), orderId].slice(-20))); } catch (e) {}
+    }
+    function dxCanSee(orderId) {
+      return dxIsStaff() || dxMyOrders().includes(orderId);
+    }
+
+    // Six random digits, checked against the database, so a new booking cannot overwrite an older one
+    async function dxNewOrderId(prefix) {
+      for (let tries = 0; ; tries++) {
+        const id = prefix + Math.floor(100000 + Math.random() * 900000);
+        if (tries >= 4 || !(await firebaseLookupReservation(id))) return id;
+      }
+    }
+
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCksMhbBk0wIzXmmx-a1RJSmwRYWAqlPWg',
       authDomain: 'droniex-rent-store.firebaseapp.com',
@@ -2138,7 +2186,7 @@
         if (!res.ok) return [];
         const data = await res.json();
         if (!data || typeof data !== 'object') return [];
-        return Object.values(data).filter(b => b && b.orderId);
+        return Object.values(data).map(dxBooking).filter(Boolean);
       } catch (err) {
         console.warn('Firebase fetch reservations error:', err);
         return [];
@@ -2153,7 +2201,7 @@
         const res = await fetch(url);
         if (!res.ok) return null;
         const data = await res.json();
-        return (data && data.orderId) ? data : null;
+        return dxBooking(data);
       } catch (err) {
         console.warn('Firebase lookup error:', err);
         return null;
@@ -2251,7 +2299,7 @@
         const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
-        const cloudItems = await res.json();
+        const cloudItems = dxClean(await res.json());
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
           let changed = false;
           cloudItems.forEach(ci => {
@@ -2446,7 +2494,7 @@
     function renderAdminBookingCalendar() {
       const monthLabel = document.getElementById('adminCalendarMonthLabel');
       const grid = document.getElementById('adminCalendarDaysGrid');
-      if (!monthLabel || !grid) return;
+      if (!monthLabel || !grid || !dxIsStaff()) return;
 
       monthLabel.textContent = MONTH_NAMES[adminCalendarMonth] + ' ' + adminCalendarYear;
 
@@ -2549,7 +2597,7 @@
 
     function renderUpcomingScheduleWidget() {
       const widget = document.getElementById('adminUpcomingScheduleWidget');
-      if (!widget) return;
+      if (!widget || !dxIsStaff()) return;
 
       const today = new Date();
       const next7Days = [];
@@ -3190,12 +3238,12 @@
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
       item.selectedDays = days;
-      appState.selectedContractItemId = itemId;
+      if (!item.contactOnly) appState.selectedContractItemId = itemId;
       const packName = getPackageLabelForDays(item, days);
       const packPrice = getUnitRentalCostLkr(item, days);
       appState.selectedPackageName = packName;
       renderCatalog();
-      showToast(`Selected "${packName}" (${formatMoney(packPrice)}) for ${item.title} — Click "Reserve Now →" below to proceed.`);
+      showToast(`Selected "${packName}" (${formatMoney(packPrice)}) for ${item.title} — ${item.contactOnly ? 'message the store on WhatsApp to book it.' : 'Click "Reserve Online →" below to proceed.'}`);
     }
 
     function bookGimbalPackage(itemId, days) {
@@ -3271,10 +3319,11 @@
         const extraDays = d - 7;
         return item.pack7DaysLkr + extraDays * Math.round(item.pack7DaysLkr / 7);
       }
-      if (d > 2 && item.pack2DaysLkr && item.category === 'Smartphone Gimbals') {
-        return item.pack2DaysLkr + (d - 2) * item.dailyRateLkr;
-      }
-      return item.dailyRateLkr * d;
+      const stacked = d > 2 && item.pack2DaysLkr && item.category === 'Smartphone Gimbals'
+        ? item.pack2DaysLkr + (d - 2) * item.dailyRateLkr
+        : item.dailyRateLkr * d;
+      // A few days never cost more than the weekly pack
+      return d < 7 && item.pack7DaysLkr ? Math.min(stacked, item.pack7DaysLkr) : stacked;
     }
 
     function getUnitRentalCostLkr(item, customDays) {
@@ -4067,7 +4116,9 @@
         const isReturn = dateStr === appState.returnDate;
         const isBooked = activeBookings.some(b => dateStr >= b.pickupDate && dateStr <= b.returnDate);
 
-        if (isBooked) {
+        if (dateStr < getLocalYmd(0)) {
+          html += `<div class="py-2 text-slate-300 dark:text-slate-700 text-xs font-semibold cursor-not-allowed select-none">${d}</div>`;
+        } else if (isBooked) {
           html += `
             <button type="button" onclick="handleBookedCalendarDateClick('${dateStr}')"
               title="Reserved by another customer (${dateStr})"
@@ -4466,10 +4517,24 @@
       return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
     }
 
-    function saveVerification(e) {
+    let _dxSavingBooking = false;
+    async function saveVerification(e) {
       e.preventDefault();
+      if (_dxSavingBooking) return;
       syncDatesFromReservationForm();
       const item = appState.items.find(i => i.id === appState.selectedContractItemId) || appState.items[0];
+      if (item.contactOnly) {
+        openReservationForItem(item.id);
+        return;
+      }
+      if (!appState.pickupDate || appState.pickupDate < getLocalYmd(0) || appState.returnDate <= appState.pickupDate) {
+        showToast('Please choose a pickup date from today onwards and a later return date.');
+        return;
+      }
+      if (!item.available && (!item.reservedUntilDate || appState.pickupDate <= item.reservedUntilDate)) {
+        showToast(`${item.title} is out on rental${item.reservedUntilDate ? ' until ' + formatShortDate(item.reservedUntilDate) : ''}. Please choose other dates or equipment.`);
+        return;
+      }
 
       // Double-check date conflict before confirming reservation
       const conflict = checkReservationDateConflict(item.id, appState.pickupDate, appState.returnDate);
@@ -4508,7 +4573,10 @@
         paymentMethod: payMethod
       };
 
-      const newOrderId = 'DX-2026-' + Math.floor(105 + Math.random() * 890);
+      const submitBtn = document.getElementById('kycSubmitBtn');
+      _dxSavingBooking = true;
+      if (submitBtn) submitBtn.disabled = true;
+      const newOrderId = await dxNewOrderId(`DX-${new Date().getFullYear()}-`);
       const packName = getPackageLabelForDays(item, appState.rentalDays);
       const newBooking = {
         orderId: newOrderId,
@@ -4541,7 +4609,15 @@
         status: 'Reserved Online · Pending Store Pickup'
       };
 
-      appState.bookings.unshift(newBooking);
+      const saved = await firebaseInsertReservation(newBooking);
+      _dxSavingBooking = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (!saved) {
+        alert('Your booking could NOT be saved. Please check your internet connection and try again, or call 070 187 5455.');
+        return;
+      }
+      dxRememberOrder(newOrderId);
+      appState.bookings = [newBooking, ...appState.bookings.filter(b => b.orderId !== newOrderId)];
 
       saveState();
       updateVerifiedStatusUI();
@@ -4551,9 +4627,6 @@
       const trackInput = document.getElementById('trackOrderIdInput');
       if (trackInput) trackInput.value = newOrderId;
       showToast(`Reservation ${newOrderId} confirmed for ${item.title}!`);
-
-      // Async cloud sync to Firebase Realtime Database
-      firebaseInsertReservation(newBooking);
 
       // Trigger Option A: Automated Background WhatsApp Dispatch
       triggerAutoWhatsAppMessage(newBooking);
@@ -4631,6 +4704,7 @@
     }
 
     function renderAdminOrdersTable() {
+      if (!dxIsStaff()) return;
       const tbody = document.getElementById('adminOrdersTableBody');
       const badge = document.getElementById('adminOrdersCountBadge');
       if (badge) badge.textContent = `${appState.bookings.length} Order${appState.bookings.length === 1 ? '' : 's'}`;
@@ -5613,7 +5687,7 @@
       const input = document.getElementById('trackOrderIdInput');
       const box = document.getElementById('trackOrderResult');
       if (!box) return;
-      const queryId = (input ? input.value : '').trim().toUpperCase();
+      const queryId = dxClean((input ? input.value : '').trim().toUpperCase());
 
       if (!queryId) {
         box.innerHTML = `
@@ -5659,13 +5733,14 @@
         return;
       }
 
+      const own = dxCanSee(found.orderId);
       box.innerHTML = `
         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
           <span class="font-extrabold text-blue-600 dark:text-blue-400">${found.orderId}</span>
           <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 font-semibold text-xs">${found.status}</span>
         </div>
         <div class="text-xs space-y-1.5 text-slate-700 dark:text-slate-300 pt-2">
-          <div><strong>Customer:</strong> ${found.customerName} (${found.phone || '—'})</div>
+          <div><strong>Customer:</strong> ${own ? `${found.customerName} (${found.phone || '—'})` : dxShortName(found.customerName)}</div>
           <div><strong>Equipment:</strong> ${found.itemsSummary}</div>
           <div><strong>Schedule:</strong> ${found.schedule}</div>
           <div><strong>Payment Method:</strong> <span class="text-blue-600 dark:text-blue-400 font-semibold">${found.paymentMethod || 'Pay on Store'}</span></div>
@@ -5676,12 +5751,14 @@
           <button type="button" onclick="copyTrackingId('${found.orderId}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
             <span>Copy ID</span>
           </button>
+          ${own ? `
           <button type="button" onclick="sendCustomerThankYouWhatsApp('${found.orderId}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer" title="Send / Receive Thank You reply with full booking form">
             <span>Send Thank You &amp; Details (WhatsApp)</span>
           </button>
           <button type="button" onclick="openOrderSlipModal('${found.orderId}')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
             <span>View Official Slip</span>
           </button>
+          ` : ''}
         </div>
       `;
     }
@@ -5698,7 +5775,7 @@
         const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
-        const cloudItems = await res.json();
+        const cloudItems = dxClean(await res.json());
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
           const raw = JSON.stringify(cloudItems);
           if (raw !== _lastInventoryHash) {
