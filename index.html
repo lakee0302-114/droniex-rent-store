@@ -483,7 +483,7 @@
               <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shrink-0">1</div>
               <div>
                 <div class="text-xs font-black text-slate-900 dark:text-white">Choose Gear</div>
-                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Drone, Speaker or Gimbal</div>
+                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Drone, Camera, Speaker or Gimbal</div>
               </div>
             </div>
             <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-2.5 sm:p-4 flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3.5 shadow-2xs">
@@ -561,7 +561,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">Equipment Catalog</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400"><span id="statTotalItems" class="font-bold text-blue-600">5</span> rental options: DJI drones, gimbals &amp; JBL party speakers. Pickup in Galle.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><span id="statTotalItems" class="font-bold text-blue-600">5</span> rental options: DJI drones, Insta360 camera, gimbals &amp; JBL party speakers. Pickup in Galle.</p>
           </div>
 
           <!-- Filter & Sort Bar -->
@@ -609,7 +609,7 @@
             </div>
             <h3 class="text-base font-black text-slate-900 dark:text-white">Choose Your Gear</h3>
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Pick your DJI 4K Drone, Smartphone Gimbal, or JBL PartyBox speaker with microphones from our catalog.
+              Pick your DJI 4K Drone, Insta360 X4 camera, Smartphone Gimbal, or JBL PartyBox speaker with microphones from our catalog.
             </p>
           </div>
 
@@ -1703,7 +1703,7 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-black text-slate-900 dark:text-white">Select Equipment / Package</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose your drone, gimbal or sound gear</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose your drone, camera, gimbal or sound gear</p>
           </div>
           <button type="button" onclick="closeReserveItemPicker()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition cursor-pointer">✕</button>
         </div>
@@ -1839,6 +1839,40 @@
           { days: 7, name: 'Weekly Pro Vlogger (07 Days)', priceLkr: 9000, note: '7 full days at the most cost-effective rate' }
         ],
         badge: 'Pro Gimbal · Rs. 1,800/Day'
+      },
+      {
+        id: 'insta360-x4',
+        title: 'Insta360 X4 — 8K 360° Camera',
+        subtitle: 'Shoot Every Angle, Pick Your Shot Later on Your Phone',
+        category: '360° Cameras',
+        type: 'Item',
+        dailyRateLkr: 2500,
+        pack2DaysLkr: 5000,
+        pack7DaysLkr: 17500,
+        depositLkr: 0,
+        lateFeePerDayLkr: 2500,
+        available: true,
+        selectedDays: 1,
+        popularRank: 1.5,
+        serialNo: '',
+        rcSerialNo: '',
+        batterySdSpec: '8K 360° Video · Invisible Selfie Stick · Waterproof to 10m',
+        image: 'insta360-x4-1.jpg',
+        gallery: ['insta360-x4-1.jpg'],
+        fallbackImage: 'insta360-x4-1.jpg',
+        officialUrl: 'https://www.insta360.com/product/insta360-x4',
+        includes: [
+          'Insta360 X4 8K 360° Camera',
+          'Invisible Selfie Stick Effect & Super-Smooth Stabilisation',
+          'Waterproof to 10m',
+          'Great for travel, beach days, snorkelling, bike rides, weddings & vlogs'
+        ],
+        packages: [
+          { days: 1, name: '360° Day Pass (01 Day)', priceLkr: 2500, note: 'Single-day trips and events' },
+          { days: 2, name: '360° Weekend Pack (02 Days)', priceLkr: 5000, note: 'Weekend getaways' },
+          { days: 7, name: '360° Weekly Pack (07 Days)', priceLkr: 17500, note: 'Tours and road trips' }
+        ],
+        badge: '360° Camera · Rs. 2,500/Day'
       },
       // Sound gear. IDs match the admin portal and the JBL page, so bookings and
       // availability are shared. `gear` lists the physical units an item uses;
@@ -3297,7 +3331,7 @@
     function renderCategoryPills() {
       const bar = document.getElementById('categoryFilterBar');
       if (!bar) return;
-      const categories = ['All', 'Aerial Drones', 'Smartphone Gimbals', 'Sound & Party Gear'];
+      const categories = ['All', 'Aerial Drones', '360° Cameras', 'Smartphone Gimbals', 'Sound & Party Gear'];
       bar.innerHTML = categories.map(cat => {
         const active = appState.selectedCategory === cat;
         const count = countCatalogCards(cat === 'All' ? appState.items : appState.items.filter(i => i.category === cat));
@@ -3511,7 +3545,7 @@
 
                 <div class="absolute top-3.5 left-3.5">
                   <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : isSound ? 'bg-orange-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
-                    ${isDrone ? '4K Drone Combo' : isSound ? (item.virtual ? 'Speaker + Mics' : 'Sound Gear') : 'Smartphone Gimbal'}
+                    ${isDrone ? '4K Drone Combo' : isSound ? (item.virtual ? 'Speaker + Mics' : 'Sound Gear') : item.category === '360° Cameras' ? '360° Camera · New' : 'Smartphone Gimbal'}
                   </span>
                 </div>
 
@@ -4299,7 +4333,7 @@
         if (heading) heading.textContent = `Drone Reservation Form — ${item.title}`;
       } else {
         if (droneCaasl) droneCaasl.classList.add('hidden');
-        const kind = item && item.category === 'Sound & Party Gear' ? 'Sound Gear' : 'Gimbal';
+        const kind = item && item.category === 'Sound & Party Gear' ? 'Sound Gear' : item && item.category === '360° Cameras' ? '360° Camera' : 'Gimbal';
         if (heading) heading.textContent = `${kind} Reservation Form — ${item ? item.title : ''}`;
       }
 
@@ -5174,6 +5208,9 @@
       }
       if (summary.includes('osmo mobile 7p') || summary.includes('mobile 7p')) {
         return appState.items.find(it => it.id === 'dji-osmo-mobile-7p');
+      }
+      if (summary.includes('insta360')) {
+        return appState.items.find(it => it.id === 'insta360-x4');
       }
       // Sound gear booked on the JBL page uses its own package IDs and titles
       const soundAlias = { 'jbl-partybox-320-solo': 'jbl-partybox-320', 'jbl-dual-mics-only': 'jbl-wireless-mic' };

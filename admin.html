@@ -388,7 +388,8 @@
             <div class="flex items-center gap-2">
               <span class="text-xs text-slate-400 font-semibold">Filter:</span>
               <select id="calGearFilter" onchange="filterGear(this.value)" class="text-xs font-bold bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-blue-500">
-                <option value="all">All Equipment (3 Items)</option>
+                <option value="all">All Equipment (4 Items)</option>
+                <option value="insta360-x4">📷 Insta360 X4 360° Camera</option>
                 <option value="dji-mini-4-pro-combo">🚁 DJI Mini 4 Pro Drone</option>
                 <option value="dji-osmo-mobile-se">📱 DJI Osmo Mobile SE</option>
                 <option value="dji-osmo-mobile-7p">📱 DJI Osmo Mobile 7P</option>
@@ -841,6 +842,7 @@
       { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 20000, pack7DaysLkr: 65000 },
       { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200, pack2DaysLkr: 2200, pack7DaysLkr: 6000 },
       { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
+      { id: 'insta360-x4', title: 'Insta360 X4 — 8K 360° Camera', category: 'drone', icon: '📷', available: true, dailyRateLkr: 2500, pack2DaysLkr: 5000, pack7DaysLkr: 17500 },
       { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 4000, pack2DaysLkr: 8000, pack7DaysLkr: 28000, comboRateLkr: 5000 },
       { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000, pack2DaysLkr: 4000, pack7DaysLkr: 14000 }
     ];
@@ -1320,6 +1322,11 @@
       }
       if (hasOsmo7P) {
         const it = _adminItems.find(i => i.id === 'dji-osmo-mobile-7p');
+        if (it && !items.includes(it)) items.push(it);
+      }
+
+      if (b.itemId === 'insta360-x4' || summary.includes('insta360')) {
+        const it = _adminItems.find(i => i.id === 'insta360-x4');
         if (it && !items.includes(it)) items.push(it);
       }
 
@@ -2028,7 +2035,7 @@
                 <td class="py-3 px-3 font-semibold">
                   <div class="flex items-center gap-1.5">
                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${isSound ? 'bg-indigo-950 text-indigo-300 border border-indigo-800' : 'bg-sky-950 text-sky-300 border border-sky-800'}">
-                      ${isSound ? '🔊 Sound' : '🚁 Drone'}
+                      ${isSound ? '🔊 Sound' : b.itemId === 'insta360-x4' ? '📷 Camera' : '🚁 Drone'}
                     </span>
                     <span class="truncate max-w-[200px]" title="${b.itemsSummary}">${b.itemsSummary}</span>
                   </div>
@@ -2627,6 +2634,21 @@
           checked2: typeof b.agreementEquip7P === 'boolean' ? b.agreementEquip7P : default2
         };
       }
+      if (b.itemId === 'insta360-x4' || s.includes('insta360')) {
+        return {
+          type: 'camera',
+          title: '360° CAMERA RENTAL AGREEMENT',
+          modalTitle: '360° Camera Rental Agreement',
+          tabLabel: '📝 Camera Agreement',
+          equipHint: 'tick the rented items',
+          equip1Name: 'INSTA360 X4 8K 360° CAMERA',
+          equip2Name: 'SELFIE STICK & ACCESSORIES',
+          equip1Label: 'Insta360 X4 Camera',
+          equip2Label: 'Selfie Stick & Accessories',
+          checked1: typeof b.agreementEquipSE === 'boolean' ? b.agreementEquipSE : true,
+          checked2: typeof b.agreementEquip7P === 'boolean' ? b.agreementEquip7P : true
+        };
+      }
       if (isGimbalBooking(b)) {
         return {
           type: 'gimbal',
@@ -2826,6 +2848,27 @@
           no: '04',
           en: '<strong>Agreement Confirmation:</strong> By signing below, the renter confirms they have read, understood, and fully agreed to all terms stated in this rental agreement.',
           si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම හා කොන්දේසි කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
+        }
+      ] : cfg.type === 'camera' ? [
+        {
+          no: '01',
+          en: '<strong>Inspection &amp; Liability:</strong> Camera, lenses &amp; accessories are verified at pickup. Client is 100% liable for lens scratches, drop or water damage, loss, theft, or malfunction during the rental period. Close the battery and USB covers fully before any water use.',
+          si: 'පරීක්ෂාව සහ වගකීම: උපකරණය ගෙනයන විට පරීක්ෂා කරන අතර, කුලී කාලය තුළ කාචවල සීරීම්, වැටීම්, ජල හානි, නැතිවීම් හෝ දෝෂ සඳහා සේවාදායකයා සම්පූර්ණ වගකීම දරයි. ජලයේ පාවිච්චියට පෙර battery සහ USB covers හොඳින් වසන්න.'
+        },
+        {
+          no: '02',
+          en: '<strong>No Sub-Renting &amp; Return Condition:</strong> Must not be sub-rented to third parties. Return clean and complete with all accessories by the agreed return time.',
+          si: 'තෙවන පාර්ශවයකට නොදීම සහ ආපසු භාරදීම: වෙනත් අයෙකුට ලබා දීම තහනම්ය. සියලු උපාංග සමඟ නියමිත වේලාවට පිරිසිදුව ආපසු භාර දිය යුතුය.'
+        },
+        {
+          no: '03',
+          en: '<strong>Late Return Penalties:</strong> Failure to return equipment on time will result in additional daily charges. DronieX reserves the right to take legal action for non-return.',
+          si: 'ප්‍රමාද ගාස්තු: නියමිත කාලයට ආපසු නොදෙන්නේ නම් දෛනික අමතර ගාස්තු අය කෙරේ. ආපසු නොදෙන්නේ නම් නෛතික ක්‍රියාමාර්ග ගැනීමට DronieX හට අයිතිය ඇත.'
+        },
+        {
+          no: '04',
+          en: '<strong>Agreement Confirmation:</strong> By signing below, the client confirms they have read, understood, and fully agreed to all terms stated in this document.',
+          si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
         }
       ] : cfg.type === 'audio' ? [
         {
