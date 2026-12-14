@@ -4,3 +4,8 @@
 
 
 push.bat
+
+# Firebase service account key files must never be committed or deployed
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json

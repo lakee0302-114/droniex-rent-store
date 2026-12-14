@@ -1,0 +1,8 @@
+dev-server.js
+
+database.rules.json
+database.rules.interim.json
+SECURITY-SETUP.md
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json

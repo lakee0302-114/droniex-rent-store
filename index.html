@@ -13,6 +13,7 @@
   <!-- Google Firebase SDK for Real SMS Phone Verification -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="/advance-payment.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -474,7 +475,7 @@
           </h1>
 
           <p id="heroSubtext" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium leading-relaxed max-w-xl mx-auto">
-            Easy rental with zero advance card payment. Choose your gear, pick your dates, test the equipment, and pay when you collect at our Galle store.
+            Choose your gear, pick your dates and reserve with a small online booking advance. Test the equipment and pay the balance when you collect at our Galle store.
           </p>
 
           <!-- 3 EASY STEPS BANNER (Simple enough for anyone to understand) -->
@@ -497,7 +498,7 @@
               <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shrink-0">3</div>
               <div>
                 <div class="text-xs font-black text-slate-900 dark:text-white">Pick Up &amp; Pay</div>
-                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Pay at Galle Store</div>
+                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Pay balance at store</div>
               </div>
             </div>
           </div>
@@ -598,7 +599,7 @@
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Simple 3 Steps</span>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">How Renting Works</h2>
           </div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">✓ Zero Advance Payment</span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">✓ Small Booking Advance</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -620,7 +621,7 @@
             </div>
             <h3 class="text-base font-black text-slate-900 dark:text-white">Book Online or WhatsApp</h3>
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Reserve your dates instantly. No credit card or upfront deposit required online. We hold your gear safely.
+              Reserve your dates online with a booking advance from Rs. 200, depending on the item. The balance is paid at the store.
             </p>
           </div>
 
@@ -629,9 +630,9 @@
             <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-base">
               3
             </div>
-            <h3 class="text-base font-black text-slate-900 dark:text-white">Pick Up &amp; Pay at Store</h3>
+            <h3 class="text-base font-black text-slate-900 dark:text-white">Pick Up &amp; Pay the Balance</h3>
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Collect at our Galle store (5 mins from Galle Fort). Test the gear with our free pilot briefing, and pay on pickup.
+              Collect at our Galle store (5 mins from Galle Fort). Test the gear with our free pilot briefing, and pay the balance on pickup.
             </p>
           </div>
         </div>
@@ -864,7 +865,7 @@
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-white p-5 sm:p-7 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-white">Reserve Your Gear in Galle</h2>
-          <p class="text-xs text-slate-300 mt-0.5">Instant WhatsApp hold • Pay at pickup • 5 min to Galle Fort.</p>
+          <p class="text-xs text-slate-300 mt-0.5">Instant WhatsApp hold • Small online advance • 5 min to Galle Fort.</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="sheen-btn py-3 sm:py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-xs text-center whitespace-nowrap shadow-md transition">
@@ -973,7 +974,7 @@
             <input type="email" id="kycEmail" required placeholder="e.g. kasun@gmail.com" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-600 focus:outline-none shadow-xs" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Payment Method *</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">How will you pay the balance? *</label>
             <select id="kycPaymentMethod" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none shadow-xs">
               <option value="Pay on Store">Pay on Store (At Galle Store Pickup)</option>
               <option value="Online Transfer">Online Bank Transfer</option>
@@ -1069,8 +1070,9 @@
               Clear Form
             </button>
             <button type="submit" id="kycSubmitBtn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
-              Confirm Reservation →
+              Pay Advance &amp; Reserve →
             </button>
+            <p id="kycAdvanceLine" class="w-full text-right text-xs font-bold text-emerald-700 dark:text-emerald-400"></p>
           </div>
         </form>
       </div>
@@ -1101,7 +1103,7 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="syncAdminOrdersFromFirebase(true)" id="adminCloudSyncBtn" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer" title="Sync live reservations from Firebase Cloud Database">
+            <button type="button" onclick="openStaffPortal()" id="adminCloudSyncBtn" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer" title="Sync live reservations from Firebase Cloud Database">
               <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               <span id="adminCloudSyncStatus">Cloud Live</span>
             </button>
@@ -1423,82 +1425,6 @@
         </div>
       </section>
 
-      <!-- SECTION: WHATSAPP AUTOMATION (ULTRAMSG GATEWAY) -->
-      <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 space-y-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div class="flex items-center gap-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Option A · Automated Messaging</span>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">WhatsApp Auto-Send Gateway (UltraMsg)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                When active, customer reservations and Thank You tracking confirmations are sent 100% automatically in the background from your store WhatsApp (070 187 5455).
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="waGatewayStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-              Standby (Enter API Credentials)
-            </span>
-          </div>
-        </div>
-
-        <!-- Configuration Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                UltraMsg Instance ID
-              </label>
-              <input type="text" id="waConfigInstanceId" placeholder="e.g. instance102345" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-mono focus:border-emerald-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Found in your UltraMsg.com dashboard after creating an instance.</p>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                UltraMsg API Token
-              </label>
-              <input type="password" id="waConfigToken" placeholder="••••••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-mono focus:border-emerald-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Private authentication token from your UltraMsg instance.</p>
-            </div>
-
-            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              <div>
-                <div class="text-xs font-bold text-slate-900 dark:text-white">Auto-Send on New Reservation</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">Automatically dispatch WhatsApp reply when an order is placed</div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="waConfigEnabled" class="sr-only peer" checked />
-                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-              </label>
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-              <button type="button" onclick="saveWhatsAppGatewaySettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
-                <span>Save &amp; Activate Gateway</span>
-              </button>
-              <button type="button" onclick="testWhatsAppGatewayMessage()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer">
-                <span>Send Test Message</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quick Setup Guide Card -->
-          <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3.5 text-xs text-slate-600 dark:text-slate-300">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>3-Minute Quick Setup Guide (Option A)</span>
-            </div>
-            <ol class="space-y-2 list-decimal list-inside text-[11px] leading-relaxed">
-              <li>Visit <a href="https://ultramsg.com" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">UltraMsg.com</a> and create a free account.</li>
-              <li>Under Instances, open your instance and <strong>scan the QR code</strong> using WhatsApp on your store phone (WhatsApp &gt; Linked Devices &gt; Link a Device).</li>
-              <li>Copy your <strong>Instance ID</strong> and <strong>Token</strong>, paste them in the inputs on the left, and click <strong>Save &amp; Activate</strong>.</li>
-              <li>Click <strong>Send Test Message</strong> to confirm your phone is connected and delivering messages!</li>
-            </ol>
-            <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-800 dark:text-blue-300">
-              <em>Note: If the gateway is not active or token is missing, the system automatically uses the one-click WhatsApp button so no customer ever misses their confirmation!</em>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
 
   </main>
@@ -1733,7 +1659,7 @@
         category: 'Aerial Drones',
         type: 'Set',
         dailyRateLkr: 10000,
-        pack2DaysLkr: 20000,
+        pack2DaysLkr: 18000,
         pack7DaysLkr: 65000,
         depositLkr: 25000,
         lateFeePerDayLkr: 2500,
@@ -1759,7 +1685,7 @@
         ],
         packages: [
           { days: 1, name: 'Standard Daily Drone Rental (01 Day)', priceLkr: 10000, note: 'Full Fly More Combo Kit' },
-          { days: 2, name: 'Weekend Explorer Package (02 Days)', priceLkr: 20000, note: '48-Hour Full Weekend Drone Kit' },
+          { days: 2, name: 'Weekend Explorer Package (02 Days)', priceLkr: 18000, note: '48-Hour Full Weekend Drone Kit' },
           { days: 7, name: 'Weekly Rental Pack (07 Days)', priceLkr: 65000, note: '7-Day Tour / Road Trip Kit' }
         ],
         badge: '4K Camera Drone · Rs. 10,000/Day'
@@ -2021,6 +1947,7 @@
         address: ''
       },
       bookings: [],
+      myBookings: [],
       selectedContractItemId: ''
     };
 
@@ -2033,7 +1960,7 @@
       try {
         const saved = localStorage.getItem('droniex_store_state_v9');
         if (saved) {
-          const parsed = JSON.parse(saved);
+          const parsed = dxClean(JSON.parse(saved));
           if (Array.isArray(parsed.items) && parsed.items.length > 0) {
             // Always merge onto DEFAULT_ITEMS so rich media, specs, packages, and images are never lost!
             appState.items = DEFAULT_ITEMS.map(def => {
@@ -2057,9 +1984,11 @@
           if (parsed.customer) {
             appState.customer = parsed.customer;
           }
-          if (Array.isArray(parsed.bookings) && parsed.bookings.length > 0) {
-            appState.bookings = parsed.bookings;
+          if (Array.isArray(parsed.myBookings)) {
+            appState.myBookings = parsed.myBookings;
           }
+          // Older versions cached every customer's booking here; overwrite that copy
+          if (parsed.bookings) saveState();
         }
       } catch (e) {
         // Ignore storage errors in sandboxed iframes
@@ -2071,11 +2000,22 @@
         localStorage.setItem('droniex_store_state_v9', JSON.stringify({
           items: appState.items,
           customer: appState.customer,
-          bookings: appState.bookings
+          myBookings: appState.myBookings
         }));
       } catch (e) {
         // Ignore storage errors
       }
+    }
+
+    // Bookings made in this browser, with the visitor's own details
+    function findMyBooking(orderId) {
+      return appState.myBookings.find(b => b && b.orderId === orderId) || null;
+    }
+
+    function rememberMyBooking(booking) {
+      if (!booking || !booking.orderId) return;
+      appState.myBookings = [booking, ...appState.myBookings.filter(b => b.orderId !== booking.orderId)].slice(0, 10);
+      saveState();
     }
 
     // Format money strictly in LKR (Rs.)
@@ -2100,6 +2040,17 @@
     // GOOGLE FIREBASE REALTIME CLOUD DATABASE (Native REST & Real-time Sync)
     // Project: droniex-rent-store | Region: Singapore (asia-southeast1)
     // =========================================================================
+    // Anyone can write to the booking database (and put text in the address bar), and this page builds HTML from
+    // both, so anything that could turn into markup or script is swapped for a harmless look-alike.
+    function dxClean(v) {
+      if (typeof v === 'string') {
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+          .replace(/\\/g, '/').replace(/&(?=[#a-z0-9])/gi, '＆').replace(/^\s*[=@]+/, '');
+      }
+      if (Array.isArray(v)) return v.map(dxClean);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dxClean(x)]));
+      return v;
+    }
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCksMhbBk0wIzXmmx-a1RJSmwRYWAqlPWg',
       authDomain: 'droniex-rent-store.firebaseapp.com',
@@ -2110,148 +2061,19 @@
       try { firebase.initializeApp(FIREBASE_CONFIG); } catch (e) { console.warn('Firebase init:', e); }
     }
 
-    async function firebaseInsertReservation(booking) {
-      if (!booking || !booking.orderId) return false;
-      try {
-        const cleanId = encodeURIComponent(booking.orderId.trim().toUpperCase());
-        const url = FIREBASE_CONFIG.databaseURL + '/reservations/' + cleanId + '.json';
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(booking)
-        });
-        if (res.ok) {
-          console.log('Saved to Firebase Realtime Database:', booking.orderId);
-          return true;
-        }
-        return false;
-      } catch (err) {
-        console.warn('Firebase insert error, fallback to localStorage:', err);
-        return false;
-      }
-    }
-
-    async function firebaseFetchAllReservations() {
-      try {
-        const url = FIREBASE_CONFIG.databaseURL + '/reservations.json';
-        const res = await fetch(url);
-        if (!res.ok) return [];
-        const data = await res.json();
-        if (!data || typeof data !== 'object') return [];
-        return Object.values(data).filter(b => b && b.orderId);
-      } catch (err) {
-        console.warn('Firebase fetch reservations error:', err);
-        return [];
-      }
-    }
-
-    async function firebaseLookupReservation(orderId) {
-      if (!orderId) return null;
-      try {
-        const cleanId = encodeURIComponent(orderId.trim().toUpperCase());
-        const url = FIREBASE_CONFIG.databaseURL + '/reservations/' + cleanId + '.json';
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return (data && data.orderId) ? data : null;
-      } catch (err) {
-        console.warn('Firebase lookup error:', err);
-        return null;
-      }
-    }
-
-    async function firebaseUpdateReservation(orderId, updates) {
-      if (!orderId) return false;
-      try {
-        const cleanId = encodeURIComponent(orderId.trim().toUpperCase());
-        const url = FIREBASE_CONFIG.databaseURL + '/reservations/' + cleanId + '.json';
-        const res = await fetch(url, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updates)
-        });
-        return res.ok;
-      } catch (err) {
-        console.warn('Firebase update reservation error:', err);
-        return false;
-      }
-    }
-
-    async function firebaseDeleteReservation(orderId) {
-      if (!orderId) return false;
-      try {
-        const cleanId = encodeURIComponent(orderId.trim().toUpperCase());
-        const url = FIREBASE_CONFIG.databaseURL + '/reservations/' + cleanId + '.json';
-        const res = await fetch(url, {
-          method: 'DELETE'
-        });
-        return res.ok;
-      } catch (err) {
-        console.warn('Firebase delete reservation error:', err);
-        return false;
-      }
-    }
-
-    async function firebaseSyncInventoryToCloud() {
-      try {
-        let existingCloud = [];
-        try {
-          const curRes = await fetch(FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now(), { cache: 'no-store' });
-          if (curRes.ok) {
-            const curData = await curRes.json();
-            if (Array.isArray(curData)) existingCloud = curData;
-          }
-        } catch (e) {}
-
-        // Virtual items (the JBL combo) are derived from real gear and never stored in the cloud inventory
-        const itemsConfig = appState.items.filter(it => !it.virtual).map(it => {
-          const prev = existingCloud.find(c => c && c.id === it.id) || {};
-          return {
-            ...prev,
-            id: it.id,
-            title: it.title,
-            available: Boolean(it.available),
-            manuallyLocked: Boolean(it.manuallyLocked),
-            reservedUntilDate: it.reservedUntilDate || '',
-            reservedFromDate: it.reservedFromDate || '',
-            activeOrderId: it.activeOrderId || '',
-            dailyRateLkr: Number(it.dailyRateLkr) || 0,
-            pack2DaysLkr: Number(it.pack2DaysLkr) || 0,
-            pack7DaysLkr: Number(it.pack7DaysLkr) || 0,
-            hourlyRateLkr: Number(it.hourlyRateLkr) || 0,
-            depositLkr: Number(it.depositLkr) || 0,
-            lateFeePerDayLkr: Number(it.lateFeePerDayLkr) || 0
-          };
-        });
-        existingCloud.forEach(c => {
-          if (c && c.id && !itemsConfig.some(x => x.id === c.id)) {
-            itemsConfig.push(c);
-          }
-        });
-
-        const url = FIREBASE_CONFIG.databaseURL + '/inventory.json';
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(itemsConfig)
-        });
-        if (res.ok) {
-          console.log('Firebase: Inventory status synced to Cloud!');
-          return true;
-        }
-        return false;
-      } catch (err) {
-        console.warn('Firebase Inventory sync error:', err);
-        return false;
-      }
-    }
+    // This page only reads the public inventory. Bookings go through /api/*, and everything staff
+    // edit (orders, rates, gear status) lives in /admin behind a login. The three stubs below are
+    // what is left for the old in-page dashboard, which can no longer be opened.
+    function firebaseInsertReservation() {}
+    function firebaseDeleteReservation() {}
+    function firebaseSyncInventoryToCloud() {}
 
     async function firebaseFetchInventoryFromCloud() {
       try {
         const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return false;
-        const cloudItems = await res.json();
+        const cloudItems = dxClean(await res.json());
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
           let changed = false;
           cloudItems.forEach(ci => {
@@ -2444,6 +2266,7 @@
     }
 
     function renderAdminBookingCalendar() {
+      if (appState.currentView !== 'admin') return;
       const monthLabel = document.getElementById('adminCalendarMonthLabel');
       const grid = document.getElementById('adminCalendarDaysGrid');
       if (!monthLabel || !grid) return;
@@ -2739,86 +2562,40 @@
       }
     }
 
-    async function syncAdminOrdersFromFirebase(isManual) {
-      const syncStatusEl = document.getElementById('adminCloudSyncStatus');
-      if (syncStatusEl) syncStatusEl.textContent = 'Syncing...';
+    // appState.bookings holds booked dates only (no customer details), fetched through the server.
+    // The visitor's own bookings, made in this browser, are kept in appState.myBookings.
+    let _availabilityLoadedAt = 0;
+    let _availabilityHash = '';
 
-      firebaseFetchInventoryFromCloud();
+    async function syncAvailability() {
+      if (Date.now() - _availabilityLoadedAt < 60000) return;
+      _availabilityLoadedAt = Date.now();
+      const entries = await DXAdvance.availability();
+      if (!entries) return;
+      const hash = JSON.stringify(entries);
+      if (hash === _availabilityHash) return;
+      _availabilityHash = hash;
+      appState.bookings = entries;
 
-      try {
-        const cleanBookingRows = await firebaseFetchAllReservations();
-        const previousCount = appState.bookings.length;
-        const previousIds = new Set(appState.bookings.map(b => b.orderId));
-
-        // Cloud Database is the single source of truth for all bookings
-        appState.bookings = cleanBookingRows.sort((a, b) => {
-          return (new Date(b.createdAt || 0)) - (new Date(a.createdAt || 0));
-        });
-
-        // Trigger real-time sound alert and toast when a new online order arrives from a customer!
-        if (window.__initialOrderSyncDone && appState.bookings.length > previousCount && appState.currentView === 'admin') {
-          const newOrders = appState.bookings.filter(b => b && b.orderId && !previousIds.has(b.orderId));
-          if (newOrders.length > 0) {
-            playNewOrderSound();
-            if ('Notification' in window && Notification.permission === 'granted') {
-              try {
-                new Notification('New DronieX Booking: ' + newOrders[0].orderId, {
-                  body: (newOrders[0].customerName || 'Customer') + ' reserved ' + (newOrders[0].itemsSummary || 'Gear') + ' — Rs. ' + (newOrders[0].totalLkr || 0),
-                  icon: '/favicon.ico'
-                });
-              } catch (ne) {}
-            }
-            showToast('New Online Reservation Received: ' + newOrders[0].orderId + ' (' + (newOrders[0].customerName || 'Customer') + ')!');
-          }
-        }
-        window.__initialOrderSyncDone = true;
-
-        // Cross-device sync check: Reconcile inventory against active picked_up bookings
-        const invLockChanged = reconcileInventoryWithBookings();
-
-        saveState();
-        renderAdminOrdersTable();
-        renderAdminRateTable();
-        renderAdminBookingCalendar();
-        if (typeof updateEquipmentAvailabilityNotice === 'function') {
-          updateEquipmentAvailabilityNotice();
-        }
-        if (typeof renderCalendarGrid === 'function') {
-          const calModal = document.getElementById('calendarPopupModal');
-          if (calModal && calModal.classList.contains('flex')) {
-            renderCalendarGrid();
-          }
-        }
-        if (invLockChanged) {
-          renderCatalog();
-          if (appState.currentView === 'admin') {
-            firebaseSyncInventoryToCloud();
-          }
-        }
-        if (syncStatusEl) {
-          syncStatusEl.textContent = appState.bookings.length > 0
-            ? 'Cloud Live (' + appState.bookings.length + ')'
-            : 'Cloud Live';
-        }
-        if (isManual) showToast('Synced ' + appState.bookings.length + ' reservation(s) from Firebase Cloud!');
-      } catch (err) {
-        console.warn('Firebase Network Error:', err);
-        if (syncStatusEl) syncStatusEl.textContent = 'Local (Offline)';
-        if (isManual) {
-          showToast('Cloud Sync Network Error (Offline)');
-        }
+      renderCatalog();
+      if (typeof updateEquipmentAvailabilityNotice === 'function') {
+        updateEquipmentAvailabilityNotice();
+      }
+      const calModal = document.getElementById('calendarPopupModal');
+      if (calModal && calModal.classList.contains('flex') && typeof renderCalendarGrid === 'function') {
+        renderCalendarGrid();
       }
     }
-
     // =========================================================================
     // VIEW SWITCHING & LANGUAGE / CURRENCY CONTROLS
     // =========================================================================
     // =========================================================================
     // STORE ADMIN AUTHENTICATION, PIN SECURITY & BRUTE-FORCE LOCKOUT
     // =========================================================================
-    const ADMIN_SECURITY_PIN = '1121';
-    let _pinFailedAttempts = parseInt(sessionStorage.getItem('droniex_pin_fails') || '0', 10);
-    let _pinLockoutExpiry = parseInt(sessionStorage.getItem('droniex_pin_lockout_until') || '0', 10);
+    // Staff sign in on /admin (Firebase Auth). The storefront has no admin mode of its own.
+    function openStaffPortal() {
+      window.location.href = '/admin';
+    }
 
     let _logoClicks = 0;
     let _logoClickTimer = null;
@@ -2828,7 +2605,7 @@
       _logoClickTimer = setTimeout(() => { _logoClicks = 0; }, 800);
       if (_logoClicks >= 3) {
         _logoClicks = 0;
-        openAdminPinModal();
+        openStaffPortal();
       } else {
         switchView('catalog');
       }
@@ -2836,220 +2613,13 @@
 
     function checkAdminRoute() {
       const hash = window.location.hash;
-      const search = window.location.search;
-      if (hash === '#admin' || hash === '#staff' || search.includes('admin') || search.includes('staff')) {
-        const isAuthed = sessionStorage.getItem('droniex_admin_auth') === ADMIN_SECURITY_PIN;
-        if (isAuthed) {
-          doSwitchToAdmin();
-        } else {
-          openAdminPinModal();
-        }
-      }
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#admin' || hash === '#staff' || params.has('admin') || params.has('staff')) openStaffPortal();
     }
-
-    function openAdminPinModal() {
-      const modal = document.getElementById('adminPinModal');
-      const input = document.getElementById('adminPinInput');
-      const err = document.getElementById('adminPinError');
-
-      const now = Date.now();
-      if (_pinLockoutExpiry && now < _pinLockoutExpiry) {
-        const remainingSec = Math.ceil((_pinLockoutExpiry - now) / 1000);
-        if (err) {
-          err.innerText = 'Security Lockout: Too many attempts! Please wait ' + remainingSec + 's.';
-          err.classList.remove('hidden');
-        }
-      } else {
-        if (err) {
-          err.classList.add('hidden');
-          err.innerText = '';
-        }
-      }
-      if (input) input.value = '';
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => { if (input) input.focus(); }, 120);
-      }
-    }
-
-    function closeAdminPinModal() {
-      const modal = document.getElementById('adminPinModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      if (window.location.hash === '#admin' || window.location.hash === '#staff') {
-        history.replaceState(null, '', window.location.pathname);
-      }
-    }
-
-    function switchModalAuthTab(tab) {
-      const tabFb = document.getElementById('modalAuthTabFb');
-      const tabPin = document.getElementById('modalAuthTabPin');
-      const panelFb = document.getElementById('modalPanelFirebase');
-      const panelPin = document.getElementById('modalPanelPin');
-      if (tab === 'firebase') {
-        tabFb.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer';
-        tabPin.className = 'flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5 cursor-pointer';
-        panelFb.classList.remove('hidden');
-        panelPin.classList.add('hidden');
-      } else {
-        tabPin.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer';
-        tabFb.className = 'flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5 cursor-pointer';
-        panelPin.classList.remove('hidden');
-        panelFb.classList.add('hidden');
-      }
-    }
-
-    async function submitModalFirebaseAuth() {
-      const emailInput = document.getElementById('modalAuthEmail');
-      const passInput = document.getElementById('modalAuthPass');
-      const err = document.getElementById('modalFirebaseAuthError');
-      const btn = document.getElementById('modalFbSubmitBtn');
-
-      const email = (emailInput ? emailInput.value : '').trim();
-      const password = (passInput ? passInput.value : '').trim();
-
-      if (!email || !password) {
-        if (err) { err.textContent = 'Please enter both email and password.'; err.classList.remove('hidden'); }
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = 'Verifying...';
-      }
-      if (err) err.classList.add('hidden');
-
-      try {
-        const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FIREBASE_CONFIG.apiKey, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, returnSecureToken: true })
-        });
-        const data = await res.json();
-        if (res.ok && data && data.idToken) {
-          sessionStorage.setItem('droniex_admin_auth', 'firebase');
-          sessionStorage.setItem('droniex_admin_email', data.email || email);
-          sessionStorage.setItem('droniex_admin_token', data.idToken);
-          closeAdminPinModal();
-          doSwitchToAdmin();
-          showToast(`✓ Welcome ${data.email || 'Admin'}! Signed in via Firebase Auth.`);
-        } else {
-          let msg = 'Authentication failed.';
-          const code = data?.error?.message || '';
-          if (code.includes('EMAIL_NOT_FOUND')) msg = 'No admin account found with this email.';
-          else if (code.includes('INVALID_PASSWORD') || code.includes('INVALID_LOGIN_CREDENTIALS')) msg = 'Incorrect password! Please check and try again.';
-          else if (code.includes('CONFIGURATION_NOT_FOUND') || code.includes('OPERATION_NOT_ALLOWED')) msg = 'Firebase Auth Email/Password is not enabled in Firebase Console.';
-          else if (data?.error?.message) msg = 'Firebase Auth: ' + data.error.message;
-          if (err) { err.textContent = msg; err.classList.remove('hidden'); }
-        }
-      } catch (e) {
-        if (err) { err.textContent = 'Network error contacting Firebase Auth. Please verify connection.'; err.classList.remove('hidden'); }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Sign In (Firebase) →';
-        }
-      }
-    }
-
-    function verifyAdminPin() {
-      const now = Date.now();
-      if (_pinLockoutExpiry && now < _pinLockoutExpiry) {
-        const remainingSec = Math.ceil((_pinLockoutExpiry - now) / 1000);
-        const err = document.getElementById('adminPinError');
-        if (err) {
-          err.innerText = 'Security Lockout: Locked for ' + remainingSec + ' more seconds.';
-          err.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const input = document.getElementById('adminPinInput');
-      const err = document.getElementById('adminPinError');
-      const enteredPin = (input ? input.value : '').trim();
-
-      if (enteredPin === ADMIN_SECURITY_PIN) {
-        _pinFailedAttempts = 0;
-        _pinLockoutExpiry = 0;
-        sessionStorage.removeItem('droniex_pin_fails');
-        sessionStorage.removeItem('droniex_pin_lockout_until');
-        sessionStorage.setItem('droniex_admin_auth', '1121');
-        closeAdminPinModal();
-        doSwitchToAdmin();
-        showToast('Store Admin Dashboard Unlocked (PIN Verified)');
-      } else {
-        _pinFailedAttempts++;
-        sessionStorage.setItem('droniex_pin_fails', _pinFailedAttempts.toString());
-        if (_pinFailedAttempts >= 4) {
-          _pinLockoutExpiry = Date.now() + 300 * 1000; // 5 minute lockout
-          sessionStorage.setItem('droniex_pin_lockout_until', _pinLockoutExpiry.toString());
-          if (err) {
-            err.innerText = 'Security Lockout: 4 failed attempts. Access locked for 5 minutes.';
-            err.classList.remove('hidden');
-          }
-        } else {
-          const remaining = 4 - _pinFailedAttempts;
-          if (err) {
-            err.innerText = 'Incorrect PIN code! (' + remaining + ' attempt' + (remaining > 1 ? 's' : '') + ' remaining)';
-            err.classList.remove('hidden');
-          }
-        }
-        if (input) {
-          input.value = '';
-          input.classList.add('border-rose-500');
-          setTimeout(() => input.classList.remove('border-rose-500'), 1500);
-          input.focus();
-        }
-      }
-    }
-
-    function lockAdminSession() {
-      sessionStorage.removeItem('droniex_admin_auth');
-      if (window.location.hash === '#admin' || window.location.hash === '#staff') {
-        history.replaceState(null, '', window.location.pathname);
-      }
-      switchView('catalog');
-      showToast('Store Admin session locked');
-    }
-
-    function doSwitchToAdmin() {
-      appState.currentView = 'admin';
-      const views = ['catalog', 'verify', 'admin'];
-      views.forEach(v => {
-        const el = document.getElementById('view-' + v);
-        if (el) {
-          if (v === 'admin') el.classList.remove('hidden');
-          else el.classList.add('hidden');
-        }
-        const navBtn = document.getElementById('navBtn-' + v);
-        if (navBtn) {
-          navBtn.className = v === 'admin'
-            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition'
-            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
-        }
-        const mNavBtn = document.getElementById('mNavBtn-' + v);
-        if (mNavBtn) {
-          mNavBtn.className = v === 'admin'
-            ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white whitespace-nowrap'
-            : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 whitespace-nowrap';
-        }
-      });
-      renderAdminOrdersTable();
-      renderAdminRateTable();
-      syncAdminOrdersFromFirebase();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     function switchView(viewName) {
       if (viewName === 'admin') {
-        const isAuthed = sessionStorage.getItem('droniex_admin_auth') === ADMIN_SECURITY_PIN;
-        if (!isAuthed) {
-          openAdminPinModal();
-          return;
-        }
+        openStaffPortal();
+        return;
       }
 
       appState.currentView = viewName;
@@ -3077,22 +2647,18 @@
       if (viewName === 'verify') {
         populateReservationItemSelect();
         handleReservationItemChange(appState.selectedContractItemId);
-        if (typeof syncAdminOrdersFromFirebase === 'function') syncAdminOrdersFromFirebase();
-      } else if (viewName === 'admin') {
-        renderAdminOrdersTable();
-        renderAdminRateTable();
-        syncAdminOrdersFromFirebase();
+        syncAvailability();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.addEventListener('hashchange', checkAdminRoute);
 
-    // Secret keyboard shortcut: Ctrl + Shift + A opens Admin PIN prompt
+    // Keyboard shortcut for staff: Ctrl + Shift + A opens the admin portal
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
-        openAdminPinModal();
+        openStaffPortal();
       }
     });
 
@@ -3190,12 +2756,12 @@
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
       item.selectedDays = days;
-      appState.selectedContractItemId = itemId;
+      if (!item.contactOnly) appState.selectedContractItemId = itemId;
       const packName = getPackageLabelForDays(item, days);
       const packPrice = getUnitRentalCostLkr(item, days);
       appState.selectedPackageName = packName;
       renderCatalog();
-      showToast(`Selected "${packName}" (${formatMoney(packPrice)}) for ${item.title} — Click "Reserve Now →" below to proceed.`);
+      showToast(`Selected "${packName}" (${formatMoney(packPrice)}) for ${item.title} — ${item.contactOnly ? 'message the store on WhatsApp to book it.' : 'Click "Reserve Online →" below to proceed.'}`);
     }
 
     function bookGimbalPackage(itemId, days) {
@@ -3271,10 +2837,11 @@
         const extraDays = d - 7;
         return item.pack7DaysLkr + extraDays * Math.round(item.pack7DaysLkr / 7);
       }
-      if (d > 2 && item.pack2DaysLkr && item.category === 'Smartphone Gimbals') {
-        return item.pack2DaysLkr + (d - 2) * item.dailyRateLkr;
-      }
-      return item.dailyRateLkr * d;
+      const stacked = d > 2 && item.pack2DaysLkr && item.category === 'Smartphone Gimbals'
+        ? item.pack2DaysLkr + (d - 2) * item.dailyRateLkr
+        : item.dailyRateLkr * d;
+      // A few days never cost more than the weekly pack
+      return d < 7 && item.pack7DaysLkr ? Math.min(stacked, item.pack7DaysLkr) : stacked;
     }
 
     function getUnitRentalCostLkr(item, customDays) {
@@ -3881,7 +3448,7 @@
       const allBookings = Array.isArray(appState.bookings) ? appState.bookings : [];
       const item = appState.items.find(it => it.id === itemId) || { id: itemId };
       return allBookings.filter(b => {
-        if (!b || !b.pickupDate || !b.returnDate) return false;
+        if (!b || !b.pickupDate || !b.returnDate || DXAdvance.isAbandoned(b)) return false;
         if (!bookingUsesItem(b, item)) return false;
         const st = (b.bookingState || b.status || '').toLowerCase();
         if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
@@ -4067,7 +3634,9 @@
         const isReturn = dateStr === appState.returnDate;
         const isBooked = activeBookings.some(b => dateStr >= b.pickupDate && dateStr <= b.returnDate);
 
-        if (isBooked) {
+        if (dateStr < getLocalYmd(0)) {
+          html += `<div class="py-2 text-slate-300 dark:text-slate-700 text-xs font-semibold cursor-not-allowed select-none">${d}</div>`;
+        } else if (isBooked) {
           html += `
             <button type="button" onclick="handleBookedCalendarDateClick('${dateStr}')"
               title="Reserved by another customer (${dateStr})"
@@ -4147,14 +3716,7 @@
     }
 
     function sendBookingViaWhatsApp(specificOrderId) {
-      let booking = null;
-      if (specificOrderId) {
-        booking = appState.bookings.find(b => b.orderId === specificOrderId);
-      }
-      if (!booking && appState.bookings.length > 0) {
-        booking = appState.bookings[0];
-      }
-
+      const booking = (specificOrderId && findMyBooking(specificOrderId)) || appState.myBookings[0] || null;
       const totals = calculateCartTotals();
       const payMethod = booking?.paymentMethod
         || document.getElementById('kycPaymentMethod')?.value
@@ -4466,10 +4028,23 @@
       return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
     }
 
-    function saveVerification(e) {
+    async function saveVerification(e) {
       e.preventDefault();
       syncDatesFromReservationForm();
       const item = appState.items.find(i => i.id === appState.selectedContractItemId) || appState.items[0];
+      if (item.contactOnly) {
+        openReservationForItem(item.id);
+        return;
+      }
+      if (DXAdvance.blocked(item.id)) return;
+      if (!appState.pickupDate || appState.pickupDate < getLocalYmd(0) || appState.returnDate <= appState.pickupDate) {
+        showToast('Please choose a pickup date from today onwards and a later return date.');
+        return;
+      }
+      if (!item.available && (!item.reservedUntilDate || appState.pickupDate <= item.reservedUntilDate)) {
+        showToast(`${item.title} is out on rental${item.reservedUntilDate ? ' until ' + formatShortDate(item.reservedUntilDate) : ''}. Please choose other dates or equipment.`);
+        return;
+      }
 
       // Double-check date conflict before confirming reservation
       const conflict = checkReservationDateConflict(item.id, appState.pickupDate, appState.returnDate);
@@ -4508,17 +4083,13 @@
         paymentMethod: payMethod
       };
 
-      const newOrderId = 'DX-2026-' + Math.floor(105 + Math.random() * 890);
       const packName = getPackageLabelForDays(item, appState.rentalDays);
-      const newBooking = {
-        orderId: newOrderId,
+      // The server assigns the reference, price and payment state
+      const details = {
         itemId: item.id,
         customerName: appState.customer.fullName,
         phone: phoneVal,
         whatsapp: waVal,
-        phoneVerified: true,
-        verificationMethod: 'Direct Booking',
-        verifiedAt: new Date().toISOString(),
         nic: appState.customer.nic,
         email: appState.customer.email,
         address: appState.customer.address,
@@ -4529,39 +4100,27 @@
         pickupTime: pickupTimeVal,
         returnDate: appState.returnDate,
         returnTime: returnTimeVal,
-        rentalDays: appState.rentalDays,
         serialNo: item.serialNo || '',
-        rcSerialNo: item.rcSerialNo || '',
-        depositLkr: Number(item.depositLkr || 0),
-        itemsSummary: `${item.title} (x1)`,
-        schedule: `${appState.pickupDate} (${pickupTimeVal}) to ${appState.returnDate} (${returnTimeVal}) · ${appState.rentalDays} Day${appState.rentalDays > 1 ? 's' : ''}`,
-        totalLkr: getUnitRentalCostLkr(item),
-        discount: Math.max(0, getBaseUnitRentalCostLkr(item) - getUnitRentalCostLkr(item)),
-        bookingState: 'pending',
-        status: 'Reserved Online · Pending Store Pickup'
+        rcSerialNo: item.rcSerialNo || ''
       };
-
-      appState.bookings.unshift(newBooking);
 
       saveState();
       updateVerifiedStatusUI();
-      renderCatalog();
-      renderCart();
-      renderAdminOrdersTable();
-      const trackInput = document.getElementById('trackOrderIdInput');
-      if (trackInput) trackInput.value = newOrderId;
-      showToast(`Reservation ${newOrderId} confirmed for ${item.title}!`);
-
-      // Async cloud sync to Firebase Realtime Database
-      firebaseInsertReservation(newBooking);
-
-      // Trigger Option A: Automated Background WhatsApp Dispatch
-      triggerAutoWhatsAppMessage(newBooking);
-
-      // Open direct online confirmation modal
-      openOrderSuccessModal(newBooking);
+      // The booking is only confirmed (and notifications sent) after the booking advance is paid
+      const submitBtn = document.getElementById('kycSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
+      showToast('Opening secure payment for your booking advance...');
+      try {
+        const booking = await DXAdvance.createBooking(details);
+        rememberMyBooking(booking);
+        const trackInput = document.getElementById('trackOrderIdInput');
+        if (trackInput) trackInput.value = booking.orderId;
+        await DXAdvance.start(booking.orderId);
+      } catch (err) {
+        showToast(err.message || 'Could not save your booking. Check your connection and try again.');
+      }
+      if (submitBtn) submitBtn.disabled = false;
     }
-
     function resetVerification() {
       appState.customer = {
         verified: false,
@@ -4631,6 +4190,7 @@
     }
 
     function renderAdminOrdersTable() {
+      if (appState.currentView !== 'admin') return;
       const tbody = document.getElementById('adminOrdersTableBody');
       const badge = document.getElementById('adminOrdersCountBadge');
       if (badge) badge.textContent = `${appState.bookings.length} Order${appState.bookings.length === 1 ? '' : 's'}`;
@@ -4820,7 +4380,11 @@
         `*Reserved Equipment:* ${b.itemsSummary}\n` +
         `*Rental Period:* ${b.schedule}\n` +
         `*Total Rental Fee:* Rs. ${Number(b.totalLkr).toLocaleString('en-LK')}\n` +
-        `*Payment Method:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n` +
+        (Number(b.advancePaidLkr) > 0
+          ? `*Advance Paid Online:* Rs. ${Number(b.advancePaidLkr).toLocaleString('en-LK')}${b.paymentMode === 'test' ? ' (TEST PAYMENT)' : ''}\n` +
+            `*Balance Due at Store:* Rs. ${Number(b.balanceLkr || 0).toLocaleString('en-LK')}\n` +
+            `*Balance Payment:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n`
+          : `*Payment Method:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n`) +
         `*Hirer Details:* ${b.customerName} | NIC: ${b.nic || '—'} | Phone: ${b.phone}${waDisplay}\n` +
         `──────────────────────\n` +
         `*Store Pickup Location:*\n` +
@@ -4831,209 +4395,26 @@
       );
     }
 
-    async function triggerAutoWhatsAppMessage(booking) {
-      if (!booking) return;
-      const targetNumber = (booking.whatsapp || booking.phone || '');
-      if (!targetNumber) return;
-
-      const rawDigits = targetNumber.replace(/[^0-9]/g, '');
-      let lkPhone = rawDigits;
-      if (rawDigits.startsWith('0')) lkPhone = '94' + rawDigits.substring(1);
-      else if (!rawDigits.startsWith('94') && rawDigits.length === 9) lkPhone = '94' + rawDigits;
-
-      const rawCallingDigits = (booking.phone || '').replace(/[^0-9]/g, '');
-      let lkCallingPhone = rawCallingDigits;
-      if (rawCallingDigits.startsWith('0')) lkCallingPhone = '94' + rawCallingDigits.substring(1);
-      else if (!rawCallingDigits.startsWith('94') && rawCallingDigits.length === 9) lkCallingPhone = '94' + rawCallingDigits;
-
-      const thankYouMsg = buildCustomerThankYouMessage(booking);
-
-      try {
-        const res = await fetch('/api/send-whatsapp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: booking.orderId,
-            phone: lkPhone,
-            whatsapp: lkPhone,
-            customerPhone: lkCallingPhone,
-            customerName: booking.customerName,
-            email: booking.email,
-            schedule: booking.schedule,
-            message: thankYouMsg,
-            notifyAdmin: true,
-            gear: booking.itemsSummary,
-            totalAmount: booking.totalLkr
-          })
-        });
-        const result = await res.json();
-        const statusBox = document.getElementById('orderSuccessAutoWaStatus');
-        if (result && result.success) {
-          if (statusBox) {
-            const statusMsg = result.ultraSent
-              ? `✓ Official confirmation auto-sent to your WhatsApp (+${result.targetPhone || lkPhone})!`
-              : `✓ Reservation logged online &amp; Store Owner alerted!`;
-            statusBox.innerHTML = `
-              <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
-                <span>✓</span>
-                <span>${statusMsg}</span>
-              </div>
-            `;
-          }
-          showToast('✓ WhatsApp confirmation sent successfully!');
-        } else {
-          if (statusBox) {
-            statusBox.innerHTML = `
-              <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-center gap-1.5">
-                <span>✓</span>
-                <span>Reservation logged in store database! Present your Tracking ID upon pickup at our Galle store.</span>
-              </div>
-            `;
-          }
-        }
-      } catch (e) {
-        console.warn('Auto notification dispatch caught exception (fallback active):', e);
-      }
+    function showOrderConfirmedStatus() {
+      const statusBox = document.getElementById('orderSuccessAutoWaStatus');
+      if (!statusBox) return;
+      statusBox.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+          <span>✓</span>
+          <span>Advance received. Your confirmation is on its way; keep your Tracking ID for pickup.</span>
+        </div>
+      `;
     }
 
-    async function sendCustomerThankYouWhatsApp(orderId, forceManual = false) {
-      const b = (appState.bookings && appState.bookings.find(item => item.orderId === orderId)) || _latestSuccessBooking;
+    // Opens WhatsApp with the visitor's own booking details filled in
+    function sendCustomerThankYouWhatsApp(orderId) {
+      const b = findMyBooking(orderId) || _latestSuccessBooking;
       if (!b) return;
-
-      const targetNumber = (b.whatsapp || b.phone || '');
-      const rawDigits = targetNumber.replace(/[^0-9]/g, '');
-      let lkPhone = rawDigits;
-      if (rawDigits.startsWith('0')) lkPhone = '94' + rawDigits.substring(1);
-      else if (!rawDigits.startsWith('94') && rawDigits.length === 9) lkPhone = '94' + rawDigits;
-
-      const rawCallingDigits = (b.phone || '').replace(/[^0-9]/g, '');
-      let lkCallingPhone = rawCallingDigits;
-      if (rawCallingDigits.startsWith('0')) lkCallingPhone = '94' + rawCallingDigits.substring(1);
-      else if (!rawCallingDigits.startsWith('94') && rawCallingDigits.length === 9) lkCallingPhone = '94' + rawCallingDigits;
-
-      const thankYouMsg = buildCustomerThankYouMessage(b);
-
-      if (!forceManual) {
-        // Attempt automated serverless dispatch first
-        try {
-          const res = await fetch('/api/send-whatsapp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: b.orderId,
-              phone: lkPhone,
-              whatsapp: lkPhone,
-              customerPhone: lkCallingPhone,
-              customerName: b.customerName,
-              message: thankYouMsg
-            })
-          });
-          const result = await res.json();
-          if (result && result.success) {
-            showToast('✓ Auto-sent WhatsApp confirmation to ' + (b.customerName || 'Customer') + ' (+' + (result.targetPhone || lkPhone) + ')!');
-            return;
-          }
-        } catch (e) {
-          console.warn('Auto send fallback:', e);
-        }
-      }
-
-      // Manual fallback via WhatsApp Web / App
-      const targetPhone = lkPhone || '94701875455';
-      const waUrl = `https://wa.me/${targetPhone}?text=` + encodeURIComponent(thankYouMsg);
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    // WhatsApp Gateway Admin Configuration Methods
-    async function loadWhatsAppGatewaySettings() {
-      try {
-        const url = FIREBASE_CONFIG.databaseURL + '/config/whatsapp.json';
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const cfg = await res.json();
-        if (cfg) {
-          const instEl = document.getElementById('waConfigInstanceId');
-          const tokEl = document.getElementById('waConfigToken');
-          const enEl = document.getElementById('waConfigEnabled');
-          const badgeEl = document.getElementById('waGatewayStatusBadge');
-
-          if (instEl && cfg.instanceId) instEl.value = cfg.instanceId;
-          if (tokEl && cfg.token) tokEl.value = cfg.token;
-          if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
-
-          if (badgeEl) {
-            if (cfg.instanceId && cfg.token && cfg.enabled !== false) {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300';
-              badgeEl.textContent = 'Gateway Active (' + cfg.instanceId + ')';
-            } else if (cfg.enabled === false) {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300';
-              badgeEl.textContent = 'Gateway Paused (Disabled)';
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('loadWhatsAppGatewaySettings error:', e);
-      }
-    }
-
-    async function saveWhatsAppGatewaySettings() {
-      const instEl = document.getElementById('waConfigInstanceId');
-      const tokEl = document.getElementById('waConfigToken');
-      const enEl = document.getElementById('waConfigEnabled');
-      const badgeEl = document.getElementById('waGatewayStatusBadge');
-
-      const instanceId = (instEl ? instEl.value : '').trim();
-      const token = (tokEl ? tokEl.value : '').trim();
-      const enabled = enEl ? enEl.checked : true;
-
-      try {
-        const url = FIREBASE_CONFIG.databaseURL + '/config/whatsapp.json';
-        await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ instanceId, token, enabled, updatedAt: new Date().toISOString() })
-        });
-
-        if (badgeEl) {
-          if (instanceId && token && enabled) {
-            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300';
-            badgeEl.textContent = 'Gateway Active (' + instanceId + ')';
-          } else {
-            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
-            badgeEl.textContent = 'Standby (Enter API Credentials)';
-          }
-        }
-
-        showToast('✓ WhatsApp Gateway Settings Saved to Firebase!');
-      } catch (e) {
-        showToast('Error saving settings to cloud');
-      }
-    }
-
-    async function testWhatsAppGatewayMessage() {
-      const testPhone = prompt('Enter a phone number to receive a test WhatsApp message:', '0701875455');
-      if (!testPhone) return;
-
-      showToast('Dispatching test WhatsApp message...');
-      try {
-        const res = await fetch('/api/send-whatsapp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            phone: testPhone,
-            message: 'Hello! This is a test message from DronieX Rent Store — Galle WhatsApp Automation Gateway. System is 100% operational!',
-            test: true
-          })
-        });
-        const data = await res.json();
-        if (data && data.success) {
-          showToast('✓ Test WhatsApp message delivered successfully to ' + data.targetPhone + '!');
-        } else {
-          alert('Gateway Response: ' + (data.message || JSON.stringify(data.details || data.reason)));
-        }
-      } catch (e) {
-        alert('Test failed: ' + e.message);
-      }
+      const digits = String(b.whatsapp || b.phone || '').replace(/[^0-9]/g, '');
+      let lkPhone = digits;
+      if (digits.startsWith('0')) lkPhone = '94' + digits.substring(1);
+      else if (!digits.startsWith('94') && digits.length === 9) lkPhone = '94' + digits;
+      window.open(`https://wa.me/${lkPhone || '94701875455'}?text=` + encodeURIComponent(buildCustomerThankYouMessage(b)), '_blank', 'noopener,noreferrer');
     }
 
     function openOrderSuccessModal(booking) {
@@ -5103,7 +4484,7 @@
     }
 
     function openOrderSlipModal(orderId) {
-      const b = appState.bookings.find(item => item.orderId === orderId);
+      const b = findMyBooking(orderId);
       if (!b) return;
       const modal = document.getElementById('orderSlipModal');
       const container = document.getElementById('orderSlipContent');
@@ -5613,7 +4994,7 @@
       const input = document.getElementById('trackOrderIdInput');
       const box = document.getElementById('trackOrderResult');
       if (!box) return;
-      const queryId = (input ? input.value : '').trim().toUpperCase();
+      const queryId = (input ? input.value : '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
 
       if (!queryId) {
         box.innerHTML = `
@@ -5628,25 +5009,20 @@
         return;
       }
 
-      // Check local state first
-      let found = appState.bookings.find(b => b.orderId && b.orderId.toUpperCase() === queryId);
-
-      // If not in local state, query Firebase cloud database in real time
-      if (!found) {
-        box.innerHTML = `
-          <div class="text-center py-6 space-y-2 text-slate-500 dark:text-slate-400">
-            <div class="animate-spin w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full mx-auto"></div>
-            <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">Searching Cloud Database for "${queryId}"...</div>
-          </div>
-        `;
-        found = await firebaseLookupReservation(queryId);
-        if (found) {
-          // Cache in local bookings so it can be viewed offline later
-          if (!appState.bookings.some(b => b.orderId === found.orderId)) {
-            appState.bookings.unshift(found);
-            saveState();
-          }
-        }
+      const own = findMyBooking(queryId);
+      box.innerHTML = `
+        <div class="text-center py-6 space-y-2 text-slate-500 dark:text-slate-400">
+          <div class="animate-spin w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full mx-auto"></div>
+          <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">Searching Cloud Database for "${queryId}"...</div>
+        </div>
+      `;
+      let found = null;
+      try {
+        const latest = await DXAdvance.track(queryId);
+        if (latest) found = own ? { ...latest, ...own, status: latest.status, bookingState: latest.bookingState, paymentStatus: latest.paymentStatus } : latest;
+      } catch (err) {
+        console.warn('Order lookup error:', err);
+        found = own;
       }
 
       if (!found) {
@@ -5665,7 +5041,7 @@
           <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 font-semibold text-xs">${found.status}</span>
         </div>
         <div class="text-xs space-y-1.5 text-slate-700 dark:text-slate-300 pt-2">
-          <div><strong>Customer:</strong> ${found.customerName} (${found.phone || '—'})</div>
+          <div><strong>Customer:</strong> ${found.customerName}${own ? ' (' + (found.phone || '—') + ')' : ''}</div>
           <div><strong>Equipment:</strong> ${found.itemsSummary}</div>
           <div><strong>Schedule:</strong> ${found.schedule}</div>
           <div><strong>Payment Method:</strong> <span class="text-blue-600 dark:text-blue-400 font-semibold">${found.paymentMethod || 'Pay on Store'}</span></div>
@@ -5676,12 +5052,14 @@
           <button type="button" onclick="copyTrackingId('${found.orderId}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
             <span>Copy ID</span>
           </button>
+          ${own ? `
           <button type="button" onclick="sendCustomerThankYouWhatsApp('${found.orderId}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer" title="Send / Receive Thank You reply with full booking form">
             <span>Send Thank You &amp; Details (WhatsApp)</span>
           </button>
           <button type="button" onclick="openOrderSlipModal('${found.orderId}')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer">
             <span>View Official Slip</span>
           </button>
+          ` : ''}
         </div>
       `;
     }
@@ -5698,7 +5076,7 @@
         const url = FIREBASE_CONFIG.databaseURL + '/inventory.json?t=' + Date.now();
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
-        const cloudItems = await res.json();
+        const cloudItems = dxClean(await res.json());
         if (Array.isArray(cloudItems) && cloudItems.length > 0) {
           const raw = JSON.stringify(cloudItems);
           if (raw !== _lastInventoryHash) {
@@ -5776,7 +5154,7 @@
       // Sync with Realtime Database every 3 seconds
       _realtimePulseTimer = setInterval(() => {
         checkRealtimeInventoryUpdate();
-        syncAdminOrdersFromFirebase();
+        syncAvailability();
       }, 3000);
     }
 
@@ -5799,7 +5177,6 @@
       if (kpIn) kpIn.value = appState.pickupDate;
       if (krIn) krIn.value = appState.returnDate;
       checkAdminRoute();
-      loadWhatsAppGatewaySettings();
       updateVerifiedStatusUI();
       renderCategoryPills();
       updateRentalSchedule();
@@ -5808,8 +5185,14 @@
       renderLegalAgreement();
       renderAdminRateTable();
       firebaseFetchInventoryFromCloud();
-      syncAdminOrdersFromFirebase();
+      syncAvailability();
       startRealtimeCloudSync();
+      DXAdvance.watchTotal('reserveEstimatedTotal', 'kycAdvanceLine', () => appState.selectedContractItemId || appState.items[0]?.id);
+      DXAdvance.handleReturn((booking) => {
+        rememberMyBooking(booking);
+        openOrderSuccessModal(booking);
+        showOrderConfirmedStatus();
+      });
       const trackParam = new URLSearchParams(window.location.search).get('track');
       if (trackParam && trackParam.trim()) {
         const trackIn = document.getElementById('trackOrderIdInput');
@@ -5820,13 +5203,11 @@
 
     window.addEventListener('focus', () => {
       checkRealtimeInventoryUpdate();
-      if (appState.currentView === 'admin') syncAdminOrdersFromFirebase();
     });
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         checkRealtimeInventoryUpdate();
-        if (appState.currentView === 'admin') syncAdminOrdersFromFirebase();
       }
     });
   
@@ -6037,41 +5418,6 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       ADMIN SECURITY PIN MODAL (RESTRICTED ACCESS - FIREBASE AUTH)
-       ========================================================================= -->
-  <div id="adminPinModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-    <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="font-black text-slate-900 dark:text-white text-sm">Store Admin Authentication</span>
-        </div>
-        <button type="button" onclick="closeAdminPinModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-xs transition">✕</button>
-      </div>
-
-      <!-- FIREBASE EMAIL & PASSWORD AUTH -->
-      <div id="modalPanelFirebase" class="space-y-3.5">
-        <form onsubmit="event.preventDefault(); submitModalFirebaseAuth();" class="space-y-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Admin Email</label>
-            <input type="email" id="modalAuthEmail" placeholder="admin@droniex.lk" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-600 rounded-xl py-2 px-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 transition" required />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Password</label>
-            <input type="password" id="modalAuthPass" placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-blue-600 rounded-xl py-2 px-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 transition" required />
-          </div>
-          <p id="modalFirebaseAuthError" class="hidden text-xs text-rose-600 dark:text-rose-400 font-semibold p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-center leading-relaxed"></p>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="closeAdminPinModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition">Cancel</button>
-            <button type="submit" id="modalFbSubmitBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition">Sign In (Firebase) →</button>
-          </div>
-          <!-- Preserved DOM IDs for verification script requirements -->
-          <input type="hidden" id="adminPinInput" />
-          <p id="adminPinError" class="hidden"></p>
-        </form>
-      </div>
-    </div>
-  </div>
   <!-- =========================================================================
        ADMIN CALENDAR DAY INSPECTION MODAL
        ========================================================================= -->

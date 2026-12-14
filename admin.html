@@ -436,7 +436,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="ntfyGatewayStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300">
-              🟢 ntfy Live (Topic: droniex_orders_0701875455)
+              ⚪ Loading…
             </span>
           </div>
         </div>
@@ -448,8 +448,8 @@
                 <span>🔔</span>
                 <span>ntfy Topic Channel Name</span>
               </label>
-              <input type="text" id="ntfyConfigTopic" value="droniex_orders_0701875455" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-amber-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Your private alert channel (Default: <strong class="text-amber-400 font-mono">droniex_orders_0701875455</strong>).</p>
+              <input type="text" id="ntfyConfigTopic" value="" placeholder="a long random name only you know" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-amber-500 focus:outline-none" />
+              <p class="text-[11px] text-slate-400 mt-1">Your private alert channel. Anyone who knows the name can read the alerts, so keep it long, random and private.</p>
             </div>
 
             <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700">
@@ -484,9 +484,9 @@
               <span>15-Second Setup on Your Phone</span>
             </div>
             <ol class="space-y-2.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-400">
-              <li>Install the free <strong class="text-white">ntfy</strong> app from <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" class="text-amber-400 underline font-semibold">Google Play Store</a> (or open <a href="https://ntfy.sh/droniex_orders_0701875455" target="_blank" class="text-amber-400 underline font-semibold">ntfy.sh/droniex_orders_0701875455</a> on phone).</li>
+              <li>Install the free <strong class="text-white">ntfy</strong> app from <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" class="text-amber-400 underline font-semibold">Google Play Store</a>.</li>
               <li>In the ntfy app, tap the <strong class="text-white">+ (Subscribe)</strong> button.</li>
-              <li>Type this Topic name: <code class="bg-slate-900 text-amber-300 px-1 py-0.5 rounded font-mono font-bold">droniex_orders_0701875455</code> and tap <strong class="text-white">Subscribe</strong>.</li>
+              <li>Type the Topic name shown on the left, then tap <strong class="text-white">Subscribe</strong>.</li>
               <li>Click <strong class="text-white">Send Silent Test Notification</strong> on the left to see your silent alert appear on your phone screen!</li>
             </ol>
           </div>
@@ -510,20 +510,15 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="emailGatewayStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
-              ⚪ Standby (Enter Brevo API Key)
+              ⚪ Standby
             </span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <span>🔑</span>
-                <span>Brevo API Key</span>
-              </label>
-              <input type="password" id="emailConfigApiKey" placeholder="xkeysib-..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-sky-500 focus:outline-none" />
-              <p class="text-[11px] text-slate-400 mt-1">Found in your Brevo dashboard under <strong class="text-sky-400">SMTP &amp; API</strong>.</p>
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-[11px] text-slate-400">
+              🔑 The Brevo API key is not entered here any more. It is set as <code class="text-sky-300 font-mono">EMAIL_API_KEY</code> in Vercel (Project → Settings → Environment Variables), where browsers cannot read it.
             </div>
 
             <div>
@@ -556,15 +551,13 @@
           <div class="bg-slate-800/40 p-5 rounded-2xl border border-slate-700 space-y-3 text-xs text-slate-300">
             <div class="font-bold text-white flex items-center gap-2">
               <span>🚀</span>
-              <span>1-Minute Brevo API Key Guide</span>
+              <span>Brevo Key Setup</span>
             </div>
             <ol class="space-y-2.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-400">
-              <li>In your Brevo tab, go directly to: <a href="https://app.brevo.com/settings/keys/api" target="_blank" class="text-sky-400 underline font-semibold">app.brevo.com/settings/keys/api</a>.</li>
-              <li>Click the blue/green button: <strong class="text-white">"Generate a new API key"</strong>.</li>
-              <li>Type name: <code class="bg-slate-900 text-sky-300 px-1 py-0.5 rounded font-mono">DronieX Store</code> and click <strong class="text-white">Generate</strong>.</li>
-              <li>Copy the generated key (starts with <code class="text-sky-300 font-mono">xkeysib-...</code>) and paste it into the <strong>Brevo API Key</strong> field on the left.</li>
-              <li>Click <strong class="text-white">Save Email Settings</strong>, then click <strong class="text-sky-400">Send Test Email</strong> to receive your test invoice!</li>
-              <li class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/60 text-amber-200 mt-2"><strong class="text-amber-300">⚡ Fix for "Unrecognised IP Address":</strong> If Brevo blocks cloud calls, go to <a href="https://app.brevo.com/security/authorised_ips" target="_blank" class="text-amber-400 underline font-semibold">app.brevo.com/security/authorised_ips</a> and click <strong>"Deactivate blocking"</strong> (or check confirmation email sent to <strong class="text-white">rentstore@droniex.lk</strong>).</li>
+              <li>Create a key at <a href="https://app.brevo.com/settings/keys/api" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline font-semibold">app.brevo.com/settings/keys/api</a>.</li>
+              <li>Add it in Vercel as <code class="text-sky-300 font-mono">EMAIL_API_KEY</code>, then redeploy.</li>
+              <li>Click <strong class="text-sky-400">Send Test Email</strong> here.</li>
+              <li class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/60 text-amber-200 mt-2"><strong class="text-amber-300">⚡ "Unrecognised IP Address":</strong> allow cloud calls at <a href="https://app.brevo.com/security/authorised_ips" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline font-semibold">app.brevo.com/security/authorised_ips</a>.</li>
             </ol>
           </div>
         </div>
@@ -839,7 +832,7 @@
 
     let _adminBookings = [];
     const DEFAULT_ADMIN_ITEMS = [
-      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 20000, pack7DaysLkr: 65000 },
+      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 18000, pack7DaysLkr: 65000 },
       { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200, pack2DaysLkr: 2200, pack7DaysLkr: 6000 },
       { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
       { id: 'insta360-x4', title: 'Insta360 X4 — 8K 360° Camera', category: 'drone', icon: '📷', available: true, dailyRateLkr: 2500, pack2DaysLkr: 5000, pack7DaysLkr: 17500 },
@@ -852,6 +845,71 @@
     let currentCalMonth = new Date().getMonth();
     let calFilter = 'all';
     let currentStatusFilter = 'all';
+
+    // Every database request carries the signed-in staff member's ID token; the database rules
+    // only let accounts listed under /admins through.
+    function saveAdminSession(idToken, refreshToken, expiresInSeconds) {
+      sessionStorage.setItem('droniex_admin_token', idToken);
+      sessionStorage.setItem('droniex_admin_refresh', refreshToken || '');
+      sessionStorage.setItem('droniex_admin_expires', String(Date.now() + Number(expiresInSeconds || 3600) * 1000));
+    }
+
+    async function getAdminToken(forceRefresh) {
+      const token = sessionStorage.getItem('droniex_admin_token');
+      if (token && !forceRefresh && Date.now() < Number(sessionStorage.getItem('droniex_admin_expires') || 0) - 60000) return token;
+      const refreshToken = sessionStorage.getItem('droniex_admin_refresh');
+      if (!refreshToken) return null;
+      const res = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }).toString()
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      saveAdminSession(data.id_token, data.refresh_token, data.expires_in);
+      return data.id_token;
+    }
+
+    async function dbFetch(path, options = {}) {
+      const url = (token) => `${FIREBASE_BASE}/${path}.json?auth=${encodeURIComponent(token)}`;
+      let token = await getAdminToken();
+      let res = token ? await fetch(url(token), { cache: 'no-store', ...options }) : null;
+      if (res && res.status === 401) {
+        token = await getAdminToken(true);
+        res = token ? await fetch(url(token), { cache: 'no-store', ...options }) : null;
+      }
+      if (!res || res.status === 401 || res.status === 403) {
+        lockAdminGate(res ? 'This account does not have admin access. Ask the store owner to add it.' : 'Your session has ended. Please sign in again.');
+        throw new Error('Not signed in as an admin');
+      }
+      return res;
+    }
+
+    // Calls a staff-only server function (/api/...)
+    async function adminApi(body) {
+      const token = await getAdminToken();
+      return fetch('/api/send-whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(body)
+      });
+    }
+
+    // Booking fields are typed by customers and end up inside HTML below, so characters that could
+    // turn them into markup or script are swapped for look-alikes as the data arrives.
+    function sanitizeData(value, key) {
+      if (Array.isArray(value)) return value.map(v => sanitizeData(v));
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sanitizeData(v, k)]));
+      }
+      if (typeof value !== 'string') return value;
+      if ((key === 'idFrontPhoto' || key === 'idBackPhoto') && !/^(https:\/\/|data:image\/)/i.test(value)) return '';
+      return value
+        .replace(/</g, '‹').replace(/>/g, '›')
+        .replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+        .replace(/\\/g, '/')
+        .replace(/&(?=[#a-z0-9])/gi, '＆');
+    }
 
     function showToast(msg) {
       const banner = document.getElementById('toastBanner');
@@ -914,7 +972,7 @@
         if (res.ok && data && data.idToken) {
           sessionStorage.setItem('droniex_admin_auth', 'firebase');
           sessionStorage.setItem('droniex_admin_email', data.email || email);
-          sessionStorage.setItem('droniex_admin_token', data.idToken);
+          saveAdminSession(data.idToken, data.refreshToken, data.expiresIn);
           unlockAdminDashboard(data.email || email);
           showToast(`✓ Welcome ${data.email || 'Admin'}! Signed in via Firebase Auth.`);
         } else {
@@ -1225,17 +1283,29 @@
       }, 4000);
     }
 
-    function lockAdminGate() {
+    function lockAdminGate(reason) {
       sessionStorage.removeItem('droniex_admin_auth');
       sessionStorage.removeItem('droniex_admin_email');
       sessionStorage.removeItem('droniex_admin_token');
+      sessionStorage.removeItem('droniex_admin_refresh');
+      sessionStorage.removeItem('droniex_admin_expires');
+      if (_adminPollTimer) clearInterval(_adminPollTimer);
+      _adminPollTimer = null;
+      _adminBookings = [];
+      _knownOrderIds = new Set();
+      _initialOrdersLoaded = false;
       document.getElementById('adminAppDashboard').classList.add('hidden');
       document.getElementById('adminGateScreen').classList.remove('hidden');
       const pass = document.getElementById('authPasswordInput');
       if (pass) { pass.value = ''; }
       const email = document.getElementById('authEmailInput');
       if (email) { email.value = ''; }
-      showToast('Logged out of Admin Portal');
+      const err = document.getElementById('firebaseAuthError');
+      if (err) {
+        err.textContent = typeof reason === 'string' ? reason : '';
+        err.classList.toggle('hidden', typeof reason !== 'string');
+      }
+      showToast(typeof reason === 'string' ? reason : 'Logged out of Admin Portal');
     }
 
     function setDashboardTab(tab) {
@@ -1347,7 +1417,7 @@
     async function syncAdminInventoryToCloud() {
       _lastInventorySaveAt = Date.now();
       try {
-        const res = await fetch(FIREBASE_BASE + '/inventory.json', {
+        const res = await dbFetch('inventory', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(_adminItems)
@@ -1401,9 +1471,9 @@
       const statusEl = document.getElementById('cloudSyncStatus');
       if (statusEl) statusEl.textContent = 'Syncing...';
       try {
-        const res = await fetch(FIREBASE_BASE + '/reservations.json');
+        const res = await dbFetch('reservations');
         if (res.ok) {
-          const data = await res.json();
+          const data = sanitizeData(await res.json());
           if (data && typeof data === 'object') {
             _adminBookings = Object.values(data).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
           } else {
@@ -1434,9 +1504,9 @@
         const recentlySaved = (Date.now() - _lastInventorySaveAt) < 6000;
         if (isManual || (!isEditingGear && !recentlySaved)) {
           const invFetchStart = Date.now();
-          const invRes = await fetch(FIREBASE_BASE + '/inventory.json?t=' + invFetchStart, { cache: 'no-store' });
+          const invRes = await dbFetch('inventory');
           if (invRes.ok) {
-            const invData = await invRes.json();
+            const invData = sanitizeData(await invRes.json());
             const savedDuringFetch = _lastInventorySaveAt >= invFetchStart || (Date.now() - _lastInventorySaveAt) < 6000;
             if ((isManual || !savedDuringFetch) && Array.isArray(invData) && invData.length > 0) {
               _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
@@ -1460,148 +1530,24 @@
     }
 
     
-    async function loadSecurityConfig() {
-      try {
-        const res = await fetch(FIREBASE_BASE + '/config/security.json');
-        if (res.ok) {
-          const cfg = await res.json();
-          if (cfg && cfg.registerPin) {
-            _storeOwnerPin = String(cfg.registerPin).trim();
-          }
-        }
-      } catch (err) {
-        console.warn('Security config load err:', err);
-      }
-      const input = document.getElementById('ownerPinConfigInput');
-      if (input) input.value = _storeOwnerPin;
-    }
-
-    async function saveStoreOwnerPin() {
-      const input = document.getElementById('ownerPinConfigInput');
-      const newPin = (input ? input.value : '').trim();
-      if (!newPin || newPin.length < 4) {
-        showToast('Please enter a valid PIN (at least 4 digits).');
-        return;
-      }
-      showToast('Saving new Store Owner PIN to Firebase...');
-      try {
-        await fetch(FIREBASE_BASE + '/config/security.json', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ registerPin: newPin, updatedAt: new Date().toISOString() })
-        });
-        _storeOwnerPin = newPin;
-        showToast('✓ Store Owner Authorization PIN updated successfully to ' + newPin + '!');
-      } catch (err) {
-        showToast('Error saving PIN: ' + err.message);
-      }
-    }
-
-    // =========================================================================
-    // TELEGRAM INSTANT ALERT BOT (100% Free Lifetime for Store Owner)
-    // =========================================================================
-    async function loadTelegramSettings() {
-      try {
-        const res = await fetch(FIREBASE_BASE + '/config/telegram.json');
-        if (!res.ok) return;
-        const cfg = await res.json();
-        if (cfg) {
-          const tokEl = document.getElementById('tgConfigBotToken');
-          const chatEl = document.getElementById('tgConfigChatId');
-          const enEl = document.getElementById('tgConfigEnabled');
-          const badgeEl = document.getElementById('tgGatewayStatusBadge');
-
-          if (tokEl && cfg.botToken) tokEl.value = cfg.botToken;
-          if (chatEl && cfg.chatId) chatEl.value = cfg.chatId;
-          if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
-
-          if (badgeEl) {
-            if (cfg.botToken && cfg.chatId && cfg.enabled !== false) {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-950 border border-sky-800 text-sky-300';
-              badgeEl.textContent = '🟢 Telegram Bot Active';
-            } else if (cfg.enabled === false) {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-950 border border-amber-800 text-amber-300';
-              badgeEl.textContent = '🟡 Alerts Paused';
-            } else {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
-              badgeEl.textContent = '⚪ Standby (Enter Bot Token & Chat ID)';
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function saveTelegramSettings() {
-      const tokEl = document.getElementById('tgConfigBotToken');
-      const chatEl = document.getElementById('tgConfigChatId');
-      const enEl = document.getElementById('tgConfigEnabled');
-      const badgeEl = document.getElementById('tgGatewayStatusBadge');
-
-      const botToken = (tokEl ? tokEl.value : '').trim();
-      const chatId = (chatEl ? chatEl.value : '').trim();
-      const enabled = enEl ? enEl.checked : true;
-
-      try {
-        await fetch(FIREBASE_BASE + '/config/telegram.json', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ botToken, chatId, enabled, updatedAt: new Date().toISOString() })
-        });
-
-        if (badgeEl) {
-          if (botToken && chatId && enabled) {
-            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-950 border border-sky-800 text-sky-300';
-            badgeEl.textContent = '🟢 Telegram Bot Active';
-          } else {
-            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
-            badgeEl.textContent = '⚪ Standby (Enter Bot Token & Chat ID)';
-          }
-        }
-        showToast('✓ Telegram Alert Bot Settings Saved to Firebase!');
-      } catch (e) {
-        showToast('Error saving settings to cloud');
-      }
-    }
-
-    async function testTelegramAlert() {
-      showToast('Dispatching test Telegram alert...');
-      try {
-        const res = await fetch('/api/send-whatsapp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ testTelegram: true })
-        });
-        const data = await res.json();
-        if (data && data.telegramSent) {
-          showToast('✓ Test alert received in your Telegram! Check your phone.');
-        } else {
-          alert('Telegram Alert Error: ' + (data.telegramError || 'Failed to dispatch alert. Make sure you entered Bot Token, Chat ID, and clicked START in your bot!'));
-        }
-      } catch (e) {
-        alert('Test failed: ' + e.message);
-      }
-    }
-
     // =========================================================================
     // CUSTOMER EMAIL CONFIRMATION SYSTEM
     // =========================================================================
     async function loadEmailSettings() {
       try {
-        const res = await fetch(FIREBASE_BASE + '/config/email.json');
+        const res = await dbFetch('config/email');
         if (!res.ok) return;
         const cfg = await res.json();
         if (cfg) {
           const storeEmailEl = document.getElementById('emailConfigStoreEmail');
-          const apiKeyEl = document.getElementById('emailConfigApiKey');
           const enEl = document.getElementById('emailConfigEnabled');
           const badgeEl = document.getElementById('emailGatewayStatusBadge');
 
           if (storeEmailEl && cfg.storeEmail) storeEmailEl.value = cfg.storeEmail;
-          if (apiKeyEl && cfg.apiKey) apiKeyEl.value = cfg.apiKey;
           if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
 
           if (badgeEl) {
-            if (cfg.apiKey && cfg.enabled !== false) {
+            if (cfg.enabled !== false) {
               badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
               badgeEl.textContent = '🟢 Email Active';
             } else {
@@ -1615,23 +1561,21 @@
 
     async function saveEmailSettings() {
       const storeEmailEl = document.getElementById('emailConfigStoreEmail');
-      const apiKeyEl = document.getElementById('emailConfigApiKey');
       const enEl = document.getElementById('emailConfigEnabled');
       const badgeEl = document.getElementById('emailGatewayStatusBadge');
 
       const storeEmail = (storeEmailEl ? storeEmailEl.value : '').trim() || 'rentstore@droniex.lk';
-      const apiKey = (apiKeyEl ? apiKeyEl.value : '').trim();
       const enabled = enEl ? enEl.checked : true;
 
       try {
-        await fetch(FIREBASE_BASE + '/config/email.json', {
-          method: 'PUT',
+        await dbFetch('config/email', {
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ storeEmail, apiKey, enabled, updatedAt: new Date().toISOString() })
+          body: JSON.stringify({ storeEmail, enabled, updatedAt: new Date().toISOString() })
         });
 
         if (badgeEl) {
-          if (apiKey && enabled) {
+          if (enabled) {
             badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
             badgeEl.textContent = '🟢 Email Active';
           } else {
@@ -1648,11 +1592,7 @@
     async function testEmailNotification() {
       showToast('Dispatching test email...');
       try {
-        const res = await fetch('/api/send-whatsapp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ testEmail: true })
-        });
+        const res = await adminApi({ testEmail: true });
         const data = await res.json();
         if (data && data.emailSent) {
           showToast('✓ Test email dispatched successfully! Check your inbox.');
@@ -1661,7 +1601,7 @@
           if (errStr.includes('unrecognised IP address') || errStr.includes('authorised_ips')) {
             alert('⚠️ Brevo Security Alert: Unrecognised Cloud Server IP Address\n\nBecause Vercel runs on cloud servers with dynamic IPs, Brevo requires either approving the IP or deactivating IP restrictions:\n\n1. Open: https://app.brevo.com/security/authorised_ips\n2. Click "Deactivate blocking" (or check the verification link sent to rentstore@droniex.lk)\n\nOnce deactivated, customer booking confirmation emails will dispatch automatically!');
           } else {
-            alert('Email Error: ' + (data.emailError || 'Failed to dispatch email. Please check your API key.'));
+            alert('Email Error: ' + (data.emailError || data.error || 'Failed to dispatch email.'));
           }
         }
       } catch (e) {
@@ -1674,9 +1614,9 @@
     // =========================================================================
     async function loadNtfySettings() {
       try {
-        const res = await fetch(FIREBASE_BASE + '/config/ntfy.json');
+        const res = await dbFetch('config/ntfy');
         if (!res.ok) return;
-        const cfg = await res.json();
+        const cfg = sanitizeData(await res.json());
         if (cfg) {
           const topEl = document.getElementById('ntfyConfigTopic');
           const silEl = document.getElementById('ntfyConfigSilent');
@@ -1690,7 +1630,7 @@
           if (badgeEl) {
             if (cfg.enabled !== false) {
               badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
-              badgeEl.textContent = '🟢 ntfy Live (Topic: ' + (cfg.topic || 'droniex_orders_0701875455') + ')';
+              badgeEl.textContent = cfg.topic ? '🟢 ntfy Live (Topic: ' + cfg.topic + ')' : '⚪ Enter a topic name';
             } else {
               badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-950 border border-amber-800 text-amber-300';
               badgeEl.textContent = '🟡 ntfy Paused';
@@ -1706,13 +1646,13 @@
       const enEl = document.getElementById('ntfyConfigEnabled');
       const badgeEl = document.getElementById('ntfyGatewayStatusBadge');
 
-      const topic = (topEl ? topEl.value : '').trim() || 'droniex_orders_0701875455';
+      const topic = (topEl ? topEl.value : '').trim();
       const silent = silEl ? silEl.checked : true;
       const enabled = enEl ? enEl.checked : true;
 
       try {
-        await fetch(FIREBASE_BASE + '/config/ntfy.json', {
-          method: 'PUT',
+        await dbFetch('config/ntfy', {
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic, silent, enabled, updatedAt: new Date().toISOString() })
         });
@@ -1735,16 +1675,12 @@
     async function testNtfyNotification() {
       showToast('Dispatching silent test notification to ntfy...');
       try {
-        const res = await fetch('/api/send-whatsapp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ testNtfy: true })
-        });
+        const res = await adminApi({ testNtfy: true });
         const data = await res.json();
         if (data && data.success) {
-          showToast('✓ Silent test notification dispatched to topic: ' + (data.ntfyTopic || 'droniex_orders_0701875455') + '! Check your phone.');
+          showToast('✓ Silent test notification sent. Check your phone.');
         } else {
-          alert('ntfy Error: ' + (data.ntfyError || 'Failed to dispatch test notification.'));
+          alert('ntfy Error: ' + (data.ntfyError || data.error || 'Failed to dispatch test notification.'));
         }
       } catch (e) {
         alert('Test failed: ' + e.message);
@@ -1754,7 +1690,6 @@
     function renderDashboard() {
       loadNtfySettings();
       loadEmailSettings();
-      loadTelegramSettings();
       updateKpis();
       renderGearStatusGrid();
       renderOrdersTable();
@@ -1941,11 +1876,36 @@
       showToast('✓ All gear units are now Available on Store Catalog!');
     }
 
+    // The customer left without paying the advance and the payment window has passed
+    function isUnpaidExpired(b) {
+      return b.paymentStatus === 'awaiting_advance' && b.bookingState === 'pending' &&
+        Date.parse(b.paymentExpiresAt || 0) < Date.now();
+    }
+
+    function paymentNote(b) {
+      const paid = Number(b.advancePaidLkr || 0);
+      let text = '';
+      let tone = 'text-emerald-400';
+      if (paid > 0) {
+        const settled = b.bookingState === 'picked_up' || b.bookingState === 'returned';
+        const balance = Math.max(0, Number(b.totalLkr || 0) - paid);
+        text = `💳 Advance Rs. ${paid.toLocaleString('en-LK')} paid` + (settled ? '' : ` · Balance Rs. ${balance.toLocaleString('en-LK')}`);
+      } else if (isUnpaidExpired(b)) {
+        text = '✕ Advance not paid (expired)';
+        tone = 'text-rose-400';
+      } else if (b.paymentStatus === 'awaiting_advance' && b.bookingState === 'pending') {
+        text = '… Awaiting advance payment';
+        tone = 'text-amber-400';
+      }
+      return text ? `<div class="mt-1 text-[10px] font-bold ${tone}">${text}</div>` : '';
+    }
+
     function updateKpis() {
       const total = _adminBookings.length;
+      const live = _adminBookings.filter(b => !isUnpaidExpired(b));
       const active = _adminBookings.filter(b => b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up')).length;
-      const pending = _adminBookings.filter(b => b.bookingState === 'pending' || (b.status || '').includes('Pending')).length;
-      const rev = _adminBookings.reduce((sum, b) => sum + (Number(b.totalLkr) || 0), 0);
+      const pending = live.filter(b => b.bookingState === 'pending' || (b.status || '').includes('Pending')).length;
+      const rev = live.reduce((sum, b) => sum + (Number(b.totalLkr) || 0), 0);
 
       document.getElementById('kpiTotalOrders').textContent = total;
       document.getElementById('kpiActiveOrders').textContent = active;
@@ -2046,6 +2006,7 @@
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isP ? 'bg-amber-950 text-amber-300 border border-amber-800' : isR ? 'bg-slate-800 text-slate-400 border border-slate-700' : 'bg-sky-950 text-sky-300 border border-sky-800'}">
                     ${isP ? '🔒 Out' : isR ? '✓ Returned' : '⏳ Pending'}
                   </span>
+                  ${paymentNote(b)}
                 </td>
                 <td class="py-3 px-3 whitespace-nowrap">
                   <div class="flex items-center gap-1.5">
@@ -2107,6 +2068,7 @@
                   </div>
                 </div>
 
+                ${paymentNote(b)}
                 <div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80 space-y-1 text-xs">
                   <div class="flex items-baseline justify-between gap-2">
                     <span class="text-slate-400 text-[11px]">Gear:</span>
@@ -2232,7 +2194,7 @@
 
       // Sync update to Firebase
       try {
-        await fetch(FIREBASE_BASE + '/reservations/' + orderId + '.json', {
+        await dbFetch('reservations/' + encodeURIComponent(orderId), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ bookingState: b.bookingState, status: b.status })
@@ -2272,7 +2234,7 @@
       document.getElementById('editOrdTimeOut').value = b.pickupTime || '';
       document.getElementById('editOrdTimeIn').value = b.returnTime || '';
       document.getElementById('editOrdTotal').value = Number(b.totalLkr || 0) || 0;
-      document.getElementById('editOrdAdvance').value = b.advanceFee || b.depositLkr || '';
+      document.getElementById('editOrdAdvance').value = b.advanceFee || b.advancePaidLkr || b.depositLkr || '';
 
       const modal = document.getElementById('editOrderModal');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
@@ -2291,6 +2253,10 @@
 
       const pDate = document.getElementById('editOrdPickupDate').value;
       const rDate = document.getElementById('editOrdReturnDate').value;
+      if (pDate && rDate && rDate < pDate) {
+        showToast('Return date cannot be before the pickup date.');
+        return;
+      }
       let days = Number(b.rentalDays || b.days || 1) || 1;
       if (pDate && rDate) {
         const diff = Math.round((new Date(rDate) - new Date(pDate)) / 86400000);
@@ -2312,12 +2278,14 @@
       }
       b.pickupTime = document.getElementById('editOrdTimeOut').value.trim();
       b.returnTime = document.getElementById('editOrdTimeIn').value.trim();
-      b.totalLkr = Number(document.getElementById('editOrdTotal').value || 0);
+      const newTotal = Number(document.getElementById('editOrdTotal').value || 0);
+      if (newTotal !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
+      b.totalLkr = newTotal;
       const advVal = document.getElementById('editOrdAdvance').value;
       b.advanceFee = advVal ? Number(advVal) : '';
 
       try {
-        await fetch(FIREBASE_BASE + '/reservations/' + b.orderId + '.json', {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2335,6 +2303,7 @@
             pickupTime: b.pickupTime,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            discount: Number(b.discount || 0),
             advanceFee: b.advanceFee
           })
         });
@@ -2385,7 +2354,7 @@
 
       // Permanently delete from Firebase Realtime Database
       try {
-        await fetch(FIREBASE_BASE + '/reservations/' + orderId + '.json', {
+        await dbFetch('reservations/' + encodeURIComponent(orderId), {
           method: 'DELETE'
         });
       } catch (e) {
@@ -2426,7 +2395,7 @@
 
     function getBookingsOnDate(dateStr, filter) {
       return _adminBookings.filter(b => {
-        if (!b.pickupDate) return false;
+        if (!b.pickupDate || isUnpaidExpired(b)) return false;
         const s = b.pickupDate;
         const e = b.returnDate || s;
         if (!(s <= dateStr && dateStr <= e)) return false;
@@ -2511,7 +2480,7 @@
         next7.push(d.toISOString().slice(0, 10));
       }
 
-      const active = _adminBookings.filter(b => b.pickupDate && next7.some(dt => b.pickupDate <= dt && dt <= (b.returnDate || b.pickupDate)));
+      const active = _adminBookings.filter(b => b.pickupDate && !isUnpaidExpired(b) && next7.some(dt => b.pickupDate <= dt && dt <= (b.returnDate || b.pickupDate)));
       feed.innerHTML = `
         <div class="flex items-center justify-between border-b border-slate-700 pb-2">
           <span class="text-sm font-bold text-white">⚡ Upcoming Activity (Next 7 Days)</span>
@@ -2723,7 +2692,7 @@
       document.getElementById('editAgrDateIn').value = b.agreementDateIn || formatInvoiceDate(rDate || pDate);
       document.getElementById('editAgrTimeIn').value = b.returnTime || '';
       document.getElementById('editAgrFee').value = Number(b.totalLkr || 0) || '';
-      document.getElementById('editAgrAdvFee').value = b.advanceFee || '';
+      document.getElementById('editAgrAdvFee').value = b.advanceFee || b.advancePaidLkr || '';
       const emergCombined = [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
@@ -2765,7 +2734,9 @@
       b.pickupTime = document.getElementById('editAgrTimeOut').value.trim();
       b.agreementDateIn = document.getElementById('editAgrDateIn').value.trim();
       b.returnTime = document.getElementById('editAgrTimeIn').value.trim();
-      b.totalLkr = Number(document.getElementById('editAgrFee').value || 0);
+      const agreedFee = Number(document.getElementById('editAgrFee').value || 0);
+      if (agreedFee !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
+      b.totalLkr = agreedFee;
       b.advanceFee = document.getElementById('editAgrAdvFee').value ? Number(document.getElementById('editAgrAdvFee').value) : '';
       b.emergencyContact = (document.getElementById('editAgrEmergency')?.value || '').trim();
       b.serialNo = (document.getElementById('editAgrSerialNo')?.value || '').trim();
@@ -2775,7 +2746,7 @@
       b.agreementEquip7P = document.getElementById('editAgr7p').checked;
 
       try {
-        await fetch(FIREBASE_BASE + '/reservations/' + b.orderId + '.json', {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2790,6 +2761,7 @@
             agreementDateIn: b.agreementDateIn,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            discount: Number(b.discount || 0),
             advanceFee: b.advanceFee,
             emergencyContact: b.emergencyContact,
             serialNo: b.serialNo,
@@ -2822,7 +2794,7 @@
 
       const total = Number(b.totalLkr || 0);
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
-      const advFee = b.advanceFee || '';
+      const advFee = b.advanceFee || b.advancePaidLkr || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3165,13 +3137,17 @@
       const cleanDesc = rawDesc.replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || b.days || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const rate = days > 0 ? (total / days) : total;
-
-      const formattedRate = rate.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedSubTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const discountVal = Number(b.discount || 0);
-      const formattedDiscount = discountVal > 0 ? discountVal.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00';
-      const formattedTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const discountVal = Math.max(0, Number(b.discount || 0));
+      const subTotal = total + discountVal;
+      // Received so far is the advance; the rest is settled when the gear is collected
+      const collected = b.bookingState === 'picked_up' || b.bookingState === 'returned' || /Picked Up|Out on Rental|Returned/.test(b.status || '');
+      const advancePaid = Math.min(total, Number(b.advancePaidLkr || b.advanceFee || 0));
+      const balanceDue = collected ? 0 : total - advancePaid;
+      const money = (n) => n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedRate = money(subTotal / days);
+      const formattedSubTotal = money(subTotal);
+      const formattedDiscount = money(discountVal);
+      const formattedTotal = money(total);
 
       content.innerHTML = `
         <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
@@ -3206,7 +3182,7 @@
                 
                 <div style="margin-top: 24px;">
                   <div style="font-size: 12px; font-weight: 700; color: #4b5563;">Balance Due</div>
-                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR 0.00</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR ${money(balanceDue)}</div>
                 </div>
               </div>
             </div>
@@ -3253,7 +3229,7 @@
                   <td style="padding: 12px 14px; font-weight: 600; color: #111827;">${cleanDesc}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${days.toFixed(2)}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${formattedRate}</td>
-                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedTotal}</td>
+                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedSubTotal}</td>
                 </tr>
               </tbody>
             </table>
@@ -3273,6 +3249,7 @@
                   <span style="font-size: 13.5px; font-weight: 800; color: #111827;">Total</span>
                   <span style="font-size: 14.5px; font-weight: 800; color: #111827;">LKR ${formattedTotal}</span>
                 </div>
+                ${advancePaid > 0 ? `<div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;"><span style="font-weight: 600;">Advance Paid</span><span style="font-weight: 700; color: #111827;">(-) ${money(advancePaid)}</span></div>` : ''}
               </div>
             </div>
 
@@ -3326,8 +3303,10 @@
         '"' + (b.address || '').replace(/"/g, '""') + '"'
       ]);
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const encodedUri = encodeURI(csvContent);
+      // A cell starting with = + - or @ would run as a formula in Excel (phone numbers are left alone)
+      const cell = (v) => String(v).replace(/^("?)(?=[=@]|[+\-](?![\d\s()-]*"?$))/, "$1'");
+      const csvBody = [headers.join(','), ...rows.map(r => r.map(cell).join(','))].join('\n');
+      const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(String.fromCharCode(0xFEFF) + csvBody);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
       link.setAttribute('download', 'DronieX_Reservations_' + new Date().toISOString().slice(0, 10) + '.csv');
@@ -3341,8 +3320,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       
       updateNotificationUI();
-      const auth = sessionStorage.getItem('droniex_admin_auth');
-      if (auth === 'firebase' || auth === '1121') {
+      if (sessionStorage.getItem('droniex_admin_token')) {
         unlockAdminDashboard(sessionStorage.getItem('droniex_admin_email'));
       }
     });

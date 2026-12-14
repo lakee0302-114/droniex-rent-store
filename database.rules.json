@@ -1,24 +1,34 @@
 {
   "rules": {
-    "reservations": {
-      ".read": true,
-      ".indexOn": ["createdAt", "pickupDate", "status", "orderId"],
-      "$orderId": {
-        ".write": true,
-        ".validate": "newData.hasChildren(['orderId'])"
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
       }
+    },
+    "reservations": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": ["createdAt", "pickupDate", "status", "orderId"]
     },
     "inventory": {
       ".read": true,
-      ".write": true
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
     },
     "config": {
-      ".read": true,
-      ".write": true
-    },
-    "otps": {
-      ".read": true,
-      ".write": true
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "email": {
+        "apiKey": { ".validate": false }
+      },
+      "whatsapp": {
+        "token": { ".validate": false },
+        "instanceId": { ".validate": false }
+      },
+      "telegram": {
+        "botToken": { ".validate": false }
+      }
     }
   }
 }

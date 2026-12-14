@@ -125,6 +125,7 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/advance-payment.js"></script>
 
   <!-- Google Firebase SDK for Real SMS Phone Verification -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -810,7 +811,7 @@
               <span id="soundPriceComboBannerOrig" class="text-xs text-amber-300 line-through">Rs. 5,000</span>
               <span class="px-2 py-0.5 rounded bg-emerald-500 text-white font-bold text-[10px]">25% OFF · DEC 31</span>
             </div>
-            <p class="text-[11px] text-slate-300 mt-0.5">Pay on store pickup in Galle. Valid NIC/Passport required.</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Online booking advance, balance at store pickup in Galle. Valid NIC/Passport required.</p>
           </div>
 
           <button type="button" id="soundBtnComboSection" onclick="openSoundReserveModal('jbl-partybox-320-combo')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer text-center whitespace-nowrap">
@@ -1139,7 +1140,7 @@
               <input type="text" id="soundCustomerNic" required placeholder="e.g. 2000XXXXXXXX or Passport" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method *</label>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">How will you pay the balance? *</label>
               <select id="soundPaymentMethod" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:border-orange-600 focus:outline-none">
                 <option value="Pay on Store">Pay on Store (At Galle Store Pickup)</option>
                 <option value="Online Transfer">Online Bank Transfer</option>
@@ -1179,7 +1180,7 @@
             <span id="modalTotalLkrText" class="text-base text-orange-600 dark:text-orange-400 font-mono">Rs. 5,000</span>
           </div>
           <p class="text-[10px] text-slate-500 dark:text-slate-400">
-            * Pay at Galle store upon equipment handover. Original NIC / Passport verification required.
+            * Online booking advance; balance at our Galle store upon equipment handover. Original NIC / Passport verification required.
           </p>
         </div>
 
@@ -1205,12 +1206,13 @@
         </div>
 
         <!-- Action Buttons (Submit & Cancel) -->
+        <p id="soundAdvanceLine" class="text-center text-xs font-bold text-emerald-700 dark:text-emerald-400"></p>
         <div class="flex items-center gap-2.5 pt-1">
           <button type="button" onclick="closeSoundReserveModal()" class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 font-bold text-xs border border-slate-200 dark:border-slate-700 transition cursor-pointer text-center">
             ✕ Cancel
           </button>
           <button type="submit" id="soundSubmitBtn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-black text-xs shadow-lg shadow-orange-600/20 flex items-center justify-center gap-2 cursor-pointer transition">
-            <span>Confirm Online Reservation →</span>
+            <span>Pay Advance &amp; Reserve →</span>
           </button>
         </div>
 
@@ -1421,7 +1423,7 @@
     <div class="py-4 border-b border-slate-200 text-xs flex justify-between items-center">
       <div>
         <span class="text-slate-500">Payment Status:</span>
-        <span class="font-bold text-slate-900">Pay on Handover at Store</span>
+        <span class="font-bold text-slate-900">Booking advance online &middot; balance at store handover</span>
       </div>
       <div class="text-right">
         <span class="text-slate-500 text-xs">Total Payable:</span>
@@ -1455,6 +1457,21 @@
     // =========================================================================
     // 14. SOUND LOGIC & CLOUD CALENDAR ENGINE
     // =========================================================================
+    // Anyone can write to the booking database (and put text in the address bar), and this page builds HTML from
+    // both, so anything that could turn into markup or script is swapped for a harmless look-alike.
+    function dxClean(v) {
+      if (typeof v === 'string') {
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘')
+          .replace(/\\/g, '/').replace(/&(?=[#a-z0-9])/gi, '＆').replace(/^\s*[=@]+/, '');
+      }
+      if (Array.isArray(v)) return v.map(dxClean);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dxClean(x)]));
+      return v;
+    }
+    function dxToday() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
     const FIREBASE_BASE = 'https://droniex-rent-store-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCksMhbBk0wIzXmmx-a1RJSmwRYWAqlPWg',
@@ -1602,7 +1619,9 @@
     }
 
     // Quick Days Selector in Reservation Modal
+    let _quickDays = 0; // the 1 / 2 / 7 day button last pressed, until a return date is picked by hand
     function setQuickModalDays(days) {
+      _quickDays = days;
       const pInput = document.getElementById('modalPickupDate');
       const rInput = document.getElementById('modalReturnDate');
       if (!pInput || !rInput) return;
@@ -1616,6 +1635,12 @@
       const d = String(rDate.getDate()).padStart(2, '0');
 
       rInput.value = `${y}-${m}-${d}`;
+      // Keep the schedule bar in step, or the next date pick would bring back its old dates
+      const sp = document.getElementById('soundPickupDate');
+      const sr = document.getElementById('soundReturnDate');
+      if (sp) sp.value = pInput.value;
+      if (sr) sr.value = rInput.value;
+      calculateSoundDuration();
       updateSoundModalPrice();
       showToast(`Selected ${days} Day${days > 1 ? 's' : ''} rental period!`);
     }
@@ -1937,20 +1962,22 @@
       }
     }
 
+    let _availabilityLoadedAt = 0;
+
     async function syncSoundBookingsFromCloud() {
       try {
-        const [resRes, invRes] = await Promise.all([
-          fetch(FIREBASE_BASE + '/reservations.json'),
+        // Booked dates come through the server (no customer details) and change rarely, so once a minute is enough
+        const needDates = Date.now() - _availabilityLoadedAt > 60000;
+        const [dates, invRes] = await Promise.all([
+          needDates ? DXAdvance.availability() : null,
           fetch(FIREBASE_BASE + '/inventory.json?t=' + Date.now(), { cache: 'no-store' })
         ]);
-        if (resRes.ok) {
-          const bData = await resRes.json();
-          if (bData && typeof bData === 'object') {
-            _soundBookings = Object.values(bData);
-          }
+        if (dates) {
+          _soundBookings = dates;
+          _availabilityLoadedAt = Date.now();
         }
         if (invRes.ok) {
-          const iData = await invRes.json();
+          const iData = dxClean(await invRes.json());
           if (Array.isArray(iData)) {
             _soundInventory = iData;
             applyCloudSoundPrices();
@@ -2003,7 +2030,7 @@
     function getActiveBookingsForSoundPackage(packageKey) {
       if (!packageKey) packageKey = _activePackageKey;
       return _soundBookings.filter(b => {
-        if (!b || !b.pickupDate || !b.returnDate) return false;
+        if (!b || !b.pickupDate || !b.returnDate || DXAdvance.isAbandoned(b)) return false;
         const st = (b.bookingState || b.status || '').toLowerCase();
         if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
 
@@ -2360,7 +2387,7 @@
         html += `<div></div>`;
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = dxToday();
 
       for (let d = 1; d <= daysInMonth; d++) {
         const yyyy = calendarViewYear;
@@ -2408,6 +2435,13 @@
 
     function selectCalendarDate(dateStr) {
       if (!activeCalendarInputId) return;
+      if (activeCalendarInputId.endsWith('ReturnDate')) {
+        const picked = document.getElementById(activeCalendarInputId.replace('Return', 'Pickup'))?.value;
+        if (picked && dateStr < picked) {
+          showToast('Return Date cannot be before the Pickup Date.');
+          return;
+        }
+      }
       const inputEl = document.getElementById(activeCalendarInputId);
       if (inputEl) inputEl.value = dateStr;
 
@@ -2423,9 +2457,9 @@
         const sr = document.getElementById('soundReturnDate');
         const curRet = (mr ? mr.value : '') || (sr ? sr.value : '');
 
-        if (!curRet || curRet <= dateStr) {
+        if (_quickDays || !curRet || curRet <= dateStr) {
           const dPick = new Date(dateStr + 'T00:00:00');
-          const nextD = new Date(dPick.getTime() + 24 * 60 * 60 * 1000);
+          const nextD = new Date(dPick.getTime() + (_quickDays || 1) * 24 * 60 * 60 * 1000);
           const nextY = nextD.getFullYear();
           const nextM = String(nextD.getMonth() + 1).padStart(2, '0');
           const nextDay = String(nextD.getDate()).padStart(2, '0');
@@ -2434,6 +2468,7 @@
           if (sr) sr.value = nextStr;
         }
       } else if (activeCalendarInputId === 'modalReturnDate' || activeCalendarInputId === 'soundReturnDate') {
+        _quickDays = 0;
         const mr = document.getElementById('modalReturnDate');
         const sr = document.getElementById('soundReturnDate');
         if (mr) mr.value = dateStr;
@@ -2483,6 +2518,11 @@
         return;
       }
 
+      if (pDate < dxToday() || rDate < pDate) {
+        alert('Please choose a pickup date from today onwards, with a return date on or after it.');
+        return;
+      }
+
       const conflict = checkSoundDateConflict(_activePackageKey, pDate, rDate);
       if (conflict) {
         showToast(`Cannot reserve: Already booked from ${conflict.pickupDate} to ${conflict.returnDate}! Please pick other dates.`);
@@ -2498,98 +2538,57 @@
       if (isNaN(days) || days < 1) days = 1;
 
       const pkg = SOUND_RATES[_activePackageKey] || SOUND_RATES['jbl-partybox-320-combo'];
-      const baseTotalLkr = pkg.daily * days;
-      const totalLkr = applyPromoPrice(pkg.daily) * days;
-
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-      const newOrderId = `DX-SND-2026-${randomSuffix}`;
-
-      const booking = {
-        orderId: newOrderId,
+      // The server assigns the reference, price and payment state
+      const details = {
         itemId: pkg.id,
         gearType: 'sound',
-        category: 'Music & Sound Equipment',
         customerName: name,
         phone: phone,
         whatsapp: wa,
-        phoneVerified: true,
-        verificationMethod: 'Direct Booking',
-        verifiedAt: new Date().toISOString(),
         nic: nic,
         email: email,
         address: address,
         emergencyPhone: emergencyPhone,
-        eventLocation: location || 'Galle District',
+        eventLocation: location,
         packageName: pkg.name,
-        itemsSummary: `${pkg.name} (x1)`,
         pickupDate: pDate,
         pickupTime: pickupTimeStr,
         returnDate: rDate,
         returnTime: returnTimeStr,
-        rentalDays: days,
-        schedule: `${pDate} (${pickupTimeStr}) to ${rDate} (${returnTimeStr}) · ${days} Day${days > 1 ? 's' : ''}`,
-        totalLkr: totalLkr,
-        discount: Math.max(0, baseTotalLkr - totalLkr),
-        paymentMethod: payMethod,
-        bookingState: 'pending',
-        status: 'Reserved Online · Pending Store Pickup',
-        createdAt: new Date().toISOString()
+        paymentMethod: payMethod
       };
-
-      _lastConfirmedBooking = booking;
 
       const submitBtn = document.getElementById('soundSubmitBtn');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Logging Reservation...</span>';
+        submitBtn.innerHTML = '<span>Opening secure payment...</span>';
       }
 
+      // The booking is only confirmed (and notifications sent) after the booking advance is paid
       try {
-        // 1. Insert into Firebase Realtime Database
-        await fetch(`${FIREBASE_BASE}/reservations/${newOrderId}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(booking)
-        });
-
-        // 2. Trigger Automated Notification via /api/send-whatsapp
-        try {
-          await fetch('/api/send-whatsapp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: newOrderId,
-              phone: phone,
-              whatsapp: wa,
-              email: email,
-              customerPhone: phone,
-              customerName: name,
-              schedule: booking.schedule,
-              notifyAdmin: true,
-              gear: booking.itemsSummary,
-              totalAmount: totalLkr,
-              paymentMethod: payMethod
-            })
-          });
-        } catch (apiErr) {
-          console.warn('API notification error:', apiErr);
-        }
-
+        const booking = await DXAdvance.createBooking(details);
+        _lastConfirmedBooking = booking;
+        await DXAdvance.start(booking.orderId);
       } catch (err) {
         console.error('Reservation error:', err);
+        showToast(err.message || 'Could not save your booking. Check your connection and try again.');
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<span>Confirm Online Reservation →</span>';
+          submitBtn.innerHTML = '<span>Pay Advance &amp; Reserve →</span>';
         }
-        closeSoundReserveModal();
-        openSoundSuccessModal(booking);
-        // Refresh local cache of bookings
-        syncSoundBookingsFromCloud();
       }
     }
 
-    // Success Modal
+    // Runs after payments.lk confirms the advance (the server has already sent the confirmation messages)
+    async function onSoundAdvancePaid(booking) {
+      _lastConfirmedBooking = booking;
+      closeSoundReserveModal();
+      openSoundSuccessModal(booking);
+      _availabilityLoadedAt = 0;
+      syncSoundBookingsFromCloud();
+    }
+
     function openSoundSuccessModal(b) {
       const oid = document.getElementById('successOrderId');
       const cname = document.getElementById('successCustomer');
@@ -2674,11 +2673,13 @@
       const cleanDesc = (b.itemsSummary || 'JBL Sound Equipment').replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const rate = days > 0 ? (total / days) : total;
-
-      const formattedRate = rate.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedSubTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const formattedTotal = total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const discountVal = Math.max(0, Number(b.discount || 0));
+      const subTotal = total + discountVal;
+      const advancePaid = Math.min(total, Number(b.advancePaidLkr || 0));
+      const money = (n) => n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formattedRate = money(subTotal / days);
+      const formattedSubTotal = money(subTotal);
+      const formattedTotal = money(total);
 
       content.innerHTML = `
         <div class="invoice-a4-page" style="width: 100%; min-height: 297mm; max-height: 297mm; box-sizing: border-box; background: #ffffff; font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
@@ -2705,7 +2706,7 @@
                 <div style="font-size: 15px; font-weight: 700; color: #111827; margin-top: 8px;"># ${invNumber}</div>
                 <div style="margin-top: 24px;">
                   <div style="font-size: 12px; font-weight: 700; color: #4b5563;">Balance Due</div>
-                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR 0.00</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px;">LKR ${money(total - advancePaid)}</div>
                 </div>
               </div>
             </div>
@@ -2748,7 +2749,7 @@
                   <td style="padding: 12px 14px; font-weight: 600; color: #111827;">${cleanDesc}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${days.toFixed(2)}</td>
                   <td style="padding: 12px 14px; text-align: right; color: #111827;">${formattedRate}</td>
-                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedTotal}</td>
+                  <td style="padding: 12px 14px; text-align: right; font-weight: 700; color: #111827;">${formattedSubTotal}</td>
                 </tr>
               </tbody>
             </table>
@@ -2761,12 +2762,13 @@
                 </div>
                 <div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;">
                   <span style="font-weight: 600;">Discount</span>
-                  <span style="font-weight: 700; color: #111827;">(-) 0.00</span>
+                  <span style="font-weight: 700; color: #111827;">(-) ${money(discountVal)}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f3f4f6; padding: 10px 14px; border-radius: 4px; margin-top: 4px;">
                   <span style="font-size: 13.5px; font-weight: 800; color: #111827;">Total</span>
                   <span style="font-size: 14.5px; font-weight: 800; color: #111827;">LKR ${formattedTotal}</span>
                 </div>
+                ${advancePaid > 0 ? `<div style="display: flex; justify-content: space-between; padding: 7px 14px; color: #374151;"><span style="font-weight: 600;">Advance Paid</span><span style="font-weight: 700; color: #111827;">(-) ${money(advancePaid)}</span></div>` : ''}
               </div>
             </div>
 
@@ -2824,7 +2826,7 @@
       const resBox = document.getElementById('soundTrackResult');
       if (!input || !resBox) return;
 
-      const orderId = input.value.trim().toUpperCase();
+      const orderId = dxClean(input.value.trim().toUpperCase());
       if (!orderId) {
         resBox.classList.remove('hidden');
         resBox.innerHTML = '<span class="text-rose-600 dark:text-rose-400 font-semibold">Please enter your Order / Tracking ID (e.g. DX-SND-2026-XXXX).</span>';
@@ -2835,8 +2837,7 @@
       resBox.innerHTML = '<span class="text-slate-500 dark:text-slate-400 animate-pulse">Searching store database...</span>';
 
       try {
-        const res = await fetch(`${FIREBASE_BASE}/reservations/${encodeURIComponent(orderId)}.json?t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
+        const data = await DXAdvance.track(orderId);
 
         if (data && data.orderId) {
           const isPickedUp = data.bookingState === 'picked_up' || (data.status || '').includes('Picked Up');
@@ -2878,6 +2879,8 @@
       applyCloudSoundPrices();
       syncSoundBookingsFromCloud();
       setInterval(syncSoundBookingsFromCloud, 8000);
+      DXAdvance.watchTotal('modalTotalLkrText', 'soundAdvanceLine', () => SOUND_RATES[_activePackageKey]?.id);
+      DXAdvance.handleReturn(onSoundAdvancePaid);
       const trackParam = new URLSearchParams(window.location.search).get('track');
       if (trackParam && trackParam.trim()) {
         const trackIn = document.getElementById('soundTrackInput');

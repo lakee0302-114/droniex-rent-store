@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "reservations": {
+      ".read": true,
+      ".indexOn": ["createdAt", "pickupDate", "status", "orderId"],
+      "$orderId": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['orderId'])"
+      }
+    },
+    "inventory": {
+      ".read": true,
+      ".write": true
+    },
+    "config": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "ntfy": {
+        ".read": true
+      }
+    }
+  }
+}
