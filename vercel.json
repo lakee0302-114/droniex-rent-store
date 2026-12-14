@@ -1,8 +1,10 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/sound", "destination": "/jbl-partybox-rent-galle", "permanent": true },
-    { "source": "/sound.html", "destination": "/jbl-partybox-rent-galle", "permanent": true }
+    { "source": "/sound", "destination": "/", "permanent": true },
+    { "source": "/sound.html", "destination": "/", "permanent": true },
+    { "source": "/jbl-partybox-rent-galle", "destination": "/", "permanent": true },
+    { "source": "/jbl-partybox-rent-galle.html", "destination": "/", "permanent": true }
   ],
   "headers": [
     {

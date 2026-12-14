@@ -68,7 +68,7 @@ const balanceMethod = (b) => (b.paymentMethod === 'Online Transfer' ? 'Online Ba
 const testTag = (b) => (b.paymentMode === 'test' ? ' (TEST PAYMENT)' : '');
 
 function confirmationHtml(b) {
-  const trackUrl = `${SITE}${isSound(b) ? '/jbl-partybox-rent-galle' : ''}?track=${encodeURIComponent(b.orderId)}`;
+  const trackUrl = `${SITE}/?track=${encodeURIComponent(b.orderId)}`;
   const cancelUrl = `https://wa.me/94701875455?text=${encodeURIComponent(`Hello DronieX, I would like to cancel or modify my reservation (${b.orderId}).`)}`;
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; color: #1e293b;">
