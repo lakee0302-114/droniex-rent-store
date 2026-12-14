@@ -71,8 +71,9 @@ function confirmationHtml(b) {
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; color: #1e293b;">
       <div style="text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px;">
-        <h1 style="color: #0284c7; font-size: 22px; font-weight: 800; margin: 0;">DronieX Rent Store — Galle</h1>
-        <p style="color: #64748b; font-size: 12px; margin-top: 4px;">Official Equipment Booking Confirmation</p>
+        <img src="${SITE}/invoice-logo.png?v=2" alt="DronieX Rent Store" width="175" style="display: block; margin: 0 auto 10px auto; width: 175px; max-width: 100%; height: auto;" />
+        <h1 style="color: #0284c7; font-size: 20px; font-weight: 800; margin: 0;">DronieX Rent Store — Galle</h1>
+        <p style="color: #64748b; font-size: 12px; margin-top: 4px; margin-bottom: 0;">Official Equipment Booking Confirmation</p>
       </div>
       <p style="font-size: 14px; line-height: 1.6;">Dear <strong>${clean(b.customerName, 80) || 'Valued Customer'}</strong>,</p>
       <p style="font-size: 13px; line-height: 1.6; color: #475569;">Thank you for choosing DronieX! Your equipment reservation is confirmed. Please inspect your gear and settle payment upon pickup at our Galle store.</p>
