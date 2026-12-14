@@ -628,15 +628,29 @@
       </section>
 
       <!-- CATALOG SECTION -->
-      <div id="decPromoBanner" class="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white px-3.5 py-3 sm:px-4 sm:py-3 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-        <div class="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white text-emerald-700 font-black text-[10px] uppercase tracking-wider shadow-2xs">25% OFF</span>
-            <span class="sm:hidden shrink-0 whitespace-nowrap text-[10px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Auto-applied at checkout</span>
+      <div id="decPromoBanner" class="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white p-3.5 sm:px-4 sm:py-3 shadow-sm">
+        <!-- Mobile layout: structured 2-column promo card -->
+        <div class="flex sm:hidden items-center gap-3">
+          <div class="w-13 h-13 min-w-[52px] min-h-[52px] rounded-xl bg-white text-emerald-700 flex flex-col items-center justify-center shrink-0 shadow-xs">
+            <span class="text-base font-black leading-none tracking-tight">25%</span>
+            <span class="text-[9px] font-black uppercase tracking-widest leading-none mt-1 text-emerald-600">OFF</span>
           </div>
-          <span class="text-xs sm:text-sm font-bold leading-snug">December Special Offer — 25% Discount on All Equipment Until Dec 31!</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px] font-black tracking-tight text-white leading-tight">December Special Offer</div>
+            <div class="text-[11px] font-medium text-emerald-50/95 leading-snug mt-0.5">25% discount on all gear until Dec 31</div>
+            <div class="mt-1.5">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full text-white">✓ Auto-applied at checkout</span>
+            </div>
+          </div>
         </div>
-        <span class="hidden sm:inline-block shrink-0 whitespace-nowrap text-[11px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">Auto-applied at checkout</span>
+        <!-- Desktop layout: sleek single-row banner -->
+        <div class="hidden sm:flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-sm font-bold">
+            <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white text-emerald-700 font-black text-[10px] uppercase tracking-wider">25% OFF</span>
+            <span>December Special Offer — 25% Discount on All Equipment Until Dec 31!</span>
+          </div>
+          <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">Auto-applied at checkout</span>
+        </div>
       </div>
 
       <section id="catalogSection" class="space-y-4 pt-1 scroll-mt-24">
