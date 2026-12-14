@@ -3010,16 +3010,14 @@
       const grid = document.getElementById('categoryShowcaseGrid');
       if (!grid) return;
       const defs = [
-        { cat: 'Aerial Drones', label: 'Drones', sub: 'DJI Mini 4 Pro', img: 'dji-mini4-1.jpg', contain: false },
-        { cat: '360° Cameras', label: '360° Cameras', sub: 'Insta360 X4 8K', img: 'insta360-x4-1.jpg', contain: false },
-        { cat: 'Smartphone Gimbals', label: 'Gimbals', sub: 'DJI Osmo SE & 7P', img: 'dji-om7p-1.jpg', contain: false },
-        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', sub: 'PartyBox 320 & Mics', img: 'jbl-partybox-320-mics-combo.png', contain: true }
+        { cat: 'Aerial Drones', label: 'Drones', img: 'dji-mini4-1.jpg', contain: false },
+        { cat: '360° Cameras', label: '360° Cameras', img: 'insta360-x4-1.jpg', contain: false },
+        { cat: 'Smartphone Gimbals', label: 'Gimbals', img: 'dji-om7p-1.jpg', contain: false },
+        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', img: 'jbl-partybox-320-mics-combo.png', contain: true }
       ];
       grid.innerHTML = defs.map(d => {
         const catItems = appState.items.filter(i => i.category === d.cat);
-        const availItems = catItems.filter(i => i.available);
-        const hasAvail = availItems.length > 0;
-        const minRate = catItems.length ? Math.min(...catItems.map(i => applyPromoPrice(i.dailyRateLkr))) : 0;
+        const hasAvail = catItems.some(i => i.available);
         const active = appState.selectedCategory === d.cat;
         return `
           <button type="button" onclick="filterByCategory('${d.cat.replace(/'/g, "\\'")}')"
@@ -3028,16 +3026,12 @@
                 ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 ring-1 ring-blue-500/40 shadow-xs'
                 : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-slate-800'
             }">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center">
               <img src="${d.img}" alt="${d.label}" class="w-full h-full ${d.contain ? 'object-contain p-1' : 'object-cover'} group-hover:scale-105 transition-transform duration-200" loading="lazy" />
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${hasAvail ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
-                <span class="text-xs font-black text-slate-900 dark:text-white truncate">${d.label}</span>
-              </div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${d.sub}</div>
-              ${minRate ? `<div class="text-[10px] font-bold text-blue-600 dark:text-blue-400 mt-0.5">From Rs. ${Math.round(minRate).toLocaleString('en-LK')}/day</div>` : ''}
+            <div class="min-w-0 flex-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${hasAvail ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+              <span class="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">${d.label}</span>
             </div>
           </button>
         `;
