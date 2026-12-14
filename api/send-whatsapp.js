@@ -16,10 +16,11 @@ module.exports = async (req, res) => {
 
     if (testNtfy) {
       const result = await sendPush({
-        title: 'DronieX Silent Phone Alert Test',
-        body: 'Your silent phone notification system is connected to the DronieX Store. You will receive an alert for every booking.'
+        title: 'DronieX Phone Alert Test',
+        body: 'Your ntfy phone notification system is connected to the DronieX Store. You will receive an alert for every booking.',
+        force: true
       });
-      return res.status(200).json({ success: result.sent, ntfySent: result.sent, ntfyError: result.error });
+      return res.status(200).json({ success: result.sent, ntfySent: result.sent, ntfyTopic: result.topic, ntfyError: result.error });
     }
     if (testEmail) {
       const result = await sendEmail({ subject: '✈️ DronieX Email Service Test', html: '<p>The DronieX booking email service is working.</p>' });

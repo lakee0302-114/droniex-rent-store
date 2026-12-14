@@ -18,25 +18,28 @@ async function setting(name) {
 
 const isSound = (b) => String(b.orderId || '').startsWith('DX-SND-') || /jbl|partybox|speaker|sound|\bmics?\b/i.test(b.itemsSummary || '');
 
-async function sendPush({ title, body, sound }) {
+const DEFAULT_NTFY_TOPIC = 'droniex_orders_0740309322';
+
+async function sendPush({ title, body, sound, force = false }) {
   const config = await setting('ntfy');
-  const topic = String(process.env.NTFY_TOPIC || config.topic || '').trim();
-  if (!topic) return { sent: false, error: 'No ntfy topic is set.' };
-  if (config.enabled === false) return { sent: false, error: 'Phone alerts are switched off.' };
+  const topic = String(process.env.NTFY_TOPIC || config.topic || DEFAULT_NTFY_TOPIC).trim();
+  if (!topic) return { sent: false, topic: '', error: 'No ntfy topic is set.' };
+  if (!force && config.enabled === false) return { sent: false, topic, error: 'Phone alerts are switched off.' };
   try {
+    const safeTitle = String(title || 'DronieX Order Alert').replace(/[^\x20-\x7E]/g, '').trim() || 'DronieX Order Alert';
     const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
       method: 'POST',
       headers: {
-        Title: title,
-        Priority: config.silent !== false ? 'low' : 'default',
-        Tags: sound ? 'bell_slash,loudspeaker' : 'bell_slash,package',
+        Title: safeTitle,
+        Priority: config.silent === true ? 'low' : 'default',
+        Tags: sound ? 'loudspeaker' : 'package',
         Click: `${SITE}/admin`
       },
       body
     });
-    return { sent: res.ok, error: res.ok ? null : 'Failed to post to ntfy' };
+    return { sent: res.ok, topic, error: res.ok ? null : `ntfy HTTP ${res.status}` };
   } catch (err) {
-    return { sent: false, error: err.message };
+    return { sent: false, topic, error: err.message };
   }
 }
 

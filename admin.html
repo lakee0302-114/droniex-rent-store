@@ -443,7 +443,7 @@
                 <span>🔔</span>
                 <span>ntfy Topic Channel Name</span>
               </label>
-              <input type="text" id="ntfyConfigTopic" value="" placeholder="a long random name only you know" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-amber-500 focus:outline-none" />
+              <input type="text" id="ntfyConfigTopic" value="droniex_orders_0740309322" placeholder="droniex_orders_0740309322" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:border-amber-500 focus:outline-none" />
               <p class="text-[11px] text-slate-400 mt-1">Your private alert channel. Anyone who knows the name can read the alerts, so keep it long, random and private.</p>
             </div>
 
@@ -1611,25 +1611,24 @@
       try {
         const res = await dbFetch('config/ntfy');
         if (!res.ok) return;
-        const cfg = sanitizeData(await res.json());
-        if (cfg) {
-          const topEl = document.getElementById('ntfyConfigTopic');
-          const silEl = document.getElementById('ntfyConfigSilent');
-          const enEl = document.getElementById('ntfyConfigEnabled');
-          const badgeEl = document.getElementById('ntfyGatewayStatusBadge');
+        const cfg = sanitizeData(await res.json()) || {};
+        const topEl = document.getElementById('ntfyConfigTopic');
+        const silEl = document.getElementById('ntfyConfigSilent');
+        const enEl = document.getElementById('ntfyConfigEnabled');
+        const badgeEl = document.getElementById('ntfyGatewayStatusBadge');
+        const activeTopic = cfg.topic || 'droniex_orders_0740309322';
 
-          if (topEl && cfg.topic) topEl.value = cfg.topic;
-          if (silEl && cfg.silent !== undefined) silEl.checked = Boolean(cfg.silent);
-          if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
+        if (topEl) topEl.value = activeTopic;
+        if (silEl && cfg.silent !== undefined) silEl.checked = Boolean(cfg.silent);
+        if (enEl && cfg.enabled !== undefined) enEl.checked = Boolean(cfg.enabled);
 
-          if (badgeEl) {
-            if (cfg.enabled !== false) {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
-              badgeEl.textContent = cfg.topic ? '🟢 ntfy Live (Topic: ' + cfg.topic + ')' : '⚪ Enter a topic name';
-            } else {
-              badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-950 border border-amber-800 text-amber-300';
-              badgeEl.textContent = '🟡 ntfy Paused';
-            }
+        if (badgeEl) {
+          if (cfg.enabled !== false) {
+            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 border border-emerald-800 text-emerald-300';
+            badgeEl.textContent = '🟢 ntfy Live (Topic: ' + activeTopic + ')';
+          } else {
+            badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-950 border border-amber-800 text-amber-300';
+            badgeEl.textContent = '🟡 ntfy Paused';
           }
         }
       } catch (e) {}
@@ -1641,7 +1640,7 @@
       const enEl = document.getElementById('ntfyConfigEnabled');
       const badgeEl = document.getElementById('ntfyGatewayStatusBadge');
 
-      const topic = (topEl ? topEl.value : '').trim();
+      const topic = (topEl ? topEl.value : '').trim() || 'droniex_orders_0740309322';
       const silent = silEl ? silEl.checked : true;
       const enabled = enEl ? enEl.checked : true;
 
