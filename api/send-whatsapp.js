@@ -1,10 +1,10 @@
 // Vercel Serverless Function: staff-only tests of the notification channels (ntfy, Brevo).
 // Path: /api/send-whatsapp
-// Customers never call this: booking confirmations are sent by the server once the advance is paid (_notify.js).
+// Customers never call this: booking confirmations are sent by the server when a reservation is saved (_notify.js).
 // Every POST needs "Authorization: Bearer <Firebase ID token>" of an account listed under /admins.
 const { verifyAdmin } = require('./_firebase');
 const { sendPush, sendEmail } = require('./_notify');
-const { fail } = require('./_payments');
+const { fail } = require('./_booking');
 
 module.exports = async (req, res) => {
   if (req.method === 'GET') return res.status(200).json({ status: 'ok', service: 'DronieX Notification API' });

@@ -1,14 +1,14 @@
-// POST /api/booking -> { booking }. The only way a visitor can write a reservation: the server picks the
-// reference, the price and the payment state, and cleans every text field.
+// POST /api/booking -> { booking }. Server-validated direct reservation (pay at store pickup).
 const crypto = require('crypto');
 const { db, createOnce } = require('./_firebase');
-const { clean, sriLankaToday, unitsOf, clashes } = require('./_booking');
-const { priceBooking, fail } = require('./_payments');
+const { clean, sriLankaToday, unitsOf, clashes, priceBooking, fail } = require('./_booking');
+const { notifyBooking } = require('./_notify');
 
 const TITLES = {
   'dji-mini-4-pro-combo': 'DJI Mini 4 Pro Drone — Fly More Combo',
   'dji-osmo-mobile-se': 'DJI Osmo Mobile SE — Smartphone Gimbal',
   'dji-osmo-mobile-7p': 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal',
+  'insta360-x4': 'Insta360 X4 — 8K 360° Camera',
   'jbl-partybox-320': 'JBL PartyBox Stage 320 — Party Speaker',
   'jbl-partybox-320-combo': 'JBL PartyBox 320 + Dual Wireless Mics (Combo)',
   'jbl-wireless-mic': 'JBL Dual Wireless Microphones'
@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
     const input = req.body || {};
     const itemId = String(input.itemId || '');
     if (!Object.prototype.hasOwnProperty.call(TITLES, itemId)) throw invalid('This item cannot be booked online. Please call 070 187 5455.');
-    const sound = input.gearType === 'sound' && itemId.startsWith('jbl-');
+    const sound = itemId.startsWith('jbl-');
 
     const customerName = clean(input.customerName, 80);
     const phone = clean(input.phone, 20);
@@ -86,23 +86,19 @@ module.exports = async (req, res) => {
       verifiedAt: now.toISOString(),
       createdAt: now.toISOString(),
       bookingState: 'pending',
-      status: 'Awaiting Booking Advance',
-      paymentStatus: 'awaiting_advance',
-      paymentExpiresAt: new Date(now.getTime() + 30 * 60000).toISOString()
+      status: 'Confirmed · Pending Store Pickup'
     };
     if (sound) {
       booking.gearType = 'sound';
       booking.category = 'Music & Sound Equipment';
-      booking.eventLocation = clean(input.eventLocation, 120) || 'Galle District';
     }
     booking.schedule = `${pickupDate} (${booking.pickupTime}) to ${returnDate} (${booking.returnTime}) · ${booking.rentalDays} Day${booking.rentalDays > 1 ? 's' : ''}`;
 
-    const prefix = `${sound ? 'DX-SND' : 'DX'}-${sriLankaToday().slice(0, 4)}-`;
+    const prefix = `DX-${sriLankaToday().slice(0, 4)}-`;
     booking.orderId = prefix + crypto.randomInt(100000, 1000000);
     const price = await priceBooking(booking);
     booking.totalLkr = price.total;
     booking.discount = price.discount;
-    booking.advanceDueLkr = price.advance;
     await checkFree(booking);
 
     let saved = await createOnce(`reservations/${booking.orderId}`, booking);
@@ -118,6 +114,14 @@ module.exports = async (req, res) => {
     if (earlier) {
       await db(`reservations/${booking.orderId}`, 'DELETE');
       throw invalid(TAKEN, 409);
+    }
+
+    try {
+      if (await createOnce(`reservations/${booking.orderId}/notifiedAt`, new Date().toISOString())) {
+        await notifyBooking(booking);
+      }
+    } catch (notifyErr) {
+      console.error('Booking notification failed:', notifyErr.message);
     }
 
     res.status(200).json({ booking });

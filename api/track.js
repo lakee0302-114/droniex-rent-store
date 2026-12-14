@@ -1,7 +1,6 @@
 // GET /api/track?id=DX-2026-123456 -> { booking: status summary without contact details }
 const { db } = require('./_firebase');
-const { trackingSummary } = require('./_booking');
-const { isOrderId, fail } = require('./_payments');
+const { isOrderId, trackingSummary, fail } = require('./_booking');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });

@@ -63,9 +63,7 @@ async function sendEmail({ to, subject, html }) {
   }
 }
 
-// How the remaining balance will be paid, and a marker so sandbox payments are never mistaken for money
-const balanceMethod = (b) => (b.paymentMethod === 'Online Transfer' ? 'Online Bank Transfer' : 'Pay at Store Pickup');
-const testTag = (b) => (b.paymentMode === 'test' ? ' (TEST PAYMENT)' : '');
+const paymentMethodLabel = (b) => (b.paymentMethod === 'Online Transfer' ? 'Online Bank Transfer' : 'Pay at Store Pickup');
 
 function confirmationHtml(b) {
   const trackUrl = `${SITE}/?track=${encodeURIComponent(b.orderId)}`;
@@ -77,15 +75,13 @@ function confirmationHtml(b) {
         <p style="color: #64748b; font-size: 12px; margin-top: 4px;">Official Equipment Booking Confirmation</p>
       </div>
       <p style="font-size: 14px; line-height: 1.6;">Dear <strong>${clean(b.customerName, 80) || 'Valued Customer'}</strong>,</p>
-      <p style="font-size: 13px; line-height: 1.6; color: #475569;">Thank you for choosing DronieX! Your booking advance has been received and your reservation is confirmed.</p>
+      <p style="font-size: 13px; line-height: 1.6; color: #475569;">Thank you for choosing DronieX! Your equipment reservation is confirmed. Please inspect your gear and settle payment upon pickup at our Galle store.</p>
       <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin: 20px 0; font-size: 13px; line-height: 1.8;">
         <div><strong>📋 Tracking Reference ID:</strong> <span style="font-family: monospace; color: #0284c7; font-weight: bold;">${clean(b.orderId, 30)}</span></div>
         <div><strong>📦 Equipment Reserved:</strong> ${clean(b.itemsSummary, 200)}</div>
         <div><strong>📅 Rental Period:</strong> ${clean(b.schedule, 200)}</div>
         <div><strong>💰 Total Rental Fee:</strong> <span style="color: #059669; font-weight: bold;">Rs. ${rupees(b.totalLkr)}</span></div>
-        <div><strong>✅ Advance Paid Online:</strong> <span style="color: #059669; font-weight: bold;">Rs. ${rupees(b.advancePaidLkr)}</span>${testTag(b)}</div>
-        <div><strong>💵 Balance Due at Store:</strong> <span style="font-weight: bold;">Rs. ${Number(b.balanceLkr || 0).toLocaleString('en-LK')}</span></div>
-        <div><strong>💳 Balance Payment:</strong> ${balanceMethod(b)}</div>
+        <div><strong>💳 Payment Method:</strong> ${paymentMethodLabel(b)}</div>
       </div>
       <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 20px 0; font-size: 12px; line-height: 1.6; color: #166534;">
         <strong>📍 Store Pickup Location:</strong><br />
@@ -109,15 +105,13 @@ function confirmationHtml(b) {
 }
 
 // Everything is taken from the stored booking, never from what a browser sends.
-async function notifyPaidBooking(b) {
+async function notifyBooking(b) {
   const sound = isSound(b);
-  const advance = `Rs. ${rupees(b.advancePaidLkr)}${testTag(b)}`;
-  const balance = `Rs. ${Number(b.balanceLkr || 0).toLocaleString('en-LK')}`;
 
   const [push, mail] = await Promise.all([
     sendPush({
       title: `${sound ? 'New Sound Order' : 'New Order'}: ${b.orderId}`,
-      body: `📋 Order: ${b.orderId}\n👤 Customer: ${b.customerName}\n📞 Contact: ${b.phone}\n📦 Gear: ${b.itemsSummary}\n💰 Fee: Rs. ${rupees(b.totalLkr)}\n✅ Advance: ${advance}\n💵 Balance: ${balance}\n📅 Dates: ${b.schedule}`,
+      body: `📋 Order: ${b.orderId}\n👤 Customer: ${b.customerName}\n📞 Contact: ${b.phone}\n📦 Gear: ${b.itemsSummary}\n💰 Fee: Rs. ${rupees(b.totalLkr)}\n💳 Payment: ${paymentMethodLabel(b)}\n📅 Dates: ${b.schedule}`,
       sound
     }),
     sendEmail({
@@ -131,4 +125,4 @@ async function notifyPaidBooking(b) {
   }
 }
 
-module.exports = { notifyPaidBooking, sendPush, sendEmail };
+module.exports = { notifyBooking, sendPush, sendEmail };

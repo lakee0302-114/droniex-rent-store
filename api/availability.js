@@ -1,7 +1,6 @@
 // GET /api/availability -> { bookings: [dates and equipment only] } for the public calendars.
 const { db } = require('./_firebase');
-const { availabilityEntries } = require('./_booking');
-const { fail } = require('./_payments');
+const { availabilityEntries, fail } = require('./_booking');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });

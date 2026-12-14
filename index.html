@@ -13,7 +13,6 @@
   <!-- Google Firebase SDK for Real SMS Phone Verification -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="/advance-payment.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -568,7 +567,7 @@
           </h1>
 
           <p id="heroSubtext" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium leading-relaxed max-w-xl mx-auto">
-            Choose your gear, pick your dates and reserve with a small online booking advance. Test the equipment and pay the balance when you collect at our Galle store.
+            Choose your gear, pick your dates and reserve online in 1 minute. Test the equipment and pay when you collect at our Galle store.
           </p>
 
           <!-- 3 EASY STEPS BANNER (Simple enough for anyone to understand) -->
@@ -591,7 +590,7 @@
               <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shrink-0">3</div>
               <div>
                 <div class="text-xs font-black text-slate-900 dark:text-white">Pick Up &amp; Pay</div>
-                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Pay balance at store</div>
+                <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Pay at store pickup</div>
               </div>
             </div>
           </div>
@@ -694,7 +693,7 @@
             <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Simple 3 Steps</span>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">How Renting Works</h2>
           </div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">✓ Small Booking Advance</span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">✓ Pay at Store Pickup</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -716,7 +715,7 @@
             </div>
             <h3 class="text-base font-black text-slate-900 dark:text-white">Book Online or WhatsApp</h3>
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Reserve your dates online with a booking advance from Rs. 200, depending on the item. The balance is paid at the store.
+              Reserve your dates online or via WhatsApp with zero upfront online payment required.
             </p>
           </div>
 
@@ -725,9 +724,9 @@
             <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-base">
               3
             </div>
-            <h3 class="text-base font-black text-slate-900 dark:text-white">Pick Up &amp; Pay the Balance</h3>
+            <h3 class="text-base font-black text-slate-900 dark:text-white">Pick Up &amp; Pay at Store</h3>
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Collect at our Galle store (5 mins from Galle Fort). Test the gear with our free pilot briefing, and pay the balance on pickup.
+              Collect at our Galle store (5 mins from Galle Fort). Test the gear with our free walkthrough, and pay upon pickup.
             </p>
           </div>
         </div>
@@ -956,7 +955,7 @@
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 text-white p-5 sm:p-7 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-white">Reserve Your Gear in Galle</h2>
-          <p class="text-xs text-slate-300 mt-0.5">Instant WhatsApp hold • Small online advance • 5 min to Galle Fort.</p>
+          <p class="text-xs text-slate-300 mt-0.5">Instant online booking • Pay at store pickup • 5 min to Galle Fort.</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="sheen-btn py-3 sm:py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-xs text-center whitespace-nowrap shadow-md transition">
@@ -1161,9 +1160,8 @@
               Clear Form
             </button>
             <button type="submit" id="kycSubmitBtn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
-              Pay Advance &amp; Reserve →
+              Confirm Reservation →
             </button>
-            <p id="kycAdvanceLine" class="w-full text-right text-xs font-bold text-emerald-700 dark:text-emerald-400"></p>
           </div>
         </form>
       </div>
@@ -2645,10 +2643,44 @@
     let _availabilityLoadedAt = 0;
     let _availabilityHash = '';
 
-    async function syncAvailability() {
-      if (Date.now() - _availabilityLoadedAt < 60000) return;
+    function isLegacyAbandoned(b) {
+      return !!b && b.paymentStatus === 'awaiting_advance' && b.bookingState === 'pending' &&
+        Date.parse(b.paymentExpiresAt || 0) < Date.now();
+    }
+
+    async function fetchAvailabilityEntries() {
+      try {
+        const res = await fetch('/api/availability', { cache: 'no-store' });
+        const data = res.ok ? await res.json() : null;
+        return data && Array.isArray(data.bookings) ? data.bookings : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function createDirectBooking(details) {
+      const res = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(details)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.booking) throw new Error(data.error || 'Could not save your booking. Please try again.');
+      return data.booking;
+    }
+
+    async function fetchTrackedBooking(orderId) {
+      const res = await fetch(`/api/track?id=${encodeURIComponent(orderId)}`, { cache: 'no-store' });
+      if (res.status === 400 || res.status === 404) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.booking) throw new Error(data.error || 'Unable to check the booking right now.');
+      return data.booking;
+    }
+
+    async function syncAvailability(force = false) {
+      if (!force && Date.now() - _availabilityLoadedAt < 60000) return;
       _availabilityLoadedAt = Date.now();
-      const entries = await DXAdvance.availability();
+      const entries = await fetchAvailabilityEntries();
       if (!entries) return;
       const hash = JSON.stringify(entries);
       if (hash === _availabilityHash) return;
@@ -3559,7 +3591,7 @@
       const allBookings = Array.isArray(appState.bookings) ? appState.bookings : [];
       const item = appState.items.find(it => it.id === itemId) || { id: itemId };
       return allBookings.filter(b => {
-        if (!b || !b.pickupDate || !b.returnDate || DXAdvance.isAbandoned(b)) return false;
+        if (!b || !b.pickupDate || !b.returnDate || isLegacyAbandoned(b)) return false;
         if (!bookingUsesItem(b, item)) return false;
         const st = (b.bookingState || b.status || '').toLowerCase();
         if (st.includes('cancel') || st.includes('return') || st === 'completed') return false;
@@ -4147,7 +4179,6 @@
         openReservationForItem(item.id);
         return;
       }
-      if (DXAdvance.blocked(item.id)) return;
       if (!appState.pickupDate || appState.pickupDate < getLocalYmd(0) || appState.returnDate <= appState.pickupDate) {
         showToast('Please choose a pickup date from today onwards and a later return date.');
         return;
@@ -4217,16 +4248,17 @@
 
       saveState();
       updateVerifiedStatusUI();
-      // The booking is only confirmed (and notifications sent) after the booking advance is paid
       const submitBtn = document.getElementById('kycSubmitBtn');
       if (submitBtn) submitBtn.disabled = true;
-      showToast('Opening secure payment for your booking advance...');
+      showToast('Confirming your reservation...');
       try {
-        const booking = await DXAdvance.createBooking(details);
+        const booking = await createDirectBooking(details);
         rememberMyBooking(booking);
         const trackInput = document.getElementById('trackOrderIdInput');
         if (trackInput) trackInput.value = booking.orderId;
-        await DXAdvance.start(booking.orderId);
+        await syncAvailability(true);
+        openOrderSuccessModal(booking);
+        showOrderConfirmedStatus();
       } catch (err) {
         showToast(err.message || 'Could not save your booking. Check your connection and try again.');
       }
@@ -4491,11 +4523,7 @@
         `*Reserved Equipment:* ${b.itemsSummary}\n` +
         `*Rental Period:* ${b.schedule}\n` +
         `*Total Rental Fee:* Rs. ${Number(b.totalLkr).toLocaleString('en-LK')}\n` +
-        (Number(b.advancePaidLkr) > 0
-          ? `*Advance Paid Online:* Rs. ${Number(b.advancePaidLkr).toLocaleString('en-LK')}${b.paymentMode === 'test' ? ' (TEST PAYMENT)' : ''}\n` +
-            `*Balance Due at Store:* Rs. ${Number(b.balanceLkr || 0).toLocaleString('en-LK')}\n` +
-            `*Balance Payment:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n`
-          : `*Payment Method:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n`) +
+        `*Payment Method:* ${b.paymentMethod || 'Pay at Store Pickup'}\n\n` +
         `*Hirer Details:* ${b.customerName} | NIC: ${b.nic || '—'} | Phone: ${b.phone}${waDisplay}\n` +
         `──────────────────────\n` +
         `*Store Pickup Location:*\n` +
@@ -4512,7 +4540,7 @@
       statusBox.innerHTML = `
         <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
           <span>✓</span>
-          <span>Advance received. Your confirmation is on its way; keep your Tracking ID for pickup.</span>
+          <span>Reservation confirmed! Confirmation details sent; keep your Tracking ID for store pickup.</span>
         </div>
       `;
     }
@@ -5129,8 +5157,8 @@
       `;
       let found = null;
       try {
-        const latest = await DXAdvance.track(queryId);
-        if (latest) found = own ? { ...latest, ...own, status: latest.status, bookingState: latest.bookingState, paymentStatus: latest.paymentStatus } : latest;
+        const latest = await fetchTrackedBooking(queryId);
+        if (latest) found = own ? { ...latest, ...own, status: latest.status, bookingState: latest.bookingState } : latest;
       } catch (err) {
         console.warn('Order lookup error:', err);
         found = own;
@@ -5298,12 +5326,6 @@
       firebaseFetchInventoryFromCloud();
       syncAvailability();
       startRealtimeCloudSync();
-      DXAdvance.watchTotal('reserveEstimatedTotal', 'kycAdvanceLine', () => appState.selectedContractItemId || appState.items[0]?.id);
-      DXAdvance.handleReturn((booking) => {
-        rememberMyBooking(booking);
-        openOrderSuccessModal(booking);
-        showOrderConfirmedStatus();
-      });
       const trackParam = new URLSearchParams(window.location.search).get('track');
       if (trackParam && trackParam.trim()) {
         const trackIn = document.getElementById('trackOrderIdInput');

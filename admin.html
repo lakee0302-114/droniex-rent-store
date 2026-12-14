@@ -1871,28 +1871,14 @@
       showToast('✓ All gear units are now Available on Store Catalog!');
     }
 
-    // The customer left without paying the advance and the payment window has passed
+    // Legacy unpaid online-advance attempts before direct booking was enabled
     function isUnpaidExpired(b) {
       return b.paymentStatus === 'awaiting_advance' && b.bookingState === 'pending' &&
         Date.parse(b.paymentExpiresAt || 0) < Date.now();
     }
 
-    function paymentNote(b) {
-      const paid = Number(b.advancePaidLkr || 0);
-      let text = '';
-      let tone = 'text-emerald-400';
-      if (paid > 0) {
-        const settled = b.bookingState === 'picked_up' || b.bookingState === 'returned';
-        const balance = Math.max(0, Number(b.totalLkr || 0) - paid);
-        text = `💳 Advance Rs. ${paid.toLocaleString('en-LK')} paid` + (settled ? '' : ` · Balance Rs. ${balance.toLocaleString('en-LK')}`);
-      } else if (isUnpaidExpired(b)) {
-        text = '✕ Advance not paid (expired)';
-        tone = 'text-rose-400';
-      } else if (b.paymentStatus === 'awaiting_advance' && b.bookingState === 'pending') {
-        text = '… Awaiting advance payment';
-        tone = 'text-amber-400';
-      }
-      return text ? `<div class="mt-1 text-[10px] font-bold ${tone}">${text}</div>` : '';
+    function paymentNote() {
+      return '';
     }
 
     function updateKpis() {
