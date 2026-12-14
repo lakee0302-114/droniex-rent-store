@@ -640,36 +640,21 @@
         </div>
       </section>
 
-      <!-- COMPACT RENTAL DATES BAR -->
-      <section id="rentalDatesBar" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xs">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          
-          <div class="flex flex-1 items-center gap-2 sm:gap-3 min-w-0">
-            <div class="flex-1 min-w-0">
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Pickup Date</label>
-              <div class="relative cursor-pointer" onclick="openCalendarPopup('pickupDateInput', 'Select Pickup Date')">
-                <input type="date" id="pickupDateInput" value="2026-11-26" readonly onchange="updateRentalSchedule()" class="w-full min-w-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
-              </div>
-            </div>
+      <!-- HIDDEN DATE STATE INPUTS (kept for booking schedule compatibility) -->
+      <div class="hidden" aria-hidden="true">
+        <input type="date" id="pickupDateInput" value="2026-11-26" readonly onchange="updateRentalSchedule()" />
+        <input type="date" id="returnDateInput" value="2026-11-27" readonly onchange="updateRentalSchedule()" />
+        <span id="durationBadgeText">1 Day</span>
+      </div>
 
-            <div class="flex-1 min-w-0" id="returnDateWrapper">
-              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Return Date</label>
-              <div class="relative cursor-pointer" onclick="openCalendarPopup('returnDateInput', 'Select Return Date')">
-                <input type="date" id="returnDateInput" value="2026-11-27" readonly onchange="updateRentalSchedule()" class="w-full min-w-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 text-sm sm:text-xs text-slate-900 dark:text-white font-bold cursor-pointer focus:outline-none transition" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Duration Presets & Badge -->
-          <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-              <button type="button" onclick="setQuickDays(1)" class="px-3 sm:px-2.5 py-2 sm:py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">1 Day</button>
-              <button type="button" onclick="setQuickDays(2)" class="px-3 sm:px-2.5 py-2 sm:py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">2 Days</button>
-              <button type="button" onclick="setQuickDays(7)" class="px-3 sm:px-2.5 py-2 sm:py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">7 Days</button>
-            </div>
-            <div id="durationBadgeText" class="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">1 Day</div>
-          </div>
-
+      <!-- QUICK CATEGORY IMAGE STRIP (Click to filter & scroll to category) -->
+      <section id="categoryShowcaseBar" aria-label="Browse Equipment Categories" class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Browse by Category</span>
+          <button type="button" onclick="filterByCategory('All')" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">View All →</button>
+        </div>
+        <div id="categoryShowcaseGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <!-- Populated dynamically by renderCategoryShowcase() -->
         </div>
       </section>
 
@@ -682,7 +667,7 @@
         <span class="text-[11px] font-semibold bg-white/15 px-2.5 py-1 rounded-full">Auto-applied at checkout</span>
       </div>
 
-      <section id="catalogSection" class="space-y-4 pt-1">
+      <section id="catalogSection" class="space-y-4 pt-1 scroll-mt-24">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">Equipment Catalog</h2>
@@ -3028,7 +3013,46 @@
       renderCatalog();
     }
 
+    function renderCategoryShowcase() {
+      const grid = document.getElementById('categoryShowcaseGrid');
+      if (!grid) return;
+      const defs = [
+        { cat: 'Aerial Drones', label: 'Drones', sub: 'DJI Mini 4 Pro', img: 'dji-mini4-1.jpg', contain: false },
+        { cat: '360° Cameras', label: '360° Cameras', sub: 'Insta360 X4 8K', img: 'insta360-x4-1.jpg', contain: false },
+        { cat: 'Smartphone Gimbals', label: 'Gimbals', sub: 'DJI Osmo SE & 7P', img: 'dji-om7p-1.jpg', contain: false },
+        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', sub: 'PartyBox 320 & Mics', img: 'jbl-partybox-320-mics-combo.png', contain: true }
+      ];
+      grid.innerHTML = defs.map(d => {
+        const catItems = appState.items.filter(i => i.category === d.cat);
+        const availItems = catItems.filter(i => i.available);
+        const hasAvail = availItems.length > 0;
+        const minRate = catItems.length ? Math.min(...catItems.map(i => applyPromoPrice(i.dailyRateLkr))) : 0;
+        const active = appState.selectedCategory === d.cat;
+        return `
+          <button type="button" onclick="filterByCategory('${d.cat.replace(/'/g, "\\'")}')"
+            class="group flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              active
+                ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 ring-1 ring-blue-500/40 shadow-xs'
+                : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-slate-800'
+            }">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center">
+              <img src="${d.img}" alt="${d.label}" class="w-full h-full ${d.contain ? 'object-contain p-1' : 'object-cover'} group-hover:scale-105 transition-transform duration-200" loading="lazy" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${hasAvail ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                <span class="text-xs font-black text-slate-900 dark:text-white truncate">${d.label}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${d.sub}</div>
+              ${minRate ? `<div class="text-[10px] font-bold text-blue-600 dark:text-blue-400 mt-0.5">From Rs. ${Math.round(minRate).toLocaleString('en-LK')}/day</div>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderCategoryPills() {
+      renderCategoryShowcase();
       const bar = document.getElementById('categoryFilterBar');
       if (!bar) return;
       const categories = ['All', 'Aerial Drones', '360° Cameras', 'Smartphone Gimbals', 'Sound & Party Gear'];
