@@ -9,3 +9,6 @@ push.bat
 *service-account*.json
 *serviceAccount*.json
 *firebase-adminsdk*.json
+
+*.docx
+.claude/
