@@ -1,10 +1,10 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/sound", "destination": "/", "permanent": true },
-    { "source": "/sound.html", "destination": "/", "permanent": true },
-    { "source": "/jbl-partybox-rent-galle", "destination": "/", "permanent": true },
-    { "source": "/jbl-partybox-rent-galle.html", "destination": "/", "permanent": true }
+    { "source": "/sound", "destination": "/jbl-rent-in-galle", "permanent": true },
+    { "source": "/sound.html", "destination": "/jbl-rent-in-galle", "permanent": true },
+    { "source": "/jbl-partybox-rent-galle", "destination": "/jbl-rent-in-galle", "permanent": true },
+    { "source": "/jbl-partybox-rent-galle.html", "destination": "/jbl-rent-in-galle", "permanent": true }
   ],
   "headers": [
     {
