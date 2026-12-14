@@ -1902,9 +1902,9 @@
         serialNo: '',
         rcSerialNo: '',
         batterySdSpec: 'JBL PartyBox Stage 320 + 2 Wireless Mics + Receiver',
-        image: 'jbl-partybox-320-mics-combo.png',
-        gallery: ['jbl-partybox-320-mics-combo.png', 'jbl-partybox-320.png', 'jbl-wireless-mic.png'],
-        fallbackImage: 'jbl-partybox-320.png',
+        image: 'jbl-partybox-320-mics-combo.png?v=2',
+        gallery: ['jbl-partybox-320-mics-combo.png?v=2', 'jbl-partybox-320.png?v=2', 'jbl-wireless-mic.png?v=2'],
+        fallbackImage: 'jbl-partybox-320.png?v=2',
         officialUrl: 'https://www.jbl.com/party-speakers/',
         includes: [
           'JBL PartyBox Stage 320 (240W) with LED Lightshow & 6–8+ Hr Battery',
@@ -1940,9 +1940,9 @@
         serialNo: '',
         rcSerialNo: '',
         batterySdSpec: 'JBL PartyBox Stage 320 + Power Cord',
-        image: 'jbl-partybox-320.png',
-        gallery: ['jbl-partybox-320.png'],
-        fallbackImage: 'jbl-partybox-320.png',
+        image: 'jbl-partybox-320.png?v=2',
+        gallery: ['jbl-partybox-320.png?v=2'],
+        fallbackImage: 'jbl-partybox-320.png?v=2',
         officialUrl: 'https://www.jbl.com/party-speakers/',
         includes: [
           'Built-in Swappable Battery (6–8+ Hrs Backup or Unlimited on AC)',
@@ -1974,9 +1974,9 @@
         serialNo: '',
         rcSerialNo: '',
         batterySdSpec: '2 Wireless Microphones + UHF Receiver Dongle',
-        image: 'jbl-wireless-mic.png',
-        gallery: ['jbl-wireless-mic.png'],
-        fallbackImage: 'jbl-wireless-mic.png',
+        image: 'jbl-wireless-mic.png?v=2',
+        gallery: ['jbl-wireless-mic.png?v=2'],
+        fallbackImage: 'jbl-wireless-mic.png?v=2',
         officialUrl: 'https://www.jbl.com/party-speakers/',
         includes: [
           'Two Genuine JBL Metal-Grille Wireless Handheld Microphones',
@@ -2979,7 +2979,7 @@
         { cat: 'Aerial Drones', label: 'Drones', img: 'dji-mini4-1.jpg', contain: false },
         { cat: '360° Cameras', label: '360° Cameras', img: 'insta360-x4-1.jpg', contain: false },
         { cat: 'Smartphone Gimbals', label: 'Gimbals', img: 'dji-om7p-1.jpg', contain: false },
-        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', img: 'jbl-partybox-320-mics-combo.png', contain: true }
+        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', img: 'jbl-partybox-320-mics-combo.png?v=2', contain: false }
       ];
       grid.innerHTML = defs.map(d => {
         const catItems = appState.items.filter(i => i.category === d.cat);
@@ -3218,7 +3218,7 @@
             <div>
               <!-- Big Clear Product Image Header with 3-4 Photo Switcher -->
               <div class="relative h-64 bg-slate-100 dark:bg-slate-800/60 overflow-hidden flex items-center justify-center">
-                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full ${isSound ? 'object-contain p-6' : 'object-cover'} transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
+                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
 
                 <div class="absolute top-3.5 left-3.5">
                   <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : isSound ? 'bg-orange-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
