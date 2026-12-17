@@ -2,6 +2,7 @@
 // Keys come from environment variables only; the database just holds on/off switches and addresses.
 const { db } = require('./_firebase');
 const { clean } = require('./_booking');
+const { agreementDetails, buildAgreementPdfBuffer } = require('./_agreement_pdf');
 
 const SITE = 'https://www.droniex.lk';
 
@@ -43,22 +44,26 @@ async function sendPush({ title, body, sound, force = false }) {
   }
 }
 
-async function sendEmail({ to, subject, html }) {
+async function sendEmail({ to, subject, html, attachments }) {
   const apiKey = String(process.env.EMAIL_API_KEY || process.env.BREVO_API_KEY || '').trim();
   if (!apiKey) return { sent: false, error: 'EMAIL_API_KEY is not set.' };
   const config = await setting('email');
   if (config.enabled === false) return { sent: false, error: 'Email is switched off.' };
   const storeEmail = String(config.storeEmail || 'rentstore@droniex.lk').trim();
+  const payload = {
+    sender: { name: 'DronieX Rent Store', email: storeEmail },
+    to: [to || { email: storeEmail, name: 'Store Owner' }],
+    subject,
+    htmlContent: html
+  };
+  if (Array.isArray(attachments) && attachments.length) {
+    payload.attachment = attachments;
+  }
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { name: 'DronieX Rent Store', email: storeEmail },
-        to: [to || { email: storeEmail, name: 'Store Owner' }],
-        subject,
-        htmlContent: html
-      })
+      body: JSON.stringify(payload)
     });
     return { sent: res.ok, error: res.ok ? null : JSON.stringify(await res.json().catch(() => ({ status: res.status }))) };
   } catch (err) {
@@ -71,6 +76,8 @@ const paymentMethodLabel = (b) => (b.paymentMethod === 'Online Transfer' ? 'Onli
 function confirmationHtml(b) {
   const trackUrl = `${SITE}/?track=${encodeURIComponent(b.orderId)}`;
   const cancelUrl = `https://wa.me/94701875455?text=${encodeURIComponent(`Hello DronieX, I would like to cancel or modify my reservation (${b.orderId}).`)}`;
+  const agr = agreementDetails(b);
+  const agrTermsHtml = agr.terms.map((t) => `<li style="margin-bottom: 4px;">${t}</li>`).join('');
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; color: #1e293b;">
       <div style="text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px;">
@@ -105,12 +112,33 @@ function confirmationHtml(b) {
         <a href="${cancelUrl}" style="color: #059669; font-weight: 700; text-decoration: underline;">WhatsApp (070 187 5455)</a>,
         phone (<strong>070 187 5455</strong>), or email <a href="mailto:rentstore@droniex.lk" style="color: #0284c7; text-decoration: none;">rentstore@droniex.lk</a>.
       </div>
+      <div style="border-top: 2px solid #0f172a; margin-top: 22px; padding-top: 16px; font-size: 12px; line-height: 1.6; color: #1e293b;">
+        <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #0f172a; margin-bottom: 6px;">📄 ${agr.title} — CUSTOMER COPY (ATTACHED AS PDF)</div>
+        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 11.5px;">
+          <div><strong>Agreement No:</strong> ${clean(b.orderId, 30)}</div>
+          <div><strong>Renter:</strong> ${clean(b.customerName, 80)} &nbsp;|&nbsp; <strong>NIC/Passport:</strong> ${clean(b.nic || '—', 30)}</div>
+          <div><strong>Equipment:</strong> ${clean(b.itemsSummary, 200)}</div>
+          <div><strong>Equipment S/N:</strong> <span style="font-family: monospace;">${agr.serialNo}</span> &nbsp;|&nbsp; <strong>Battery / Accessory S/N:</strong> <span style="font-family: monospace;">${agr.batterySerials}</span></div>
+        </div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 11px; color: #475569;">${agrTermsHtml}</ul>
+        <p style="font-size: 11px; color: #64748b; margin-top: 8px; margin-bottom: 0;"><em>A printable PDF copy of your Rental Agreement is attached below. Physical signature takes place at store pickup.</em></p>
+      </div>
     </div>`;
 }
 
 // Everything is taken from the stored booking, never from what a browser sends.
 async function notifyBooking(b) {
   const sound = isSound(b);
+  let attachments = [];
+  try {
+    const pdfBuf = buildAgreementPdfBuffer(b);
+    attachments = [{
+      name: `DronieX-Rental-Agreement-${clean(b.orderId || 'COPY', 30)}.pdf`,
+      content: pdfBuf.toString('base64')
+    }];
+  } catch (pdfErr) {
+    console.error('Agreement PDF generation failed:', pdfErr.message);
+  }
 
   const [push, mail] = await Promise.all([
     sendPush({
@@ -121,7 +149,8 @@ async function notifyBooking(b) {
     sendEmail({
       to: b.email ? { email: b.email, name: b.customerName || 'Customer' } : null,
       subject: `DronieX Equipment Rental Confirmation [${b.orderId}]`,
-      html: confirmationHtml(b)
+      html: confirmationHtml(b),
+      attachments
     })
   ]);
   for (const [name, result] of [['push', push], ['email', mail]]) {
