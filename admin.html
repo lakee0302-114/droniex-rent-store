@@ -2676,12 +2676,14 @@
       const emergCombined = [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
+      const defaultAudioSerial = (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '';
+      const defaultAudioBattery = (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '';
       const serEl = document.getElementById('editAgrSerialNo');
-      if (serEl) serEl.value = b.serialNo || '';
+      if (serEl) serEl.value = b.serialNo || defaultAudioSerial;
       const rcEl = document.getElementById('editAgrRcSerialNo');
       if (rcEl) rcEl.value = b.rcSerialNo || '';
       const batEl = document.getElementById('editAgrBatterySerials');
-      if (batEl) batEl.value = b.batterySerials || '';
+      if (batEl) batEl.value = b.batterySerials || defaultAudioBattery;
       const photosBox = document.getElementById('editAgrIdPhotosBox');
       if (photosBox) {
         if (b.idFrontPhoto || b.idBackPhoto) {
@@ -2776,6 +2778,8 @@
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
       const advFee = b.advanceFee || b.advancePaidLkr || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
+      const agrSerialNo = b.serialNo || ((cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '');
+      const agrBatterySerials = b.batterySerials || ((cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '');
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const emergencyText = b.emergencyContact || [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
@@ -2952,7 +2956,7 @@
               <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px 14px; margin-bottom: 9px;">
                 <div>
                   <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">EQUIPMENT SERIAL NO.</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.serialNo || '')}</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrSerialNo)}</div>
                 </div>
                 <div>
                   <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
@@ -2960,7 +2964,7 @@
                 </div>
                 <div>
                   <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">BATTERY / ACCESSORY S/Ns</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.batterySerials || '')}</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrBatterySerials)}</div>
                 </div>
               </div>
 
