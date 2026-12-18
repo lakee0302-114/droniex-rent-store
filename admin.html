@@ -688,6 +688,58 @@
   </div>
 
   <!-- =========================================================================
+       MODAL: RECORD PAYMENT
+       ========================================================================= -->
+  <div id="recordPaymentModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="relative bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-black text-white">💵 Record Payment</h3>
+          <p class="text-[11px] text-slate-400">Order: <span id="payOrdIdBadge" class="font-mono text-emerald-400 font-bold"></span> · <span id="payOrdCustomer" class="text-slate-300"></span></p>
+        </div>
+        <button type="button" onclick="closeRecordPaymentModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveRecordedPayment(event)" class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+          <span class="text-slate-400 font-semibold">Total Rental Fee:</span>
+          <span id="payOrdTotalLabel" class="text-sm font-black text-emerald-400">Rs. 0</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Amount Paid (LKR) *</label>
+            <input id="payOrdAmount" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Payment Method</label>
+            <select id="payOrdMethod" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-emerald-500">
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Payment Date</label>
+            <input id="payOrdDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Note (Optional)</label>
+            <input id="payOrdNote" type="text" placeholder="e.g. Paid at pickup" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="clearRecordedPayment()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/80 text-rose-300 font-bold cursor-pointer transition">Mark Unpaid</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeRecordPaymentModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer transition">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm cursor-pointer transition">✓ Save Payment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL: OFFICIAL DRONIEX TAX INVOICE & RENTAL AGREEMENT
        ========================================================================= -->
   <div id="slipModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
@@ -1876,7 +1928,28 @@
         Date.parse(b.paymentExpiresAt || 0) < Date.now();
     }
 
-    function paymentNote() {
+    function getRecordedPaidLkr(b) {
+      return Number(b?.paidAmountLkr ?? b?.advancePaidLkr ?? 0) || 0;
+    }
+
+    function isOrderPaid(b) {
+      if (!b) return false;
+      const total = Number(b.totalLkr || 0);
+      return b.paymentStatus === 'paid' || (total > 0 && getRecordedPaidLkr(b) >= total);
+    }
+
+    function paymentNote(b) {
+      const paid = getRecordedPaidLkr(b);
+      const total = Number(b?.totalLkr || 0);
+      if (isOrderPaid(b)) {
+        const amt = paid > 0 ? paid : total;
+        const m = b.paidMethod ? ` (${b.paidMethod})` : '';
+        return `<div class="mt-1 text-[10px] font-bold text-emerald-400">✓ Paid Rs. ${amt.toLocaleString('en-LK')}${m}</div>`;
+      }
+      if (paid > 0) {
+        const due = Math.max(0, total - paid);
+        return `<div class="mt-1 text-[10px] font-bold text-amber-400">💵 Paid Rs. ${paid.toLocaleString('en-LK')} · Due Rs. ${due.toLocaleString('en-LK')}</div>`;
+      }
       return '';
     }
 
@@ -1945,6 +2018,8 @@
           tbody.innerHTML = filtered.map(b => {
             const isP = b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up');
             const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
+            const paidFull = isOrderPaid(b);
+            const paidAmt = getRecordedPaidLkr(b);
             const gearLower = (b.itemsSummary || b.equipmentTitle || b.gear || '').toLowerCase();
             const isSound = gearLower.includes('partybox') || gearLower.includes('jbl') || gearLower.includes('mic') || gearLower.includes('speaker') || gearLower.includes('sound');
             const isGimbal = b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || gearLower.includes('osmo mobile') || gearLower.includes('gimbal');
@@ -1991,6 +2066,7 @@
                 <td class="py-3 px-3 whitespace-nowrap">
                   <div class="flex items-center gap-1.5">
                     <button type="button" onclick="sendCustomerThankYouWhatsApp('${b.orderId}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer" title="Send WhatsApp Reply">💬 WA</button>
+                    <button type="button" onclick="openRecordPaymentModal('${b.orderId}')" class="px-2 py-1 rounded text-[10px] font-bold cursor-pointer ${paidFull ? 'bg-emerald-950 border border-emerald-600 text-emerald-300 hover:bg-emerald-900' : paidAmt > 0 ? 'bg-teal-700 hover:bg-teal-600 text-white' : 'bg-teal-600 hover:bg-teal-500 text-white'}" title="Record Payment">${paidFull ? '✓ Paid' : '💵 Pay'}</button>
                     <button type="button" onclick="openEditOrderModal('${b.orderId}')" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer" title="Edit Reservation">✏️ Edit</button>
                     <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer" title="View Tax Invoice">📄</button>
                     ${hasAgreement ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer" title="Print Rental Agreement">📝 Agreement</button>` : ''}
@@ -2014,6 +2090,8 @@
           cardsContainer.innerHTML = filtered.map(b => {
             const isP = b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up');
             const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
+            const paidFull = isOrderPaid(b);
+            const paidAmt = getRecordedPaidLkr(b);
             const gearLower = (b.itemsSummary || b.equipmentTitle || b.gear || '').toLowerCase();
             const isSound = gearLower.includes('partybox') || gearLower.includes('jbl') || gearLower.includes('mic') || gearLower.includes('speaker') || gearLower.includes('sound');
             const isGimbal = b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || gearLower.includes('osmo mobile') || gearLower.includes('gimbal');
@@ -2073,6 +2151,9 @@
 
                 <!-- Quick Action Buttons -->
                 <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <button type="button" onclick="openRecordPaymentModal('${b.orderId}')" class="py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition ${paidFull ? 'bg-emerald-950 border border-emerald-600 text-emerald-300' : 'bg-teal-600 hover:bg-teal-500 text-white'}">
+                    <span>${paidFull ? '✓ Paid' : '💵 Record Pay'}</span>
+                  </button>
                   <button type="button" onclick="openEditOrderModal('${b.orderId}')" class="py-1.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
                     <span>✏️ Edit</span>
                   </button>
@@ -2189,6 +2270,89 @@
     }
 
     let _editingOrderId = null;
+
+    // Record Payment Modal
+    let _payingOrderId = null;
+
+    function openRecordPaymentModal(orderId) {
+      const b = _adminBookings.find(item => item.orderId === orderId);
+      if (!b) return;
+      _payingOrderId = orderId;
+      const total = Number(b.totalLkr || 0);
+      const existingPaid = getRecordedPaidLkr(b);
+
+      document.getElementById('payOrdIdBadge').textContent = '#' + b.orderId;
+      document.getElementById('payOrdCustomer').textContent = b.customerName || 'Customer';
+      document.getElementById('payOrdTotalLabel').textContent = 'Rs. ' + total.toLocaleString('en-LK');
+      document.getElementById('payOrdAmount').value = existingPaid > 0 ? existingPaid : total;
+      document.getElementById('payOrdMethod').value = b.paidMethod || (b.paymentMethod === 'Online Transfer' ? 'Bank Transfer' : 'Cash');
+      document.getElementById('payOrdDate').value = (b.paidAt || new Date().toISOString()).slice(0, 10);
+      document.getElementById('payOrdNote').value = b.paymentNote || '';
+
+      const modal = document.getElementById('recordPaymentModal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeRecordPaymentModal() {
+      const modal = document.getElementById('recordPaymentModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      _payingOrderId = null;
+    }
+
+    async function saveRecordedPayment(e) {
+      if (e) e.preventDefault();
+      const b = _adminBookings.find(item => item.orderId === _payingOrderId);
+      if (!b) return;
+
+      const amount = Math.max(0, Number(document.getElementById('payOrdAmount').value || 0));
+      const method = document.getElementById('payOrdMethod').value || 'Cash';
+      const dateStr = document.getElementById('payOrdDate').value || new Date().toISOString().slice(0, 10);
+      const note = (document.getElementById('payOrdNote').value || '').trim();
+      const total = Number(b.totalLkr || 0);
+
+      const paymentStatus = amount <= 0 ? 'unpaid' : (total > 0 && amount >= total ? 'paid' : 'partial');
+      b.paidAmountLkr = amount;
+      b.paymentStatus = paymentStatus;
+      b.paidMethod = method;
+      b.paidAt = dateStr;
+      b.paymentNote = note;
+
+      try {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paidAmountLkr: amount, paymentStatus, paidMethod: method, paidAt: dateStr, paymentNote: note })
+        });
+        renderDashboard();
+        closeRecordPaymentModal();
+        showToast(paymentStatus === 'paid' ? `✓ Payment recorded: Rs. ${amount.toLocaleString('en-LK')} (${method})` : `✓ Partial payment saved: Rs. ${amount.toLocaleString('en-LK')}`);
+      } catch (err) {
+        showToast('Failed to save payment: ' + err.message);
+      }
+    }
+
+    async function clearRecordedPayment() {
+      const b = _adminBookings.find(item => item.orderId === _payingOrderId);
+      if (!b) return;
+      b.paidAmountLkr = 0;
+      b.paymentStatus = 'unpaid';
+      b.paidMethod = '';
+      b.paidAt = '';
+      b.paymentNote = '';
+
+      try {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paidAmountLkr: 0, paymentStatus: 'unpaid', paidMethod: '', paidAt: '', paymentNote: '' })
+        });
+        renderDashboard();
+        closeRecordPaymentModal();
+        showToast('Payment cleared (marked unpaid).');
+      } catch (err) {
+        showToast('Failed to clear payment: ' + err.message);
+      }
+    }
 
     function openEditOrderModal(orderId) {
       const b = _adminBookings.find(item => item.orderId === orderId);
@@ -3124,8 +3288,8 @@
       const discountVal = Math.max(0, Number(b.discount || 0));
       const subTotal = total + discountVal;
       // Received so far is the advance; the rest is settled when the gear is collected
-      const collected = b.bookingState === 'picked_up' || b.bookingState === 'returned' || /Picked Up|Out on Rental|Returned/.test(b.status || '');
-      const advancePaid = Math.min(total, Number(b.advancePaidLkr || b.advanceFee || 0));
+      const collected = isOrderPaid(b) || b.bookingState === 'picked_up' || b.bookingState === 'returned' || /Picked Up|Out on Rental|Returned/.test(b.status || '');
+      const advancePaid = Math.min(total, Number(b.paidAmountLkr || b.advancePaidLkr || b.advanceFee || 0));
       const balanceDue = collected ? 0 : total - advancePaid;
       const money = (n) => n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const formattedRate = money(subTotal / days);
