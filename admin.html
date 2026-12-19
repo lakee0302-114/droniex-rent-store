@@ -2910,11 +2910,12 @@
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
       const defaultAudioSerial = (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '';
+      const defaultAudioRcSerial = (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '';
       const defaultAudioBattery = (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '';
       const serEl = document.getElementById('editAgrSerialNo');
       if (serEl) serEl.value = b.serialNo || defaultAudioSerial;
       const rcEl = document.getElementById('editAgrRcSerialNo');
-      if (rcEl) rcEl.value = b.rcSerialNo || '';
+      if (rcEl) rcEl.value = b.rcSerialNo || defaultAudioRcSerial;
       const batEl = document.getElementById('editAgrBatterySerials');
       if (batEl) batEl.value = b.batterySerials || defaultAudioBattery;
       const photosBox = document.getElementById('editAgrIdPhotosBox');
@@ -3012,6 +3013,7 @@
       const advFee = b.advanceFee || b.advancePaidLkr || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
       const agrSerialNo = b.serialNo || ((cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '');
+      const agrRcSerialNo = b.rcSerialNo || ((cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '');
       const agrBatterySerials = b.batterySerials || ((cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '');
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3193,7 +3195,7 @@
                 </div>
                 <div>
                   <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(b.rcSerialNo || '')}</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrRcSerialNo)}</div>
                 </div>
                 <div>
                   <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">BATTERY / ACCESSORY S/Ns</div>

@@ -20,7 +20,7 @@ function agreementDetails(b) {
       checked1: hasSpeaker,
       checked2: hasMics,
       serialNo: clean(b.serialNo || (hasSpeaker ? 'TL1582-CP0065668' : ''), 50) || '________________',
-      rcSerialNo: clean(b.rcSerialNo || '', 50) || '________________',
+      rcSerialNo: clean(b.rcSerialNo || (hasMics ? 'SL0001-EP0526767' : ''), 50) || '________________',
       batterySerials: clean(b.batterySerials || (hasSpeaker ? 'GP0087-AP1107784' : ''), 50) || '________________',
       rcLabel: 'MIC RECEIVER S/N',
       terms: [
