@@ -3473,15 +3473,17 @@
           <div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin-bottom: 12px; padding-top: 8px; align-items: end;">
               <div>
-                <div style="height: 38px; display: flex; align-items: flex-end; padding-bottom: 2px;">
-                  ${b.customerSignature && String(b.customerSignature).startsWith('data:image/') ? `<img src="${b.customerSignature}" alt="Customer Signature" style="max-height: 36px; max-width: 190px; object-fit: contain; display: block;" />` : ''}
+                <div style="height: 42px; display: flex; align-items: flex-end; padding-bottom: 2px;">
+                  ${b.customerSignature && String(b.customerSignature).startsWith('data:image/') ? `<img src="${b.customerSignature}" alt="Customer Signature" style="max-height: 40px; max-width: 190px; object-fit: contain; display: block;" />` : ''}
                 </div>
                 <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">${b.customerSignature ? 'RENTER SIGNATURE (SIGNED ONLINE)' : 'RENTER SIGNATURE (WET SIGNATURE)'}</div>
                 <div style="font-size: 8.5px; color: #222222;">සේවාලාභී අත්සන</div>
                 <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ${b.signedAt ? esc(formatInvoiceDate(b.signedAt)) : '___________________________'}</div>
               </div>
               <div>
-                <div style="height: 38px;"></div>
+                <div style="height: 42px; display: flex; align-items: flex-end; padding-bottom: 2px;">
+                  <img src="owner-signature.png" alt="Authorized Owner Signature" style="max-height: 40px; max-width: 190px; object-fit: contain; display: block;" />
+                </div>
                 <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">AUTHORIZED OWNER SIGNATURE — DRONIEX</div>
                 <div style="font-size: 8.5px; color: #222222;">බලයලත් අත්සන — DronieX</div>
                 <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ___________________________</div>
