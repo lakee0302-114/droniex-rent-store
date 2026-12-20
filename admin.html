@@ -834,6 +834,25 @@
         </div>
       </div>
 
+      <!-- ALWAYS-VISIBLE QUICK CHECKLIST TICKS BAR (AGREEMENT MODE ONLY) -->
+      <div id="agrQuickTicksBar" class="hidden border-b border-slate-200 bg-emerald-50/70 px-4 sm:px-6 py-2.5 flex-wrap items-center justify-between gap-2 no-print">
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">✓ Staff Ticks (Click to Save):</span>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-800">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-2xs hover:border-slate-500">
+            <input id="quickAgrChkIdVerified" type="checkbox" onchange="setAgreementTick('agrChkIdVerified', this.checked)" class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            <span>Original ID Verified</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-2xs hover:border-slate-500">
+            <input id="quickAgrChkIdCopy" type="checkbox" onchange="setAgreementTick('agrChkIdCopy', this.checked)" class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            <span>ID Copy Attached</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-2xs hover:border-slate-500">
+            <input id="quickAgrChkTested" type="checkbox" onchange="setAgreementTick('agrChkTested', this.checked)" class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
+            <span>Equipment Tested &amp; Checked</span>
+          </label>
+        </div>
+      </div>
+
       <!-- COLLAPSIBLE EDIT PANEL FOR GIMBAL AGREEMENT -->
       <div id="gimbalEditPanel" class="hidden border-b border-slate-200 bg-slate-50 px-4 sm:px-6 py-4 space-y-3 no-print">
         <div class="flex items-center justify-between">
@@ -3050,6 +3069,47 @@
       openSlipModal(_activeSlipOrderId, mode);
     }
 
+    function syncAgreementTickUI(b) {
+      const quickMap = {
+        agrChkIdVerified: 'quickAgrChkIdVerified',
+        agrChkIdCopy: 'quickAgrChkIdCopy',
+        agrChkTested: 'quickAgrChkTested'
+      };
+      Object.entries(quickMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(b && b[k]);
+      });
+    }
+
+    async function setAgreementTick(fieldKey, newChecked) {
+      if (!fieldKey || !_activeSlipOrderId) return;
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      if (!b) return;
+      b[fieldKey] = Boolean(newChecked);
+      const editMap = {
+        agreementEquipSE: 'editAgrSe',
+        agreementEquip7P: 'editAgr7p',
+        agrChkIdVerified: 'editAgrChkIdVerified',
+        agrChkIdCopy: 'editAgrChkIdCopy',
+        agrChkTested: 'editAgrChkTested'
+      };
+      const editEl = editMap[fieldKey] ? document.getElementById(editMap[fieldKey]) : null;
+      if (editEl) editEl.checked = Boolean(newChecked);
+      syncAgreementTickUI(b);
+      if (_activeSlipMode === 'agreement') {
+        const content = document.getElementById('slipContent');
+        if (content) content.innerHTML = renderRentalAgreementSlip(b);
+      }
+      try {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [fieldKey]: Boolean(newChecked) })
+        });
+        showToast('Agreement tick saved!');
+      } catch (e) {}
+    }
+
     async function toggleGimbalAgreementCheckbox(el, fieldKey) {
       const box = el.querySelector('.gimbal-chk-box');
       if (!box) return;
@@ -3058,29 +3118,7 @@
       box.innerHTML = newChecked ? '✓' : '';
       box.style.background = newChecked ? '#000000' : '#ffffff';
       box.style.color = '#ffffff';
-      if (fieldKey && _activeSlipOrderId) {
-        const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
-        if (b) {
-          b[fieldKey] = newChecked;
-          const editMap = {
-            agreementEquipSE: 'editAgrSe',
-            agreementEquip7P: 'editAgr7p',
-            agrChkIdVerified: 'editAgrChkIdVerified',
-            agrChkIdCopy: 'editAgrChkIdCopy',
-            agrChkTested: 'editAgrChkTested'
-          };
-          const editEl = editMap[fieldKey] ? document.getElementById(editMap[fieldKey]) : null;
-          if (editEl) editEl.checked = newChecked;
-          try {
-            await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ [fieldKey]: newChecked })
-            });
-            showToast('Agreement tick saved!');
-          } catch (e) {}
-        }
-      }
+      if (fieldKey) await setAgreementTick(fieldKey, newChecked);
     }
 
     function toggleGimbalEditPanel(forceState) {
@@ -3209,6 +3247,7 @@
       } catch (e) {}
 
       toggleGimbalEditPanel(false);
+      syncAgreementTickUI(b);
       document.getElementById('slipContent').innerHTML = renderRentalAgreementSlip(b);
       renderDashboard();
       showToast('Agreement details saved & updated!');
@@ -3533,6 +3572,7 @@
 
       const editBtn = document.getElementById('btnSlipEditAgreement');
       const editPanel = document.getElementById('gimbalEditPanel');
+      const ticksBar = document.getElementById('agrQuickTicksBar');
 
       if (_activeSlipMode === 'agreement') {
         if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
@@ -3541,6 +3581,8 @@
         if (printLabel) printLabel.textContent = 'Print Agreement';
         if (editBtn) { editBtn.classList.remove('hidden'); editBtn.classList.add('flex'); }
         if (editPanel) editPanel.classList.add('hidden');
+        if (ticksBar) { ticksBar.classList.remove('hidden'); ticksBar.classList.add('flex'); }
+        syncAgreementTickUI(b);
         content.innerHTML = renderRentalAgreementSlip(b);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -3552,6 +3594,7 @@
         if (printLabel) printLabel.textContent = 'Print Invoice';
         if (editBtn) { editBtn.classList.add('hidden'); editBtn.classList.remove('flex'); }
         if (editPanel) editPanel.classList.add('hidden');
+        if (ticksBar) { ticksBar.classList.add('hidden'); ticksBar.classList.remove('flex'); }
       }
 
       // Use the exact Order ID for the invoice identifier
