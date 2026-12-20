@@ -212,17 +212,20 @@ function buildAgreementPdfBuffer(b) {
   txt('F2', 9.5, L + 9, chkTitleY + 2, 'HANDOVER VERIFICATION CHECKLIST (Staff Use at Store Pickup)');
   const chkBoxY = chkTitleY - 26;
   rect(L, chkBoxY, 165, 19, false, 1);
-  txt('F2', 8.2, L + 8, chkBoxY + 6, '[ ] Original ID Verified');
+  txt('F2', 8.2, L + 8, chkBoxY + 6, `[${b.agrChkIdVerified ? 'X' : ' '}] Original ID Verified`);
   rect(215, chkBoxY, 165, 19, false, 1);
-  txt('F2', 8.2, 223, chkBoxY + 6, '[ ] ID Copy Attached');
+  txt('F2', 8.2, 223, chkBoxY + 6, `[${b.agrChkIdCopy ? 'X' : ' '}] ID Copy Attached`);
   rect(390, chkBoxY, 165, 19, false, 1);
-  txt('F2', 8.2, 398, chkBoxY + 6, '[ ] Equipment Tested & Checked');
+  txt('F2', 8.2, 398, chkBoxY + 6, `[${b.agrChkTested ? 'X' : ' '}] Equipment Tested & Checked`);
 
   // Signatures & Footer
   const sigLineY = 105;
+  if (b.customerSignature) {
+    txt('F3', 9, L, sigLineY + 6, `[Signed Online by ${clean(b.customerName, 40)}]`);
+  }
   line(L, sigLineY, 265, sigLineY, 1.2);
-  txt('F2', 8.5, L, sigLineY - 12, 'RENTER SIGNATURE (WET SIGNATURE AT PICKUP)');
-  txt('F1', 8, L, sigLineY - 26, 'Date: ___________________________');
+  txt('F2', 8.5, L, sigLineY - 12, b.customerSignature ? 'RENTER SIGNATURE (SIGNED ONLINE)' : 'RENTER SIGNATURE (WET SIGNATURE AT PICKUP)');
+  txt('F1', 8, L, sigLineY - 26, b.signedAt ? `Date: ${String(b.signedAt).slice(0, 10)}` : 'Date: ___________________________');
 
   line(330, sigLineY, R, sigLineY, 1.2);
   txt('F2', 8.5, 330, sigLineY - 12, 'AUTHORIZED OWNER SIGNATURE - DRONIEX');

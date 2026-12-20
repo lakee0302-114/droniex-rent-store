@@ -60,6 +60,9 @@ module.exports = async (req, res) => {
       throw invalid('Please select valid pickup and return dates.');
     }
 
+    const rawSig = typeof input.customerSignature === 'string' ? input.customerSignature.trim() : '';
+    const customerSignature = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(rawSig) && rawSig.length <= 80000 ? rawSig : '';
+
     const now = new Date();
     const booking = {
       itemId,
@@ -80,6 +83,8 @@ module.exports = async (req, res) => {
       rentalDays: Math.max(1, Math.round((to - from) / DAY)),
       serialNo: clean(input.serialNo, 40),
       rcSerialNo: clean(input.rcSerialNo, 40),
+      customerSignature,
+      signedAt: customerSignature ? now.toISOString() : '',
       depositLkr: 0,
       phoneVerified: true,
       verificationMethod: 'Direct Booking',

@@ -908,7 +908,7 @@
         </div>
         <div id="editAgrIdPhotosBox" class="hidden pt-2 border-t border-slate-200 flex flex-wrap items-center gap-3"></div>
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-4 text-xs font-bold text-slate-800">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-slate-800">
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input id="editAgrSe" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
               <span id="editAgrEquip1Label">DJI Osmo Mobile SE</span>
@@ -916,6 +916,19 @@
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input id="editAgr7p" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
               <span id="editAgrEquip2Label">DJI Osmo Mobile 7P</span>
+            </label>
+            <span class="hidden sm:inline text-slate-300">|</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="editAgrChkIdVerified" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span>Original ID Verified</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="editAgrChkIdCopy" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span>ID Copy Attached</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="editAgrChkTested" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span>Equipment Tested &amp; Checked</span>
             </label>
           </div>
           <div class="flex items-center gap-2">
@@ -3037,14 +3050,37 @@
       openSlipModal(_activeSlipOrderId, mode);
     }
 
-    function toggleGimbalAgreementCheckbox(el) {
+    async function toggleGimbalAgreementCheckbox(el, fieldKey) {
       const box = el.querySelector('.gimbal-chk-box');
       if (!box) return;
-      const checked = box.dataset.checked === '1';
-      box.dataset.checked = checked ? '0' : '1';
-      box.innerHTML = checked ? '' : '✓';
-      box.style.background = checked ? '#ffffff' : '#111827';
+      const newChecked = box.dataset.checked !== '1';
+      box.dataset.checked = newChecked ? '1' : '0';
+      box.innerHTML = newChecked ? '✓' : '';
+      box.style.background = newChecked ? '#000000' : '#ffffff';
       box.style.color = '#ffffff';
+      if (fieldKey && _activeSlipOrderId) {
+        const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+        if (b) {
+          b[fieldKey] = newChecked;
+          const editMap = {
+            agreementEquipSE: 'editAgrSe',
+            agreementEquip7P: 'editAgr7p',
+            agrChkIdVerified: 'editAgrChkIdVerified',
+            agrChkIdCopy: 'editAgrChkIdCopy',
+            agrChkTested: 'editAgrChkTested'
+          };
+          const editEl = editMap[fieldKey] ? document.getElementById(editMap[fieldKey]) : null;
+          if (editEl) editEl.checked = newChecked;
+          try {
+            await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ [fieldKey]: newChecked })
+            });
+            showToast('Agreement tick saved!');
+          } catch (e) {}
+        }
+      }
     }
 
     function toggleGimbalEditPanel(forceState) {
@@ -3105,6 +3141,12 @@
       document.getElementById('editAgrEquip2Label').textContent = cfg.equip2Label;
       document.getElementById('editAgrSe').checked = cfg.checked1;
       document.getElementById('editAgr7p').checked = cfg.checked2;
+      const chkIdEl = document.getElementById('editAgrChkIdVerified');
+      if (chkIdEl) chkIdEl.checked = Boolean(b.agrChkIdVerified);
+      const chkCopyEl = document.getElementById('editAgrChkIdCopy');
+      if (chkCopyEl) chkCopyEl.checked = Boolean(b.agrChkIdCopy);
+      const chkTestEl = document.getElementById('editAgrChkTested');
+      if (chkTestEl) chkTestEl.checked = Boolean(b.agrChkTested);
       panel.classList.remove('hidden');
     }
 
@@ -3131,6 +3173,9 @@
       b.batterySerials = (document.getElementById('editAgrBatterySerials')?.value || '').trim();
       b.agreementEquipSE = document.getElementById('editAgrSe').checked;
       b.agreementEquip7P = document.getElementById('editAgr7p').checked;
+      b.agrChkIdVerified = Boolean(document.getElementById('editAgrChkIdVerified')?.checked);
+      b.agrChkIdCopy = Boolean(document.getElementById('editAgrChkIdCopy')?.checked);
+      b.agrChkTested = Boolean(document.getElementById('editAgrChkTested')?.checked);
 
       try {
         await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
@@ -3155,7 +3200,10 @@
             rcSerialNo: b.rcSerialNo,
             batterySerials: b.batterySerials,
             agreementEquipSE: b.agreementEquipSE,
-            agreementEquip7P: b.agreementEquip7P
+            agreementEquip7P: b.agreementEquip7P,
+            agrChkIdVerified: b.agrChkIdVerified,
+            agrChkIdCopy: b.agrChkIdCopy,
+            agrChkTested: b.agrChkTested
           })
         });
       } catch (e) {}
@@ -3349,11 +3397,11 @@
               <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 11.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; color: #000000;">EQUIPMENT, SERIAL NUMBERS &amp; SCHEDULE</div>
 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 9px;">
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
+                <div onclick="toggleGimbalAgreementCheckbox(this, 'agreementEquipSE')" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
                   <span class="gimbal-chk-box" data-checked="${cfg.checked1 ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked1 ? '#000000' : '#ffffff'}; color: #ffffff;">${cfg.checked1 ? '✓' : ''}</span>
                   <span style="font-size: 10.5px; font-weight: 900; letter-spacing: 0.2px; color: #000000;">${cfg.equip1Name}</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
+                <div onclick="toggleGimbalAgreementCheckbox(this, 'agreementEquip7P')" style="border: 1.5px solid #000000; padding: 7px 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;">
                   <span class="gimbal-chk-box" data-checked="${cfg.checked2 ? '1' : '0'}" style="width: 15px; height: 15px; border: 1.5px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; flex-shrink: 0; background: ${cfg.checked2 ? '#000000' : '#ffffff'}; color: #ffffff;">${cfg.checked2 ? '✓' : ''}</span>
                   <span style="font-size: 10.5px; font-weight: 900; letter-spacing: 0.2px; color: #000000;">${cfg.equip2Name}</span>
                 </div>
@@ -3405,16 +3453,16 @@
             <div style="margin-bottom: 8px;">
               <div style="border-left: 4px solid #000000; padding-left: 8px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; color: #000000;">HANDOVER VERIFICATION CHECKLIST <span style="font-weight:500;color:#222222;text-transform:none;">(Staff Use)</span></div>
               <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
-                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
+                <div onclick="toggleGimbalAgreementCheckbox(this, 'agrChkIdVerified')" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="${b.agrChkIdVerified ? '1' : '0'}" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: ${b.agrChkIdVerified ? '#000000' : '#ffffff'}; color: #ffffff;">${b.agrChkIdVerified ? '✓' : ''}</span>
                   <span>Original ID Verified</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
-                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
+                <div onclick="toggleGimbalAgreementCheckbox(this, 'agrChkIdCopy')" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="${b.agrChkIdCopy ? '1' : '0'}" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: ${b.agrChkIdCopy ? '#000000' : '#ffffff'}; color: #ffffff;">${b.agrChkIdCopy ? '✓' : ''}</span>
                   <span>ID Copy Attached</span>
                 </div>
-                <div onclick="toggleGimbalAgreementCheckbox(this)" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
-                  <span class="gimbal-chk-box" data-checked="0" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: #ffffff; color: #ffffff;"></span>
+                <div onclick="toggleGimbalAgreementCheckbox(this, 'agrChkTested')" style="border: 1.2px solid #000000; padding: 6px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 9px; font-weight: 700; color: #000000;">
+                  <span class="gimbal-chk-box" data-checked="${b.agrChkTested ? '1' : '0'}" style="width: 13px; height: 13px; border: 1.4px solid #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; flex-shrink: 0; background: ${b.agrChkTested ? '#000000' : '#ffffff'}; color: #ffffff;">${b.agrChkTested ? '✓' : ''}</span>
                   <span>Equipment Tested &amp; Checked</span>
                 </div>
               </div>
@@ -3423,13 +3471,17 @@
 
           <!-- SIGNATURES & FOOTER -->
           <div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin-bottom: 12px; padding-top: 18px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin-bottom: 12px; padding-top: 8px; align-items: end;">
               <div>
-                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">RENTER SIGNATURE (WET SIGNATURE)</div>
+                <div style="height: 38px; display: flex; align-items: flex-end; padding-bottom: 2px;">
+                  ${b.customerSignature && String(b.customerSignature).startsWith('data:image/') ? `<img src="${b.customerSignature}" alt="Customer Signature" style="max-height: 36px; max-width: 190px; object-fit: contain; display: block;" />` : ''}
+                </div>
+                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">${b.customerSignature ? 'RENTER SIGNATURE (SIGNED ONLINE)' : 'RENTER SIGNATURE (WET SIGNATURE)'}</div>
                 <div style="font-size: 8.5px; color: #222222;">සේවාලාභී අත්සන</div>
-                <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ___________________________</div>
+                <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ${b.signedAt ? esc(formatInvoiceDate(b.signedAt)) : '___________________________'}</div>
               </div>
               <div>
+                <div style="height: 38px;"></div>
                 <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">AUTHORIZED OWNER SIGNATURE — DRONIEX</div>
                 <div style="font-size: 8.5px; color: #222222;">බලයලත් අත්සන — DronieX</div>
                 <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ___________________________</div>
