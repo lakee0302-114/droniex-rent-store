@@ -30,6 +30,7 @@ async function sendPush({ title, body, sound, force = false }) {
     const safeTitle = String(title || 'DronieX Order Alert').replace(/[^\x20-\x7E]/g, '').trim() || 'DronieX Order Alert';
     const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
       method: 'POST',
+      signal: AbortSignal.timeout(4000),
       headers: {
         Title: safeTitle,
         Priority: config.silent === true ? 'low' : 'default',
@@ -62,6 +63,7 @@ async function sendEmail({ to, subject, html, attachments }) {
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
+      signal: AbortSignal.timeout(4000),
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload)
     });

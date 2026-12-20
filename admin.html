@@ -856,6 +856,24 @@
             <input id="quickAgrChkTested" type="checkbox" onchange="setAgreementTick('agrChkTested', this.checked)" class="w-4 h-4 accent-slate-900 rounded cursor-pointer" />
             <span>Equipment Tested &amp; Checked</span>
           </label>
+          <button type="button" id="btnAgrCustomerSign" onclick="toggleCustomerSignPanel()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs cursor-pointer transition">
+            ✍️ Customer Sign
+          </button>
+        </div>
+      </div>
+
+      <!-- CUSTOMER PICKUP SIGNATURE PAD (ADMIN AGREEMENT MODAL) -->
+      <div id="agrCustomerSignPanel" class="hidden border-b border-slate-200 bg-slate-50 px-4 sm:px-6 py-3.5 space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-800">✍️ Customer Pickup Signature / සේවාලාභී අත්සන</span>
+          <span class="text-[11px] text-slate-500">Sign below using finger (touch) or mouse</span>
+        </div>
+        <canvas id="adminCustomerSignCanvas" width="520" height="150" class="w-full max-w-lg h-[150px] bg-white rounded-xl border-2 border-dashed border-slate-400 cursor-crosshair touch-none block mx-auto"></canvas>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onclick="clearAdminCustomerSign()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer transition">Clear</button>
+          <button type="button" onclick="removeSavedCustomerSign()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer transition">Remove Saved</button>
+          <button type="button" onclick="toggleCustomerSignPanel(false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition">Cancel</button>
+          <button type="button" onclick="saveAdminCustomerSign()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">✓ Save Signature</button>
         </div>
       </div>
 
@@ -3128,6 +3146,8 @@
       if (!fieldKey || !_activeSlipOrderId) return;
       const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
       if (!b) return;
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
       b[fieldKey] = Boolean(newChecked);
       const editMap = {
         agreementEquipSE: 'editAgrSe',
@@ -3177,6 +3197,8 @@
       }
       const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
       if (!b) return;
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
       let pDate = b.pickupDate;
       let rDate = b.returnDate;
       if (!pDate && b.schedule) {
@@ -3237,6 +3259,8 @@
     async function saveGimbalAgreementEdits() {
       const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
       if (!b) return;
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
       b.agreementNo = document.getElementById('editAgrOrderId').value.trim();
       b.agreementDateIssued = document.getElementById('editAgrDateIssued').value.trim();
       b.customerName = document.getElementById('editAgrName').value.trim();
@@ -3562,7 +3586,7 @@
                 <div style="height: 42px; display: flex; align-items: flex-end; padding-bottom: 2px;">
                   ${b.customerSignature && String(b.customerSignature).startsWith('data:image/') ? `<img src="${b.customerSignature}" alt="Customer Signature" style="max-height: 40px; max-width: 190px; object-fit: contain; display: block;" />` : ''}
                 </div>
-                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">${b.customerSignature ? 'RENTER SIGNATURE (SIGNED ONLINE)' : 'RENTER SIGNATURE (WET SIGNATURE)'}</div>
+                <div style="border-top: 1.5px solid #000000; padding-top: 5px; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #000000;">${b.customerSignature ? 'RENTER SIGNATURE (SIGNED)' : 'RENTER SIGNATURE (WET SIGNATURE)'}</div>
                 <div style="font-size: 8.5px; color: #222222;">සේවාලාභී අත්සන</div>
                 <div style="font-size: 8.5px; color: #000000; margin-top: 6px; font-weight: 600;">Date / දිනය: ${b.signedAt ? esc(formatInvoiceDate(b.signedAt)) : '___________________________'}</div>
               </div>
@@ -3620,6 +3644,8 @@
       const editBtn = document.getElementById('btnSlipEditAgreement');
       const editPanel = document.getElementById('gimbalEditPanel');
       const ticksBar = document.getElementById('agrQuickTicksBar');
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
 
       if (_activeSlipMode === 'agreement') {
         if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
@@ -3838,6 +3864,115 @@
       }
     }
     window.addEventListener('resize', fitSlipPreviewScale);
+
+    let _adminSignHasInk = false;
+    function initAdminCustomerSignPad() {
+      const canvas = document.getElementById('adminCustomerSignCanvas');
+      if (!canvas || canvas.dataset.sigReady === '1') return;
+      canvas.dataset.sigReady = '1';
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        _adminSignHasInk = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#000000';
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      });
+      const stopDraw = () => { drawing = false; };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    function toggleCustomerSignPanel(forceState) {
+      const panel = document.getElementById('agrCustomerSignPanel');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (!shouldOpen) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const editPanel = document.getElementById('gimbalEditPanel');
+      if (editPanel) editPanel.classList.add('hidden');
+      initAdminCustomerSignPad();
+      clearAdminCustomerSign();
+      panel.classList.remove('hidden');
+    }
+
+    function clearAdminCustomerSign() {
+      const canvas = document.getElementById('adminCustomerSignCanvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      _adminSignHasInk = false;
+    }
+
+    async function saveAdminCustomerSign() {
+      const canvas = document.getElementById('adminCustomerSignCanvas');
+      if (!canvas || !_adminSignHasInk) {
+        showToast('Please draw the customer signature first.');
+        return;
+      }
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      if (!b) return;
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
+      const customerSignature = canvas.toDataURL('image/png');
+      const signedAt = new Date().toISOString();
+      b.customerSignature = customerSignature;
+      b.signedAt = signedAt;
+      try {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customerSignature, signedAt })
+        });
+        showToast('Customer signature saved!');
+      } catch (e) {
+        showToast('Signature updated locally (check connection).');
+      }
+      toggleCustomerSignPanel(false);
+      document.getElementById('slipContent').innerHTML = renderRentalAgreementSlip(b);
+      fitSlipPreviewScale();
+    }
+
+    async function removeSavedCustomerSign() {
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      if (!b) return;
+      const signPanel = document.getElementById('agrCustomerSignPanel');
+      if (signPanel) signPanel.classList.add('hidden');
+      b.customerSignature = '';
+      b.signedAt = '';
+      try {
+        await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customerSignature: '', signedAt: '' })
+        });
+        showToast('Saved customer signature removed.');
+      } catch (e) {}
+      clearAdminCustomerSign();
+      toggleCustomerSignPanel(false);
+      document.getElementById('slipContent').innerHTML = renderRentalAgreementSlip(b);
+      fitSlipPreviewScale();
+    }
 
     function closeSlipModal() {
       const modal = document.getElementById('slipModal');

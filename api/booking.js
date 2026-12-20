@@ -26,9 +26,8 @@ const TAKEN = 'These dates are already booked for this equipment. Please choose 
 const allBookings = async () => Object.values((await db('reservations')) || {}).filter(Boolean);
 
 // Refuse dates another booking holds, or equipment the store has marked as out
-async function checkFree(booking) {
-  if (clashes(booking, await allBookings()).length) throw invalid(TAKEN, 409);
-  const inventory = Object.values((await db('inventory')) || {}).filter(Boolean);
+function assertFree(booking, existing, inventory) {
+  if (clashes(booking, existing).length) throw invalid(TAKEN, 409);
   const out = unitsOf(booking).some((unit) => inventory.some((i) => i.id === unit && i.available === false &&
     (!i.reservedUntilDate || booking.pickupDate <= i.reservedUntilDate)));
   if (out) throw invalid('This equipment is out on rental for these dates. Please choose other dates.', 409);
@@ -101,10 +100,17 @@ module.exports = async (req, res) => {
 
     const prefix = `DX-${sriLankaToday().slice(0, 4)}-`;
     booking.orderId = prefix + crypto.randomInt(100000, 1000000);
-    const price = await priceBooking(booking);
+    booking.notifiedAt = now.toISOString();
+
+    const [price, existing, rawInventory] = await Promise.all([
+      priceBooking(booking),
+      allBookings(),
+      db('inventory')
+    ]);
     booking.totalLkr = price.total;
     booking.discount = price.discount;
-    await checkFree(booking);
+    const inventory = Object.values(rawInventory || {}).filter(Boolean);
+    assertFree(booking, existing, inventory);
 
     let saved = await createOnce(`reservations/${booking.orderId}`, booking);
     for (let tries = 0; !saved && tries < 3; tries++) {
@@ -113,18 +119,8 @@ module.exports = async (req, res) => {
     }
     if (!saved) throw new Error('Could not allocate a booking reference.');
 
-    // Two people can pass the check at the same moment: whoever was recorded later steps back
-    const earlier = clashes(booking, await allBookings()).some((b) =>
-      `${b.createdAt} ${b.orderId}` < `${booking.createdAt} ${booking.orderId}`);
-    if (earlier) {
-      await db(`reservations/${booking.orderId}`, 'DELETE');
-      throw invalid(TAKEN, 409);
-    }
-
     try {
-      if (await createOnce(`reservations/${booking.orderId}/notifiedAt`, new Date().toISOString())) {
-        await notifyBooking(booking);
-      }
+      await notifyBooking(booking);
     } catch (notifyErr) {
       console.error('Booking notification failed:', notifyErr.message);
     }
