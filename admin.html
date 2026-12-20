@@ -113,10 +113,16 @@
         height: 297mm !important;
         min-height: 297mm !important;
         max-height: 297mm !important;
+        transform: none !important;
         page-break-inside: avoid !important;
         page-break-after: avoid !important;
         break-inside: avoid !important;
         break-after: avoid !important;
+      }
+      #slipScaleWrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        overflow: hidden !important;
       }
     }
   </style>
@@ -810,8 +816,8 @@
   <!-- =========================================================================
        MODAL: OFFICIAL DRONIEX TAX INVOICE & RENTAL AGREEMENT
        ========================================================================= -->
-  <div id="slipModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div id="slipModalContainer" class="relative bg-white text-slate-900 rounded-2xl max-w-3xl w-full flex flex-col shadow-2xl overflow-hidden my-auto border border-slate-700/30">
+  <div id="slipModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="slipModalContainer" class="relative bg-white text-slate-900 rounded-2xl max-w-3xl w-full max-h-[95vh] flex flex-col shadow-2xl overflow-hidden my-auto border border-slate-700/30">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 sm:px-6 py-3 bg-slate-100 no-print">
         <div class="flex items-center gap-2">
           <span class="text-base">📄</span>
@@ -2958,7 +2964,44 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      fitSlipPreviewScale();
     }
+
+    function fitSlipPreviewScale() {
+      const modal = document.getElementById('slipModal');
+      const content = document.getElementById('slipContent');
+      if (!modal || !content || modal.classList.contains('hidden')) return;
+      const a4 = content.querySelector('.invoice-a4-page');
+      if (!a4) return;
+      let wrapper = document.getElementById('slipScaleWrapper');
+      if (!wrapper || !wrapper.contains(a4)) {
+        wrapper = document.createElement('div');
+        wrapper.id = 'slipScaleWrapper';
+        wrapper.style.margin = '0 auto';
+        a4.parentNode.insertBefore(wrapper, a4);
+        wrapper.appendChild(a4);
+      }
+      const availW = Math.max(260, content.clientWidth - 12);
+      const a4Px = 794;
+      if (availW < a4Px) {
+        const scale = availW / a4Px;
+        a4.style.width = a4Px + 'px';
+        a4.style.maxWidth = a4Px + 'px';
+        a4.style.transformOrigin = 'top left';
+        a4.style.transform = `scale(${scale})`;
+        wrapper.style.width = Math.round(a4Px * scale) + 'px';
+        wrapper.style.height = Math.round(a4.scrollHeight * scale) + 'px';
+        wrapper.style.overflow = 'hidden';
+      } else {
+        a4.style.width = '100%';
+        a4.style.maxWidth = '210mm';
+        a4.style.transform = '';
+        wrapper.style.width = '100%';
+        wrapper.style.height = 'auto';
+        wrapper.style.overflow = '';
+      }
+    }
+    window.addEventListener('resize', fitSlipPreviewScale);
 
     function closeDayModal() {
       const modal = document.getElementById('dayModal');
@@ -3098,7 +3141,10 @@
       syncAgreementTickUI(b);
       if (_activeSlipMode === 'agreement') {
         const content = document.getElementById('slipContent');
-        if (content) content.innerHTML = renderRentalAgreementSlip(b);
+        if (content) {
+          content.innerHTML = renderRentalAgreementSlip(b);
+          fitSlipPreviewScale();
+        }
       }
       try {
         await dbFetch('reservations/' + encodeURIComponent(b.orderId), {
@@ -3249,6 +3295,7 @@
       toggleGimbalEditPanel(false);
       syncAgreementTickUI(b);
       document.getElementById('slipContent').innerHTML = renderRentalAgreementSlip(b);
+      fitSlipPreviewScale();
       renderDashboard();
       showToast('Agreement details saved & updated!');
     }
@@ -3586,6 +3633,7 @@
         content.innerHTML = renderRentalAgreementSlip(b);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        fitSlipPreviewScale();
         return;
       } else {
         if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs';
@@ -3752,7 +3800,44 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      fitSlipPreviewScale();
     }
+
+    function fitSlipPreviewScale() {
+      const modal = document.getElementById('slipModal');
+      const content = document.getElementById('slipContent');
+      if (!modal || !content || modal.classList.contains('hidden')) return;
+      const a4 = content.querySelector('.invoice-a4-page');
+      if (!a4) return;
+      let wrapper = document.getElementById('slipScaleWrapper');
+      if (!wrapper || !wrapper.contains(a4)) {
+        wrapper = document.createElement('div');
+        wrapper.id = 'slipScaleWrapper';
+        wrapper.style.margin = '0 auto';
+        a4.parentNode.insertBefore(wrapper, a4);
+        wrapper.appendChild(a4);
+      }
+      const availW = Math.max(260, content.clientWidth - 12);
+      const a4Px = 794;
+      if (availW < a4Px) {
+        const scale = availW / a4Px;
+        a4.style.width = a4Px + 'px';
+        a4.style.maxWidth = a4Px + 'px';
+        a4.style.transformOrigin = 'top left';
+        a4.style.transform = `scale(${scale})`;
+        wrapper.style.width = Math.round(a4Px * scale) + 'px';
+        wrapper.style.height = Math.round(a4.scrollHeight * scale) + 'px';
+        wrapper.style.overflow = 'hidden';
+      } else {
+        a4.style.width = '100%';
+        a4.style.maxWidth = '210mm';
+        a4.style.transform = '';
+        wrapper.style.width = '100%';
+        wrapper.style.height = 'auto';
+        wrapper.style.overflow = '';
+      }
+    }
+    window.addEventListener('resize', fitSlipPreviewScale);
 
     function closeSlipModal() {
       const modal = document.getElementById('slipModal');
