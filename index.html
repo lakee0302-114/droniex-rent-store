@@ -554,6 +554,12 @@
 
       <!-- Right Actions: Theme Toggle + Fast Direct WhatsApp / Reserve Action -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Notices Bell Button -->
+        <button type="button" id="noticesBtn" onclick="openNoticesModal()" class="relative w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Notices" aria-label="Notices">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/></svg>
+          <span id="noticesBadgeDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+
         <!-- Theme Toggle Button (Light / Dark) -->
         <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
           <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -1758,6 +1764,19 @@
       </div>
       <div id="reserveItemPickerList" class="p-3 sm:p-4 space-y-2 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar">
         <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTICES POPUP MODAL -->
+  <div id="noticesModal" onclick="if (event.target === this) closeNoticesModal();" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <span class="text-sm font-black text-slate-900 dark:text-white">Notices</span>
+        <button type="button" onclick="closeNoticesModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="publicNoticesList" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto text-xs text-slate-600 dark:text-slate-300">
+        <div class="text-center py-4 text-slate-400">Loading notices...</div>
       </div>
     </div>
   </div>
@@ -5681,6 +5700,64 @@
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     });
+    var _publicNoticesCache = [];
+    function _dxEscHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    async function loadPublicNotices() {
+      try {
+        var res = await fetch(FIREBASE_CONFIG.databaseURL + '/notices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        var raw = await res.json();
+        _publicNoticesCache = raw ? Object.values(raw).filter(Boolean).sort(function(a, b) {
+          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        }) : [];
+        var dot = document.getElementById('noticesBadgeDot');
+        if (dot && _publicNoticesCache.length > 0) {
+          var latest = String(_publicNoticesCache[0].createdAt || '');
+          var seen = localStorage.getItem('droniex_seen_notice') || '';
+          if (latest && latest > seen) dot.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+    function openNoticesModal() {
+      var modal = document.getElementById('noticesModal');
+      var list = document.getElementById('publicNoticesList');
+      if (!modal || !list) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      var dot = document.getElementById('noticesBadgeDot');
+      if (dot) dot.classList.add('hidden');
+      if (_publicNoticesCache.length > 0) {
+        localStorage.setItem('droniex_seen_notice', String(_publicNoticesCache[0].createdAt || ''));
+        list.innerHTML = _publicNoticesCache.map(function(n) {
+          var tag = n.type === 'offer'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Offer</span>'
+            : n.type === 'alert'
+            ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">Important</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-bold">Info</span>';
+          return '<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' + tag +
+            '<span class="font-bold text-slate-900 dark:text-white">' + _dxEscHtml(n.title) + '</span></div>' +
+            '<p class="whitespace-pre-line text-[11px] leading-relaxed">' + _dxEscHtml(n.body) + '</p>' +
+            (n.createdAt ? '<div class="text-[10px] text-slate-400">' + _dxEscHtml(String(n.createdAt).slice(0, 10)) + '</div>' : '') +
+            '</div>';
+        }).join('');
+      } else {
+        list.innerHTML = '<div class="text-center py-5 text-slate-400">No notices right now.</div>';
+      }
+    }
+    function closeNoticesModal() {
+      var modal = document.getElementById('noticesModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadPublicNotices);
+    } else {
+      loadPublicNotices();
+    }
   </script>
 </body>
 </html>

@@ -217,6 +217,10 @@
             <span id="notifAlertBellIcon">🔔</span>
             <span id="notifAlertLabel" class="hidden md:inline">Alerts</span>
           </button>
+          <button type="button" onclick="openNoticesManagerModal()" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer" title="Manage Website Notices">
+            <span>📢</span>
+            <span class="hidden md:inline">Notices</span>
+          </button>
           <button type="button" onclick="testOrderSoundChime()" class="hidden sm:flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer" title="Play test chime">
             <span>🔊</span>
             <span class="hidden lg:inline">Chime</span>
@@ -983,6 +987,45 @@
 
       <div id="slipContent" class="overflow-y-auto flex-1 bg-white">
         <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE STOREFRONT NOTICES -->
+  <div id="noticesManagerModal" onclick="if (event.target === this) closeNoticesManagerModal();" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/80 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📢</span>
+          <h3 class="text-sm font-black text-white">Manage Website Notices</h3>
+        </div>
+        <button type="button" onclick="closeNoticesManagerModal()" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onsubmit="addAdminNotice(event)" class="space-y-2.5 bg-slate-800/50 border border-slate-700/80 rounded-xl p-3.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Title *</label>
+            <input id="noticeTitleInput" type="text" required maxlength="80" placeholder="e.g. Store Holiday Notice" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Message *</label>
+            <textarea id="noticeBodyInput" required maxlength="400" rows="2" placeholder="Write the announcement customers will see..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <select id="noticeTypeInput" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 font-semibold focus:outline-none">
+              <option value="info">ℹ️ Info</option>
+              <option value="offer">🎉 Offer</option>
+              <option value="alert">⚠️ Important</option>
+            </select>
+            <button type="submit" id="noticeSaveBtn" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer transition">+ Post Notice</button>
+          </div>
+        </form>
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Published Notices</div>
+          <div id="adminNoticesList" class="space-y-2 text-xs text-slate-300">
+            <div class="text-slate-500 italic py-3 text-center">Loading notices...</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -4013,6 +4056,97 @@
       link.click();
       document.body.removeChild(link);
       showToast('Exported ' + _adminBookings.length + ' reservation(s) to Excel CSV!');
+    }
+
+    // Notices Manager (Firebase /notices)
+    let _adminNotices = [];
+    const _escNotice = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function openNoticesManagerModal() {
+      const m = document.getElementById('noticesManagerModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      loadAdminNotices();
+    }
+
+    function closeNoticesManagerModal() {
+      const m = document.getElementById('noticesManagerModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function loadAdminNotices() {
+      const list = document.getElementById('adminNoticesList');
+      if (!list) return;
+      try {
+        const res = await dbFetch('notices');
+        const raw = res && res.ok ? await res.json() : null;
+        _adminNotices = raw ? Object.entries(raw).map(([id, n]) => ({ id, ...n })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')) : [];
+      } catch (e) {
+        _adminNotices = [];
+      }
+      if (!_adminNotices.length) {
+        list.innerHTML = '<div class="text-slate-500 italic py-3 text-center">No notices published yet.</div>';
+        return;
+      }
+      const badgeMap = {
+        offer: '<span class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[10px] font-bold">Offer</span>',
+        alert: '<span class="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-300 text-[10px] font-bold">Important</span>',
+        info: '<span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-700 text-sky-300 text-[10px] font-bold">Info</span>'
+      };
+      list.innerHTML = _adminNotices.map(n => `
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${badgeMap[n.type] || badgeMap.info}
+              <span class="font-bold text-white">${_escNotice(n.title)}</span>
+            </div>
+            <p class="text-slate-300 text-[11px] whitespace-pre-line">${_escNotice(n.body)}</p>
+            <div class="text-[10px] text-slate-500">${n.createdAt ? _escNotice(n.createdAt.slice(0, 10)) : ''}</div>
+          </div>
+          <button type="button" onclick="deleteAdminNotice('${_escNotice(n.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-rose-300 text-[11px] font-bold cursor-pointer">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function addAdminNotice(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById('noticeTitleInput');
+      const bodyEl = document.getElementById('noticeBodyInput');
+      const typeEl = document.getElementById('noticeTypeInput');
+      const btn = document.getElementById('noticeSaveBtn');
+      const title = (titleEl?.value || '').trim();
+      const body = (bodyEl?.value || '').trim();
+      if (!title || !body) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await dbFetch('notices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, body, type: typeEl?.value || 'info', createdAt: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('Publish rules first');
+        if (titleEl) titleEl.value = '';
+        if (bodyEl) bodyEl.value = '';
+        showToast('Notice published to website!');
+        await loadAdminNotices();
+      } catch (e) {
+        showToast('Could not save notice. Check Firebase rules for /notices.');
+      }
+      if (btn) btn.disabled = false;
+    }
+
+    async function deleteAdminNotice(id) {
+      if (!id) return;
+      try {
+        await dbFetch('notices/' + encodeURIComponent(id), { method: 'DELETE' });
+        showToast('Notice deleted.');
+        await loadAdminNotices();
+      } catch (e) {
+        showToast('Could not delete notice.');
+      }
     }
 
     // Init on Load
