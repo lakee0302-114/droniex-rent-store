@@ -516,83 +516,92 @@
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white">
 
   <!-- STICKY MASTER NAVIGATION HEADER -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+  <header class="sticky top-0 sm:top-2.5 z-40 sm:px-4 no-print">
+    <div class="relative max-w-7xl mx-auto bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border-b sm:border border-slate-200/80 dark:border-slate-700/70 sm:rounded-2xl shadow-sm sm:shadow-lg sm:shadow-slate-900/5 dark:sm:shadow-black/40 overflow-hidden">
+      <!-- Subtle top luminous accent hairline -->
+      <div class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/70 to-transparent"></div>
 
-      <!-- Brand Logo & Hidden Nav Bindings -->
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="handleLogoClick(event)" class="flex items-center gap-2.5 text-left group flex-shrink-0 cursor-pointer" title="DronieX Store Galle">
-          <div class="w-10 h-10 rounded-xl overflow-hidden p-0.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xs group-hover:border-blue-500 transition-all duration-200">
-            <img src="droniex-logo.jpg" alt="DronieX Rent Store Galle Logo" class="w-full h-full object-cover rounded-[10px]" onerror="this.onerror=null;this.src='droniex-logo.jpg'" />
-          </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-base font-black tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 transition">DronieX</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Galle</span>
+      <div class="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+
+        <!-- Brand Logo & Hidden Nav Bindings -->
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="handleLogoClick(event)" class="flex items-center gap-2.5 text-left group flex-shrink-0 cursor-pointer" title="DronieX Store Galle">
+            <div class="w-10 h-10 rounded-xl overflow-hidden p-0.5 ring-2 ring-blue-500/25 dark:ring-blue-400/25 group-hover:ring-blue-500/70 bg-white dark:bg-slate-800 shadow-sm transition-all duration-200 group-hover:scale-[1.03]">
+              <img src="droniex-logo.jpg" alt="DronieX Rent Store Galle Logo" class="w-full h-full object-cover rounded-[10px]" onerror="this.onerror=null;this.src='droniex-logo.jpg'" />
             </div>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 -mt-0.5 font-semibold tracking-wide">Rent Store</p>
-          </div>
-        </button>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base font-black tracking-tight text-slate-900 dark:text-white">Dronie<span class="bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300 bg-clip-text text-transparent">X</span></span>
+                <span class="inline-flex items-center gap-1 text-[9.5px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-blue-500/10 dark:bg-blue-400/10 text-blue-700 dark:text-blue-300 border border-blue-500/25">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Galle
+                </span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 -mt-0.5 font-semibold tracking-wider uppercase">Rent Store</p>
+            </div>
+          </button>
 
-        <!-- Hidden DOM anchors for script compatibility -->
-        <div class="hidden">
-          <button type="button" id="navBtn-catalog" onclick="switchView('catalog')"></button>
-          <button type="button" id="navBtn-verify" onclick="switchView('verify')"></button>
-          <button type="button" id="navBtn-admin" onclick="switchView('admin')"></button>
-          <button type="button" id="mNavBtn-catalog" onclick="switchView('catalog')"></button>
-          <button type="button" id="mNavBtn-verify" onclick="switchView('verify')"></button>
-          <button type="button" id="mNavBtn-admin" onclick="switchView('admin')"></button>
-          <input id="globalSearchInput" type="text" />
-          <button id="clearSearchBtn"></button>
-          <span id="wishlistCountBadge">0</span>
-          <span id="cartHeaderLabel"></span>
+          <!-- Hidden DOM anchors for script compatibility -->
+          <div class="hidden">
+            <button type="button" id="navBtn-catalog" onclick="switchView('catalog')"></button>
+            <button type="button" id="navBtn-verify" onclick="switchView('verify')"></button>
+            <button type="button" id="navBtn-admin" onclick="switchView('admin')"></button>
+            <button type="button" id="mNavBtn-catalog" onclick="switchView('catalog')"></button>
+            <button type="button" id="mNavBtn-verify" onclick="switchView('verify')"></button>
+            <button type="button" id="mNavBtn-admin" onclick="switchView('admin')"></button>
+            <input id="globalSearchInput" type="text" />
+            <button id="clearSearchBtn"></button>
+            <span id="wishlistCountBadge">0</span>
+            <span id="cartHeaderLabel"></span>
+          </div>
+        </div>
+
+        <!-- DESKTOP NAV LINKS: sleek floating capsule dock -->
+        <nav class="hidden lg:flex items-center gap-0.5 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-inner">
+          <a href="#catalogSection" class="px-3.5 py-1.5 rounded-full whitespace-nowrap hover:bg-white dark:hover:bg-slate-700/90 hover:text-blue-600 dark:hover:text-white hover:shadow-2xs transition">Equipment</a>
+          <a href="#howItWorksSection" class="px-3.5 py-1.5 rounded-full whitespace-nowrap hover:bg-white dark:hover:bg-slate-700/90 hover:text-blue-600 dark:hover:text-white hover:shadow-2xs transition">How It Works</a>
+          <a href="#storeHubSection" class="px-3.5 py-1.5 rounded-full whitespace-nowrap hover:bg-white dark:hover:bg-slate-700/90 hover:text-blue-600 dark:hover:text-white hover:shadow-2xs transition">Store &amp; Location</a>
+          <a href="#reviewsSection" class="px-3.5 py-1.5 rounded-full whitespace-nowrap hover:bg-white dark:hover:bg-slate-700/90 hover:text-blue-600 dark:hover:text-white hover:shadow-2xs transition">Reviews</a>
+          <a href="#faqSection" class="px-3.5 py-1.5 rounded-full whitespace-nowrap hover:bg-white dark:hover:bg-slate-700/90 hover:text-blue-600 dark:hover:text-white hover:shadow-2xs transition">FAQ</a>
+        </nav>
+
+        <!-- Right Actions: Paired Utility Dock + WhatsApp Pill + Gradient Reserve CTA -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Paired Notices & Theme Dock -->
+          <div class="flex items-center gap-0.5 p-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70">
+            <button type="button" id="noticesBtn" onclick="openNoticesModal()" class="relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Notices" aria-label="Notices">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/></svg>
+              <span id="noticesBadgeDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
+            </button>
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+              <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg id="themeIconMoon" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+
+          <!-- Direct WhatsApp Pill -->
+          <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex lg:hidden xl:inline-flex items-center gap-2 h-9 px-3.5 whitespace-nowrap rounded-full bg-emerald-500/12 dark:bg-emerald-500/15 hover:bg-emerald-600 border border-emerald-500/40 hover:border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white text-xs font-bold transition-all duration-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>070 187 5455</span>
+          </a>
+
+          <!-- Primary Gradient Reserve CTA -->
+          <button type="button" onclick="switchView('verify')" class="sheen-btn inline-flex items-center gap-1.5 h-9 px-4 sm:px-4.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-extrabold shadow-md shadow-blue-600/25 hover:shadow-blue-500/40 transition-all duration-200 cursor-pointer whitespace-nowrap">
+            <span class="sm:hidden">Reserve</span><span class="hidden sm:inline">Reserve Online</span>
+            <span class="text-blue-200">→</span>
+          </button>
         </div>
       </div>
 
-      <!-- DESKTOP NAV LINKS: one centred group, every link the same shape -->
-      <nav class="hidden lg:flex items-center gap-0.5 p-1 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-xs font-semibold text-slate-600 dark:text-slate-300">
-        <a href="#catalogSection" class="px-3 py-2 rounded-xl whitespace-nowrap hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition">Equipment</a>
-        <a href="#howItWorksSection" class="px-3 py-2 rounded-xl whitespace-nowrap hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition">How It Works</a>
-        <a href="#storeHubSection" class="px-3 py-2 rounded-xl whitespace-nowrap hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition">Store &amp; Location</a>
-        <a href="#reviewsSection" class="px-3 py-2 rounded-xl whitespace-nowrap hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition">Reviews</a>
-        <a href="#faqSection" class="px-3 py-2 rounded-xl whitespace-nowrap hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition">FAQ</a>
+      <!-- MOBILE & TABLET NAVIGATION BAR -->
+      <nav class="lg:hidden no-scrollbar border-t border-slate-200/80 dark:border-slate-800/80 px-3 py-2 bg-slate-50/70 dark:bg-slate-900/60 flex flex-nowrap sm:flex-wrap sm:justify-center items-center gap-1.5 overflow-x-auto text-xs font-bold text-slate-700 dark:text-slate-200">
+        <a href="#catalogSection" class="shrink-0 px-3 py-1 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Equipment</a>
+        <a href="#howItWorksSection" class="shrink-0 px-3 py-1 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">How It Works</a>
+        <a href="#storeHubSection" class="shrink-0 px-3 py-1 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Store &amp; Location</a>
+        <a href="#reviewsSection" class="shrink-0 px-3 py-1 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Reviews</a>
+        <a href="#faqSection" class="shrink-0 px-3 py-1 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/70 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">FAQ</a>
       </nav>
-
-      <!-- Right Actions: Theme Toggle + Fast Direct WhatsApp / Reserve Action -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <!-- Notices Bell Button -->
-        <button type="button" id="noticesBtn" onclick="openNoticesModal()" class="relative w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Notices" aria-label="Notices">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"/></svg>
-          <span id="noticesBadgeDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
-        </button>
-
-        <!-- Theme Toggle Button (Light / Dark) -->
-        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
-          <svg id="themeIconSun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg id="themeIconMoon" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-
-        <!-- Direct WhatsApp Call / Chat Action -->
-        <a href="https://wa.me/94701875455?text=Hello%20DronieX%20Galle%2C%20I%20would%20like%20to%20reserve%20gear." target="_blank" rel="noopener noreferrer" class="sheen-btn hidden sm:inline-flex lg:hidden xl:inline-flex items-center gap-1.5 h-9 px-4 whitespace-nowrap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-          <span>WhatsApp 070 187 5455</span>
-        </a>
-
-        <!-- Reserve Form Action -->
-        <button type="button" onclick="switchView('verify')" class="sheen-btn inline-flex items-center h-9 px-3.5 sm:px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap">
-          <span class="sm:hidden">Reserve →</span><span class="hidden sm:inline">Reserve Online →</span>
-        </button>
-      </div>
     </div>
-
-    <!-- MOBILE & TABLET NAVIGATION BAR (Shows exact links on phone) -->
-    <!-- One swipeable row on phones (keeps the sticky header short), centred and wrapping on tablets -->
-    <nav class="lg:hidden no-scrollbar border-t border-slate-200 dark:border-slate-800 px-3 py-2 bg-white/95 dark:bg-slate-900/95 flex flex-nowrap sm:flex-wrap sm:justify-center items-center gap-1.5 overflow-x-auto text-xs font-bold text-slate-700 dark:text-slate-200">
-      <a href="#catalogSection" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Equipment</a>
-      <a href="#howItWorksSection" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">How It Works</a>
-      <a href="#storeHubSection" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Store &amp; Location</a>
-      <a href="#reviewsSection" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">Reviews</a>
-      <a href="#faqSection" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap transition">FAQ</a>
-    </nav>
   </header>
 
   <!-- MAIN CONTENT CONTAINER -->
