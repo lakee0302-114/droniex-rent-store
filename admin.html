@@ -2239,6 +2239,7 @@
                     <button type="button" onclick="openEditOrderModal('${b.orderId}')" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer" title="Edit Reservation">✏️ Edit</button>
                     <button type="button" onclick="openSlipModal('${b.orderId}', 'invoice')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer" title="View Tax Invoice">📄</button>
                     ${hasAgreement ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer" title="Print Rental Agreement">📝 Agreement</button>` : ''}
+                    <button type="button" onclick="sendCustomerReminder('${b.orderId}', this)" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold cursor-pointer" title="Send Reminder Email to Customer">⏰ Remind</button>
                     <button type="button" onclick="toggleOrderStatus('${b.orderId}')" class="px-2 py-1 rounded text-[10px] font-bold ${isP ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'} cursor-pointer">
                       ${isP ? '✓ Return' : '🔒 Pickup'}
                     </button>
@@ -2336,6 +2337,9 @@
                   ${hasAgreement ? `<button type="button" onclick="openSlipModal('${b.orderId}', 'agreement')" class="py-1.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
                     <span>📝 Agreement</span>
                   </button>` : ''}
+                  <button type="button" onclick="sendCustomerReminder('${b.orderId}', this)" class="py-1.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition">
+                    <span>⏰ Remind</span>
+                  </button>
                   <button type="button" onclick="toggleOrderStatus('${b.orderId}')" class="py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition ${isP ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'}">
                     <span>${isP ? '✓ Return' : '🔒 Pickup'}</span>
                   </button>
@@ -4147,6 +4151,30 @@
       } catch (e) {
         showToast('Could not delete notice.');
       }
+    }
+
+    async function sendCustomerReminder(orderId, btnEl) {
+      const b = _adminBookings.find(item => item.orderId === orderId);
+      if (!b) return;
+      if (!b.email) {
+        showToast('This customer has no email address saved.');
+        return;
+      }
+      if (!confirm(`Send a reminder email to ${b.customerName || 'customer'} (${b.email})?`)) return;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = 'Sending...'; }
+      try {
+        const res = await adminApi({ remindOrderId: orderId });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          showToast(`Reminder email sent to ${data.sentTo || b.email}!`);
+        } else {
+          showToast(data.emailError || data.error || 'Could not send reminder email.');
+        }
+      } catch (e) {
+        showToast('Network error while sending reminder.');
+      }
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
     }
 
     // Init on Load

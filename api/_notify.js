@@ -51,12 +51,16 @@ async function sendEmail({ to, subject, html, attachments }) {
   const config = await setting('email');
   if (config.enabled === false) return { sent: false, error: 'Email is switched off.' };
   const storeEmail = String(config.storeEmail || 'rentstore@droniex.lk').trim();
+  const recipient = to || { email: storeEmail, name: 'Store Owner' };
   const payload = {
     sender: { name: 'DronieX Rent Store', email: storeEmail },
-    to: [to || { email: storeEmail, name: 'Store Owner' }],
+    to: [recipient],
     subject,
     htmlContent: html
   };
+  if (recipient.email && recipient.email.toLowerCase() !== storeEmail.toLowerCase()) {
+    payload.bcc = [{ email: storeEmail, name: 'DronieX Rent Store' }];
+  }
   if (Array.isArray(attachments) && attachments.length) {
     payload.attachment = attachments;
   }
@@ -160,4 +164,43 @@ async function notifyBooking(b) {
   }
 }
 
-module.exports = { notifyBooking, sendPush, sendEmail };
+async function sendReminderEmail(b) {
+  if (!b || !b.email) return { sent: false, error: 'Customer has no email address.' };
+  const isPickedUp = b.bookingState === 'picked_up';
+  const heading = isPickedUp ? 'Equipment Return Reminder' : 'Upcoming Rental Pickup Reminder';
+  const intro = isPickedUp
+    ? 'This is a friendly reminder that your rented equipment is due to be returned soon. Please bring it back with all accessories on time.'
+    : 'This is a friendly reminder about your upcoming equipment reservation with DronieX Rent Store.';
+  const trackUrl = `${SITE}/?track=${encodeURIComponent(b.orderId || '')}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 580px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; color: #1e293b;">
+      <div style="text-align: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px;">
+        <img src="${SITE}/invoice-logo.png?v=2" alt="DronieX Rent Store" width="160" style="display: block; margin: 0 auto 8px auto; width: 160px; max-width: 100%; height: auto;" />
+        <h2 style="color: #0284c7; font-size: 18px; font-weight: 800; margin: 0;">${heading}</h2>
+      </div>
+      <p style="font-size: 14px; line-height: 1.6;">Hi <strong>${clean(b.customerName, 80) || 'Customer'}</strong>,</p>
+      <p style="font-size: 13px; line-height: 1.6; color: #475569;">${intro}</p>
+      <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin: 18px 0; font-size: 13px; line-height: 1.8;">
+        <div><strong>Reference ID:</strong> <span style="font-family: monospace; color: #0284c7; font-weight: bold;">${clean(b.orderId, 30)}</span></div>
+        <div><strong>Equipment:</strong> ${clean(b.itemsSummary, 200)}</div>
+        <div><strong>Schedule:</strong> ${clean(b.schedule || `${b.pickupDate || ''} to ${b.returnDate || ''}`, 200)}</div>
+        <div><strong>Total Fee:</strong> <span style="color: #059669; font-weight: bold;">Rs. ${rupees(b.totalLkr)}</span></div>
+      </div>
+      <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px; margin: 16px 0; font-size: 12px; line-height: 1.6; color: #166534;">
+        <strong>Store Location:</strong> No. 131, Humes Road, Galle 80000<br />
+        <strong>Hotline / WhatsApp:</strong> 070 187 5455<br />
+        ${isPickedUp ? '' : '<em>Please bring your original NIC/Passport upon pickup.</em>'}
+      </div>
+      <div style="text-align: center; margin: 18px 0 8px 0;">
+        <a href="${trackUrl}" style="display: inline-block; background-color: #0284c7; color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 22px; border-radius: 10px;">View Reservation (${clean(b.orderId, 30)})</a>
+      </div>
+      <p style="font-size: 12px; color: #64748b; text-align: center; margin-bottom: 0;">Thank you for choosing DronieX Rent Store!</p>
+    </div>`;
+  return sendEmail({
+    to: { email: String(b.email).trim(), name: clean(b.customerName, 80) || 'Customer' },
+    subject: `${heading} — DronieX [${clean(b.orderId, 30)}]`,
+    html
+  });
+}
+
+module.exports = { notifyBooking, sendPush, sendEmail, sendReminderEmail };
