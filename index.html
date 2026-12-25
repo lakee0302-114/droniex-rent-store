@@ -3438,13 +3438,13 @@
                   <span>Contact Store on WhatsApp</span>
                 </a>
                 ` : `
-                <button type="button" onclick="openReservationForItem('${item.id}')" ${!item.available ? 'disabled' : ''}
-                  class="w-full py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm flex items-center justify-center gap-1.5 ${
+                <button type="button" onclick="openReservationForItem('${item.id}')"
+                  class="w-full py-3.5 px-3 rounded-2xl text-xs font-black text-center transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
                     item.available
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
-                      : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 cursor-not-allowed'
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                      : 'bg-amber-500 hover:bg-amber-600 text-white'
                   }">
-                  <span>${item.available ? 'Reserve Online →' : (effectiveUntilDate ? 'Reserved Until ' + formatShortDate(effectiveUntilDate) : 'Reserved · Out on Rental')}</span>
+                  <span>${item.available ? 'Reserve Online →' : 'Book Another Date →'}</span>
                 </button>
                 `}
               </div>
@@ -3980,13 +3980,29 @@
         window.open('https://wa.me/94701875455?text=' + encodeURIComponent(`Hello DronieX Galle, I would like to rent ${item.title}.`), '_blank', 'noopener');
         return;
       }
-      if (!item.available) {
-        const untilMsg = item.reservedUntilDate ? ` (Reserved Until ${formatShortDate(item.reservedUntilDate)})` : '';
-        showToast(`"${item.title}" is currently Out on Rental${untilMsg}!`);
+      if (item.temporarilyUnavailable) {
+        showToast(`"${item.title}" is temporarily unavailable.`);
         return;
       }
       appState.selectedContractItemId = itemId;
       const days = (item && item.selectedDays) ? item.selectedDays : (appState.rentalDays || 1);
+      if (!item.available) {
+        const blockedUntil = item.reservedUntilDate || getLocalYmd(0);
+        const nextOpen = new Date(blockedUntil + 'T00:00:00');
+        if (!isNaN(nextOpen.getTime())) {
+          nextOpen.setDate(nextOpen.getDate() + 1);
+          const nextYmd = `${nextOpen.getFullYear()}-${String(nextOpen.getMonth() + 1).padStart(2, '0')}-${String(nextOpen.getDate()).padStart(2, '0')}`;
+          if (!appState.pickupDate || appState.pickupDate <= blockedUntil) {
+            appState.pickupDate = nextYmd;
+            const pickInput = document.getElementById('pickupDateInput');
+            const kycPick = document.getElementById('kycPickupDate');
+            if (pickInput) pickInput.value = nextYmd;
+            if (kycPick) kycPick.value = nextYmd;
+          }
+        }
+        const untilMsg = item.reservedUntilDate ? ` until ${formatShortDate(item.reservedUntilDate)}` : ' today';
+        showToast(`"${item.title}" is out on rental${untilMsg}. Select another available date below!`);
+      }
       setQuickDays(days);
       // Ensure item is in cart
       const existing = appState.cart.find(c => c.itemId === itemId);
@@ -4240,8 +4256,9 @@
         showToast('Please choose a pickup date from today onwards and a later return date.');
         return;
       }
-      if (!item.available && (!item.reservedUntilDate || appState.pickupDate <= item.reservedUntilDate)) {
-        showToast(`${item.title} is out on rental${item.reservedUntilDate ? ' until ' + formatShortDate(item.reservedUntilDate) : ''}. Please choose other dates or equipment.`);
+      const blockedUntil = item.reservedUntilDate || getLocalYmd(0);
+      if (!item.available && appState.pickupDate <= blockedUntil) {
+        showToast(`${item.title} is out on rental${item.reservedUntilDate ? ' until ' + formatShortDate(item.reservedUntilDate) : ' today'}. Please choose a date after ${formatShortDate(blockedUntil)}.`);
         return;
       }
 

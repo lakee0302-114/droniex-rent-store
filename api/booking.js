@@ -28,8 +28,9 @@ const allBookings = async () => Object.values((await db('reservations')) || {}).
 // Refuse dates another booking holds, or equipment the store has marked as out
 function assertFree(booking, existing, inventory) {
   if (clashes(booking, existing).length) throw invalid(TAKEN, 409);
+  const todayStr = sriLankaToday();
   const out = unitsOf(booking).some((unit) => inventory.some((i) => i.id === unit && i.available === false &&
-    (!i.reservedUntilDate || booking.pickupDate <= i.reservedUntilDate)));
+    (i.reservedUntilDate ? booking.pickupDate <= i.reservedUntilDate : booking.pickupDate <= todayStr)));
   if (out) throw invalid('This equipment is out on rental for these dates. Please choose other dates.', 409);
 }
 
