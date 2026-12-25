@@ -372,12 +372,13 @@
             <input type="text" id="orderSearchInput" oninput="filterOrdersTable()" placeholder="Search order ID, customer name, phone, NIC..." class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" />
           </div>
           <div class="flex items-center flex-wrap gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="orderStatusFilters">
-            <button type="button" onclick="setFilter('all')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap cursor-pointer" data-status="all">All</button>
+            <button type="button" onclick="setFilter('all')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap cursor-pointer" data-status="all">Active Orders <span id="activeOrdersCountBadge" class="ml-1 px-1.5 py-0.5 rounded-md bg-black/20 text-[10px]">0</span></button>
             <button type="button" onclick="setFilter('sound')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-indigo-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer" data-status="sound">🔊 Sound Gear</button>
             <button type="button" onclick="setFilter('drone')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-sky-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer" data-status="drone">🚁 Drones</button>
             <button type="button" onclick="setFilter('picked_up')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-amber-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer" data-status="picked_up">🔒 Active Out</button>
             <button type="button" onclick="setFilter('pending')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer" data-status="pending">⏳ Pending</button>
-            <button type="button" onclick="setFilter('returned')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-emerald-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer" data-status="returned">✓ Returned</button>
+            <span class="hidden sm:inline text-slate-600 px-0.5">|</span>
+            <button type="button" onclick="setFilter('returned')" class="status-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-950/60 border border-emerald-700/70 text-emerald-300 hover:bg-emerald-900/60 whitespace-nowrap cursor-pointer" data-status="returned">📦 Returned History <span id="returnedOrdersCountBadge" class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 text-[10px]">0</span></button>
           </div>
         </div>
 
@@ -2154,18 +2155,27 @@
       const cardsContainer = document.getElementById('ordersMobileCardsList');
       const search = (document.getElementById('orderSearchInput')?.value || '').toLowerCase().trim();
 
+      const returnedCount = _adminBookings.filter(b => b.bookingState === 'returned' || (b.status || '').includes('Returned')).length;
+      const activeCount = _adminBookings.length - returnedCount;
+      const actBadge = document.getElementById('activeOrdersCountBadge');
+      const retBadge = document.getElementById('returnedOrdersCountBadge');
+      if (actBadge) actBadge.textContent = activeCount;
+      if (retBadge) retBadge.textContent = returnedCount;
+
       const filtered = _adminBookings.filter(b => {
         const gearLower = (b.itemsSummary || b.equipmentTitle || b.gear || '').toLowerCase();
         const isSound = gearLower.includes('partybox') || gearLower.includes('jbl') || gearLower.includes('mic') || gearLower.includes('speaker') || gearLower.includes('sound');
         const isDrone = !isSound;
+        const isP = b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up');
+        const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
+        const isPend = b.bookingState === 'pending' || (b.status || '').includes('Pending');
 
-        if (currentStatusFilter !== 'all') {
-          const isP = b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up');
-          const isR = b.bookingState === 'returned' || (b.status || '').includes('Returned');
-          const isPend = b.bookingState === 'pending' || (b.status || '').includes('Pending');
-
+        if (currentStatusFilter === 'returned') {
+          if (!isR) return false;
+        } else {
+          // Keep returned/completed orders separated in Returned History so they never mix with active/new bookings
+          if (isR) return false;
           if (currentStatusFilter === 'picked_up' && !isP) return false;
-          if (currentStatusFilter === 'returned' && !isR) return false;
           if (currentStatusFilter === 'pending' && !isPend) return false;
           if (currentStatusFilter === 'sound' && !isSound) return false;
           if (currentStatusFilter === 'drone' && !isDrone) return false;
@@ -2176,6 +2186,9 @@
         }
         return true;
       });
+      if (currentStatusFilter === 'returned') {
+        filtered.sort((a, b) => String(b.returnedAt || b.createdAt || '').localeCompare(String(a.returnedAt || a.createdAt || '')));
+      }
 
       // 1. Render Desktop Table View
       if (tbody) {
@@ -2401,6 +2414,7 @@
       if (wasPickedUp) {
         b.bookingState = 'returned';
         b.status = 'Returned & Completed';
+        b.returnedAt = new Date().toISOString();
         targetItems.forEach(targetItem => {
           const otherActive = _adminBookings.find(other => 
             other.orderId !== orderId && 
@@ -2422,6 +2436,7 @@
       } else {
         b.bookingState = 'picked_up';
         b.status = '🔒 Picked Up · Reserved Until ' + (retDate || 'Return');
+        b.returnedAt = '';
         targetItems.forEach(targetItem => {
           targetItem.available = false;
           targetItem.reservedUntilDate = retDate;
@@ -2435,7 +2450,7 @@
         await dbFetch('reservations/' + encodeURIComponent(orderId), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ bookingState: b.bookingState, status: b.status })
+          body: JSON.stringify({ bookingState: b.bookingState, status: b.status, returnedAt: b.returnedAt || '' })
         });
       } catch (e) {}
 
@@ -2443,7 +2458,7 @@
       await syncAdminInventoryToCloud();
 
       renderDashboard();
-      showToast('Order ' + orderId + ' updated: ' + (wasPickedUp ? 'Returned (Gear Available Now)' : 'Picked Up (Gear Locked on Store)'));
+      showToast('Order ' + orderId + ' updated: ' + (wasPickedUp ? 'Moved to Returned History (Gear Available Now)' : 'Picked Up (Gear Locked on Store)'));
     }
 
     let _editingOrderId = null;
