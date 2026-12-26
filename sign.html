@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sign Rental Agreement | DronieX Rent Store — Galle</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #0f172a;
+      min-height: 100vh;
+      padding: 16px 12px 36px;
+    }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .header {
+      background: #020617;
+      color: #ffffff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid #2563eb;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .brand-name { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+    .badge {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .body { padding: 20px; }
+    .title {
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 4px 0;
+      color: #0f172a;
+    }
+    .sub { font-size: 12px; color: #475569; margin: 0 0 16px 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .k { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; }
+    .v { font-weight: 700; color: #0f172a; margin-top: 2px; word-break: break-word; }
+    .span2 { grid-column: 1 / -1; }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #0f172a;
+      border-left: 4px solid #0f172a;
+      padding-left: 8px;
+      margin: 16px 0 8px;
+    }
+    .terms {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #ffffff;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .terms ul { margin: 0; padding-left: 18px; }
+    .terms li { margin-bottom: 6px; }
+    .terms li:last-child { margin-bottom: 0; }
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .agree-row input { width: 18px; height: 18px; margin-top: 1px; accent-color: #2563eb; flex-shrink: 0; }
+    .sig-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sig-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin: 6px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-clear { background: #e2e8f0; color: #1e293b; }
+    .btn-submit { background: #059669; color: #ffffff; flex: 1; }
+    .status-box {
+      text-align: center;
+      padding: 36px 20px;
+      font-size: 14px;
+      color: #334155;
+    }
+    .signed-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+    .signed-card img {
+      max-height: 70px;
+      max-width: 240px;
+      margin: 10px auto 6px;
+      display: block;
+      background: #ffffff;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid #bbf7d0;
+    }
+    .err { color: #dc2626; font-weight: 700; font-size: 12px; margin-top: 8px; display: none; }
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <img src="/droniex-logo.jpg" alt="DronieX" />
+          <div>
+            <div class="brand-name">DronieX Rent Store</div>
+            <div class="brand-sub">No. 131, Humes Road, Galle · 070 187 5455</div>
+          </div>
+        </div>
+        <span class="badge">Agreement Sign</span>
+      </div>
+
+      <div id="loadingBox" class="status-box">Loading your rental agreement...</div>
+      <div id="errorBox" class="status-box" style="display:none; color:#dc2626; font-weight:700;"></div>
+
+      <div id="agreementBody" class="body" style="display:none;">
+        <h1 id="agrTitle" class="title">RENTAL AGREEMENT</h1>
+        <p id="agrSub" class="sub"></p>
+
+        <div class="grid">
+          <div><div class="k">Renter Name</div><div id="fName" class="v"></div></div>
+          <div><div class="k">NIC / Passport</div><div id="fNic" class="v"></div></div>
+          <div><div class="k">Phone</div><div id="fPhone" class="v"></div></div>
+          <div><div class="k">Total Rental Fee</div><div id="fTotal" class="v" style="color:#059669;"></div></div>
+          <div class="span2"><div class="k">Equipment</div><div id="fGear" class="v"></div></div>
+          <div class="span2"><div class="k">Rental Schedule</div><div id="fSchedule" class="v"></div></div>
+        </div>
+
+        <div class="sec-title">Terms &amp; Conditions</div>
+        <div class="terms"><ul id="fTerms"></ul></div>
+
+        <div id="alreadySignedBox" class="signed-card" style="display:none;">
+          <div style="font-size:15px; font-weight:900; color:#166534;">✓ Agreement Signed!</div>
+          <div id="signedAtText" style="font-size:12px; color:#15803d; margin-top:4px;"></div>
+          <img id="signedImgPreview" alt="Customer Signature" />
+          <div style="font-size:11.5px; color:#166534; margin-top:6px;">Thank you! Your signature is saved on your DronieX rental agreement.</div>
+        </div>
+
+        <div id="signFormArea">
+          <label class="agree-row">
+            <input type="checkbox" id="agreeCheck" />
+            <span>I have read, understood, and agree to all terms &amp; conditions of this DronieX Rent Store rental agreement.</span>
+          </label>
+
+          <div class="sec-title">Your Signature / ඔබේ අත්සන</div>
+          <div class="sig-box">
+            <canvas id="sigCanvas" width="560" height="170"></canvas>
+          </div>
+          <div class="sig-hint">
+            <span>Sign inside the box using your finger or mouse</span>
+            <button type="button" onclick="clearPad()" class="btn btn-clear" style="padding:5px 12px; font-size:11px;">Clear</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="submitBtn" onclick="submitSignature()" class="btn btn-submit">✓ Confirm &amp; Submit Signature</button>
+          </div>
+          <div id="formErr" class="err"></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">DronieX Rent Store © · www.droniex.lk · 070 187 5455</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const orderId = (params.get('id') || '').trim();
+    const token = (params.get('t') || '').trim();
+    let hasInk = false;
+
+    const canvas = document.getElementById('sigCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      hasInk = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#000000';
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    const stop = () => { drawing = false; };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    function clearPad() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasInk = false;
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById('formErr');
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    function showSignedState(sigUrl, signedAt) {
+      document.getElementById('signFormArea').style.display = 'none';
+      document.getElementById('alreadySignedBox').style.display = 'block';
+      document.getElementById('signedImgPreview').src = sigUrl;
+      document.getElementById('signedAtText').textContent = signedAt ? ('Signed on: ' + signedAt.slice(0, 10)) : '';
+    }
+
+    async function loadAgreement() {
+      if (!orderId || !token) {
+        document.getElementById('loadingBox').style.display = 'none';
+        const eb = document.getElementById('errorBox');
+        eb.textContent = 'Invalid signing link. Please ask DronieX Rent Store for a fresh agreement link.';
+        eb.style.display = 'block';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/sign?id=${encodeURIComponent(orderId)}&t=${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not load agreement.');
+
+        document.getElementById('agrTitle').textContent = data.title || 'RENTAL AGREEMENT';
+        document.getElementById('agrSub').textContent = 'Agreement No: ' + (data.agreementNo || data.orderId);
+        document.getElementById('fName').textContent = data.customerName || '—';
+        document.getElementById('fNic').textContent = data.nic || '—';
+        document.getElementById('fPhone').textContent = data.phone || '—';
+        document.getElementById('fTotal').textContent = data.totalLkr ? ('Rs. ' + Number(data.totalLkr).toLocaleString('en-LK')) : '—';
+        document.getElementById('fGear').textContent = data.itemsSummary || '—';
+        document.getElementById('fSchedule').textContent = data.schedule || '—';
+        const ul = document.getElementById('fTerms');
+        ul.innerHTML = '';
+        (data.terms || []).forEach(t => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          ul.appendChild(li);
+        });
+
+        document.getElementById('loadingBox').style.display = 'none';
+        document.getElementById('agreementBody').style.display = 'block';
+        if (data.alreadySigned && data.customerSignature) {
+          showSignedState(data.customerSignature, data.signedAt);
+        }
+      } catch (err) {
+        document.getElementById('loadingBox').style.display = 'none';
+        const eb = document.getElementById('errorBox');
+        eb.textContent = err.message || 'Could not load agreement.';
+        eb.style.display = 'block';
+      }
+    }
+
+    async function submitSignature() {
+      showErr('');
+      if (!document.getElementById('agreeCheck').checked) {
+        showErr('Please tick the agreement checkbox first.');
+        return;
+      }
+      if (!hasInk) {
+        showErr('Please draw your signature in the box above.');
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving Signature...';
+      try {
+        const sigData = canvas.toDataURL('image/png');
+        const res = await fetch('/api/sign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: orderId, t: token, customerSignature: sigData })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.error || 'Could not save signature.');
+        showSignedState(sigData, data.signedAt);
+      } catch (err) {
+        showErr(err.message || 'Network error. Please try again.');
+        btn.disabled = false;
+        btn.textContent = '✓ Confirm & Submit Signature';
+      }
+    }
+
+    loadAgreement();
+  </script>
+</body>
+</html>

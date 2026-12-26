@@ -864,6 +864,25 @@
           <button type="button" id="btnAgrCustomerSign" onclick="toggleCustomerSignPanel()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs cursor-pointer transition">
             ✍️ Customer Sign
           </button>
+          <button type="button" id="btnAgrShareSignLink" onclick="shareAgreementSignLink(this)" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-2xs cursor-pointer transition">
+            🔗 Share Sign Link
+          </button>
+        </div>
+      </div>
+
+      <!-- SHAREABLE CUSTOMER AGREEMENT SIGNING LINK BAR -->
+      <div id="agrShareLinkBar" class="hidden border-b border-blue-200 bg-blue-50/90 px-4 sm:px-6 py-2.5 space-y-2 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-blue-900">🔗 Customer Remote Sign Link (Private &amp; Secure)</span>
+          <button type="button" onclick="document.getElementById('agrShareLinkBar').classList.add('hidden')" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">✕ Close</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="agrShareLinkInput" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border border-blue-300 bg-white text-[11px] font-mono text-slate-800 focus:outline-none" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyAgreementSignLink()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition">📋 Copy</button>
+            <button type="button" onclick="whatsappAgreementSignLink()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">💬 WhatsApp</button>
+            <button type="button" onclick="openAgreementSignLink()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">↗ Open</button>
+          </div>
         </div>
       </div>
 
@@ -3210,6 +3229,8 @@
       if (!b) return;
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
       b[fieldKey] = Boolean(newChecked);
       const editMap = {
         agreementEquipSE: 'editAgrSe',
@@ -3261,6 +3282,8 @@
       if (!b) return;
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
       let pDate = b.pickupDate;
       let rDate = b.returnDate;
       if (!pDate && b.schedule) {
@@ -3323,6 +3346,8 @@
       if (!b) return;
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
       b.agreementNo = document.getElementById('editAgrOrderId').value.trim();
       b.agreementDateIssued = document.getElementById('editAgrDateIssued').value.trim();
       b.customerName = document.getElementById('editAgrName').value.trim();
@@ -3708,6 +3733,8 @@
       const ticksBar = document.getElementById('agrQuickTicksBar');
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
 
       if (_activeSlipMode === 'agreement') {
         if (tabInv) tabInv.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
@@ -3996,6 +4023,8 @@
       if (!b) return;
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
       const customerSignature = canvas.toDataURL('image/png');
       const signedAt = new Date().toISOString();
       b.customerSignature = customerSignature;
@@ -4020,6 +4049,8 @@
       if (!b) return;
       const signPanel = document.getElementById('agrCustomerSignPanel');
       if (signPanel) signPanel.classList.add('hidden');
+      const shareBar = document.getElementById('agrShareLinkBar');
+      if (shareBar) shareBar.classList.add('hidden');
       b.customerSignature = '';
       b.signedAt = '';
       try {
@@ -4034,6 +4065,66 @@
       toggleCustomerSignPanel(false);
       document.getElementById('slipContent').innerHTML = renderRentalAgreementSlip(b);
       fitSlipPreviewScale();
+    }
+
+    async function shareAgreementSignLink(btnEl) {
+      if (!_activeSlipOrderId) return;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = 'Generating...'; }
+      try {
+        const token = await getAdminToken();
+        const res = await fetch('/api/sign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ action: 'create', orderId: _activeSlipOrderId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) throw new Error(data.error || 'Could not generate sign link.');
+        const input = document.getElementById('agrShareLinkInput');
+        const bar = document.getElementById('agrShareLinkBar');
+        if (input) input.value = data.url;
+        if (bar) bar.classList.remove('hidden');
+        try {
+          await navigator.clipboard.writeText(data.url);
+          showToast('Sign link copied! You can also send via WhatsApp.');
+        } catch (e) {
+          showToast('Sign link ready! Tap Copy or WhatsApp.');
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not generate signing link.');
+      }
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
+    }
+
+    async function copyAgreementSignLink() {
+      const val = document.getElementById('agrShareLinkInput')?.value || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('Agreement sign link copied!');
+      } catch (e) {
+        const inp = document.getElementById('agrShareLinkInput');
+        if (inp) { inp.select(); document.execCommand('copy'); }
+        showToast('Agreement sign link copied!');
+      }
+    }
+
+    function whatsappAgreementSignLink() {
+      const url = document.getElementById('agrShareLinkInput')?.value || '';
+      if (!url || !_activeSlipOrderId) return;
+      const b = _adminBookings.find(item => item.orderId === _activeSlipOrderId);
+      const rawPhone = String((b && (b.whatsapp || b.phone)) || '').replace(/[^\d]/g, '');
+      const waPhone = rawPhone.startsWith('0') ? ('94' + rawPhone.slice(1)) : (rawPhone.startsWith('94') ? rawPhone : rawPhone);
+      const msg = `Hi${b && b.customerName ? ' ' + b.customerName : ''}, please review and sign your DronieX Rent Store rental agreement (${_activeSlipOrderId}) using this link:\n${url}`;
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    function openAgreementSignLink() {
+      const url = document.getElementById('agrShareLinkInput')?.value || '';
+      if (url) window.open(url, '_blank', 'noopener');
     }
 
     function closeSlipModal() {
