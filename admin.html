@@ -286,7 +286,7 @@
       </div>
 
       <!-- KPI BENTO CARDS -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Bookings</span>
@@ -308,10 +308,19 @@
           </div>
           <div class="w-10 h-10 rounded-xl bg-sky-900/50 text-sky-400 flex items-center justify-center text-lg">⏳</div>
         </div>
-        <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-2xl p-4 flex items-center justify-between">
+        <div class="bg-teal-950/40 border border-teal-800/60 rounded-2xl p-4 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] font-bold text-teal-300 uppercase tracking-wider">Monthly Income</span>
+            <select id="incomeMonthSelect" onchange="updateKpis()" class="bg-slate-900/80 border border-teal-700/70 rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-teal-200 focus:outline-none cursor-pointer"></select>
+          </div>
+          <div id="kpiMonthlyIncome" class="text-lg sm:text-xl font-black text-teal-300">Rs. 0</div>
+          <div id="kpiMonthlyPaidSub" class="text-[10px] font-semibold text-teal-400/80">Collected: Rs. 0</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-emerald-950/40 border border-emerald-800/60 rounded-2xl p-4 flex items-center justify-between">
           <div>
-            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Booked Revenue</span>
-            <div id="kpiRevenue" class="text-xl sm:text-2xl font-black text-emerald-300 mt-0.5">Rs. 0</div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Total Income</span>
+            <div id="kpiRevenue" class="text-lg sm:text-xl font-black text-emerald-300 mt-0.5">Rs. 0</div>
+            <div id="kpiTotalPaidSub" class="text-[10px] font-semibold text-emerald-400/80 mt-0.5">Collected: Rs. 0</div>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-900/50 text-emerald-400 flex items-center justify-center text-lg">💰</div>
         </div>
@@ -2107,17 +2116,64 @@
       return '';
     }
 
+    function getBookingMonthKey(b) {
+      const raw = String(b?.pickupDate || b?.createdAt || '').trim();
+      const m = raw.match(/^(\d{4}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function getOrderCollectedLkr(b) {
+      const total = Number(b?.totalLkr || 0);
+      const paid = getRecordedPaidLkr(b);
+      if (isOrderPaid(b)) return paid > 0 ? paid : total;
+      return paid;
+    }
+
     function updateKpis() {
       const total = _adminBookings.length;
       const live = _adminBookings.filter(b => !isUnpaidExpired(b));
       const active = _adminBookings.filter(b => b.bookingState === 'picked_up' || (b.status || '').includes('Picked Up')).length;
       const pending = live.filter(b => b.bookingState === 'pending' || (b.status || '').includes('Pending')).length;
       const rev = live.reduce((sum, b) => sum + (Number(b.totalLkr) || 0), 0);
+      const totalPaid = live.reduce((sum, b) => sum + getOrderCollectedLkr(b), 0);
+
+      const now = new Date();
+      const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const sel = document.getElementById('incomeMonthSelect');
+      let selectedMonth = curMonth;
+      if (sel) {
+        const months = new Set([curMonth]);
+        live.forEach(b => {
+          const mk = getBookingMonthKey(b);
+          if (mk) months.add(mk);
+        });
+        const sorted = Array.from(months).sort().reverse();
+        const prevVal = sel.value;
+        sel.innerHTML = sorted.map(mk => {
+          const [y, mo] = mk.split('-');
+          const d = new Date(Number(y), Number(mo) - 1, 1);
+          const lbl = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          return `<option value="${mk}">${lbl}</option>`;
+        }).join('');
+        if (prevVal && sorted.includes(prevVal)) sel.value = prevVal;
+        else sel.value = curMonth;
+        selectedMonth = sel.value;
+      }
+
+      const monthBookings = live.filter(b => getBookingMonthKey(b) === selectedMonth);
+      const monthRev = monthBookings.reduce((sum, b) => sum + (Number(b.totalLkr) || 0), 0);
+      const monthPaid = monthBookings.reduce((sum, b) => sum + getOrderCollectedLkr(b), 0);
 
       document.getElementById('kpiTotalOrders').textContent = total;
       document.getElementById('kpiActiveOrders').textContent = active;
       document.getElementById('kpiPendingOrders').textContent = pending;
       document.getElementById('kpiRevenue').textContent = 'Rs. ' + rev.toLocaleString('en-LK');
+      const totalPaidEl = document.getElementById('kpiTotalPaidSub');
+      if (totalPaidEl) totalPaidEl.textContent = 'Collected: Rs. ' + totalPaid.toLocaleString('en-LK');
+      const monthRevEl = document.getElementById('kpiMonthlyIncome');
+      if (monthRevEl) monthRevEl.textContent = 'Rs. ' + monthRev.toLocaleString('en-LK');
+      const monthPaidEl = document.getElementById('kpiMonthlyPaidSub');
+      if (monthPaidEl) monthPaidEl.textContent = 'Collected: Rs. ' + monthPaid.toLocaleString('en-LK');
     }
 
     function setFilter(status) {
