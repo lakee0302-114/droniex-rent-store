@@ -14,9 +14,9 @@ function agreementDetails(b) {
     return {
       title: 'MUSICAL INSTRUMENT RENTAL AGREEMENT',
       equip1: 'YAMAHA F310 ACOUSTIC GUITAR',
-      equip2: 'GIG BAG & ACCESSORIES',
+      equip2: '',
       checked1: true,
-      checked2: true,
+      checked2: false,
       serialNo: clean(b.serialNo || '', 50) || '________________',
       rcSerialNo: clean(b.rcSerialNo || '', 50) || '________________',
       batterySerials: clean(b.batterySerials || '', 50) || '________________',
@@ -196,10 +196,12 @@ function buildAgreementPdfBuffer(b) {
   fillRect(L, 567, 4, 13);
   txt('F2', 10, L + 9, 570, 'EQUIPMENT, SERIAL NUMBERS & SCHEDULE');
 
-  rect(L, 534, 248, 22, false, 1.2);
+  rect(L, 534, agr.equip2 ? 248 : (R - L), 22, false, 1.2);
   txt('F2', 8.5, L + 8, 542, `[${agr.checked1 ? 'X' : ' '}] ${agr.equip1}`);
-  rect(307, 534, 248, 22, false, 1.2);
-  txt('F2', 8.5, 315, 542, `[${agr.checked2 ? 'X' : ' '}] ${agr.equip2}`);
+  if (agr.equip2) {
+    rect(307, 534, 248, 22, false, 1.2);
+    txt('F2', 8.5, 315, 542, `[${agr.checked2 ? 'X' : ' '}] ${agr.equip2}`);
+  }
 
   field('EQUIPMENT SERIAL NO.', agr.serialNo, L, 517, 160);
   field(agr.rcLabel, agr.rcSerialNo, 218, 517, 160);
