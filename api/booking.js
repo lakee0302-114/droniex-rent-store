@@ -11,7 +11,8 @@ const TITLES = {
   'insta360-x4': 'Insta360 X4 — 8K 360° Camera',
   'jbl-partybox-320': 'JBL PartyBox Stage 320 — Party Speaker',
   'jbl-partybox-320-combo': 'JBL PartyBox 320 + Dual Wireless Mics (Combo)',
-  'jbl-wireless-mic': 'JBL Dual Wireless Microphones'
+  'jbl-wireless-mic': 'JBL Dual Wireless Microphones',
+  'yamaha-f310': 'Yamaha F310 — Acoustic Guitar'
 };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY = 86400000;

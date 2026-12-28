@@ -11,7 +11,8 @@ const RATES = {
   'insta360-x4': { daily: 2500, pack2: 5000, pack7: 17500 },
   'jbl-partybox-320-combo': { daily: 5000, pack2: 10000, pack7: 35000 },
   'jbl-partybox-320': { daily: 4000, pack2: 8000, pack7: 28000 },
-  'jbl-wireless-mic': { daily: 2000, pack2: 4000, pack7: 14000 }
+  'jbl-wireless-mic': { daily: 2000, pack2: 4000, pack7: 14000 },
+  'yamaha-f310': { daily: 1000, pack2: 2000, pack7: 7000 }
 };
 const ALIASES = { 'jbl-partybox-320-solo': 'jbl-partybox-320', 'jbl-dual-mics-only': 'jbl-wireless-mic' };
 
@@ -66,6 +67,7 @@ function unitsOf(b) {
   if (/insta360/.test(gear)) units.push('insta360-x4');
   if (/partybox|speaker|combo/.test(gear)) units.push('jbl-partybox-320');
   if (/mic|combo/.test(gear)) units.push('jbl-wireless-mic');
+  if (/yamaha|f310|guitar/.test(gear)) units.push('yamaha-f310');
   return units;
 }
 

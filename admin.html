@@ -418,6 +418,7 @@
               <select id="calGearFilter" onchange="filterGear(this.value)" class="text-xs font-bold bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-blue-500">
                 <option value="all">All Equipment (4 Items)</option>
                 <option value="insta360-x4">📷 Insta360 X4 360° Camera</option>
+                <option value="yamaha-f310">🎸 Yamaha F310 Acoustic Guitar</option>
                 <option value="dji-mini-4-pro-combo">🚁 DJI Mini 4 Pro Drone</option>
                 <option value="dji-osmo-mobile-se">📱 DJI Osmo Mobile SE</option>
                 <option value="dji-osmo-mobile-7p">📱 DJI Osmo Mobile 7P</option>
@@ -1047,7 +1048,8 @@
       { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
       { id: 'insta360-x4', title: 'Insta360 X4 — 8K 360° Camera', category: 'drone', icon: '📷', available: false, dailyRateLkr: 2500, pack2DaysLkr: 5000, pack7DaysLkr: 17500 },
       { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 4000, pack2DaysLkr: 8000, pack7DaysLkr: 28000, comboRateLkr: 5000 },
-      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000, pack2DaysLkr: 4000, pack7DaysLkr: 14000 }
+      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000, pack2DaysLkr: 4000, pack7DaysLkr: 14000 },
+      { id: 'yamaha-f310', title: 'Yamaha F310 — Acoustic Guitar', category: 'sound', icon: '🎸', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000 }
     ];
     let _adminItems = DEFAULT_ADMIN_ITEMS.map(it => ({ ...it }));
 
@@ -1607,6 +1609,11 @@
 
       if (b.itemId === 'insta360-x4' || summary.includes('insta360')) {
         const it = _adminItems.find(i => i.id === 'insta360-x4');
+        if (it && !items.includes(it)) items.push(it);
+      }
+
+      if (b.itemId === 'yamaha-f310' || summary.includes('yamaha') || summary.includes('f310') || summary.includes('guitar')) {
+        const it = _adminItems.find(i => i.id === 'yamaha-f310');
         if (it && !items.includes(it)) items.push(it);
       }
 

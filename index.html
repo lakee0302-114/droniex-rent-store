@@ -2023,6 +2023,38 @@
           { days: 7, name: 'Mics Only (07 Days)', priceLkr: 14000, note: 'Pair of wireless mics' }
         ],
         badge: 'Wireless Mics · Rs. 2,000/Day'
+      },
+      {
+        id: 'yamaha-f310',
+        title: 'Yamaha F310 — Acoustic Guitar',
+        subtitle: 'Classic Steel-String Dreadnought Acoustic Guitar',
+        category: 'Sound & Party Gear',
+        type: 'Item',
+        dailyRateLkr: 1000,
+        pack2DaysLkr: 2000,
+        pack7DaysLkr: 7000,
+        depositLkr: 0,
+        lateFeePerDayLkr: 1000,
+        available: true,
+        selectedDays: 1,
+        popularRank: 7,
+        serialNo: '',
+        rcSerialNo: '',
+        batterySdSpec: 'Natural Spruce Top · Steel-String Acoustic',
+        image: 'yamaha-f310-1.jpg',
+        gallery: ['yamaha-f310-1.jpg'],
+        fallbackImage: 'yamaha-f310-1.jpg',
+        officialUrl: 'https://www.yamaha.com/',
+        includes: [
+          'Yamaha F310 Full-Size Steel-String Acoustic Guitar',
+          'Clean, Tuned & Ready to Play for Events, Sessions or Beach Hangouts'
+        ],
+        packages: [
+          { days: 1, name: '01 Day Rental', priceLkr: 1000, note: 'Per day rate' },
+          { days: 2, name: '02 Days Pack', priceLkr: 2000, note: 'Weekend sessions' },
+          { days: 7, name: '07 Days Weekly', priceLkr: 7000, note: 'Full week rental' }
+        ],
+        badge: 'Acoustic Guitar · Rs. 1,000/Day'
       }
     ];
 
@@ -4818,6 +4850,9 @@
       }
       if (summary.includes('insta360')) {
         return appState.items.find(it => it.id === 'insta360-x4');
+      }
+      if (summary.includes('yamaha') || summary.includes('f310') || summary.includes('guitar')) {
+        return appState.items.find(it => it.id === 'yamaha-f310');
       }
       // Sound gear booked on the JBL page uses its own package IDs and titles
       const soundAlias = { 'jbl-partybox-320-solo': 'jbl-partybox-320', 'jbl-dual-mics-only': 'jbl-wireless-mic' };
