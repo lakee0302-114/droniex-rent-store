@@ -8,7 +8,6 @@ const TITLES = {
   'dji-mini-4-pro-combo': 'DJI Mini 4 Pro Drone — Fly More Combo',
   'dji-osmo-mobile-se': 'DJI Osmo Mobile SE — Smartphone Gimbal',
   'dji-osmo-mobile-7p': 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal',
-  'insta360-x4': 'Insta360 X4 — 8K 360° Camera',
   'jbl-partybox-320': 'JBL PartyBox Stage 320 — Party Speaker',
   'jbl-partybox-320-combo': 'JBL PartyBox 320 + Dual Wireless Mics (Combo)',
   'jbl-wireless-mic': 'JBL Dual Wireless Microphones',
