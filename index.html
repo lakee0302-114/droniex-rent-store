@@ -3331,12 +3331,12 @@
           <article class="bg-white dark:bg-slate-900 border ${item.available ? 'border-slate-200/90 dark:border-slate-800' : 'border-amber-300 dark:border-amber-700'} rounded-3xl overflow-hidden flex flex-col justify-between card-clean shadow-sm hover:shadow-md transition">
             <div>
               <!-- Big Clear Product Image Header with 3-4 Photo Switcher -->
-              <div class="relative h-64 bg-slate-100 dark:bg-slate-800/60 overflow-hidden flex items-center justify-center">
-                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
+              <div class="relative h-64 ${item.id === 'yamaha-f310' ? 'bg-white' : 'bg-slate-100 dark:bg-slate-800/60'} overflow-hidden flex items-center justify-center">
+                <img src="${item.image}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}" data-fb="${item.fallbackImage || ''}" alt="${item.title}" class="w-full h-full ${item.id === 'yamaha-f310' ? 'object-contain p-2' : 'object-cover'} transition-transform duration-300 hover:scale-105 ${!item.available ? 'opacity-80' : ''}" />
 
                 <div class="absolute top-3.5 left-3.5">
-                  <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : isSound ? 'bg-orange-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
-                    ${isDrone ? '4K Drone Combo' : isSound ? (item.virtual ? 'Speaker + Mics' : 'Sound Gear') : item.category === '360° Cameras' ? '360° Camera · New' : 'Smartphone Gimbal'}
+                  <span class="px-3 py-1 rounded-full ${isDrone ? 'bg-blue-600 text-white' : item.id === 'yamaha-f310' ? 'bg-amber-600 text-white' : isSound ? 'bg-orange-600 text-white' : 'bg-indigo-600 text-white'} text-[11px] font-extrabold shadow-sm">
+                    ${isDrone ? '4K Drone Combo' : item.id === 'yamaha-f310' ? 'Acoustic Guitar' : isSound ? (item.virtual ? 'Speaker + Mics' : 'Sound Gear') : item.category === '360° Cameras' ? '360° Camera · New' : 'Smartphone Gimbal'}
                   </span>
                 </div>
 
