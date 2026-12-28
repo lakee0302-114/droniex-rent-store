@@ -5,9 +5,30 @@ const { clean } = require('./_booking');
 
 function agreementDetails(b) {
   const s = String(b.itemsSummary || b.packageName || '').toLowerCase();
+  const isGuitar = b.itemId === 'yamaha-f310' || /yamaha|f310|guitar/i.test(s);
   const isAudio = b.gearType === 'sound' || /jbl|partybox|speaker|mic|sound/i.test(s);
   const isCamera = b.itemId === 'insta360-x4' || s.includes('insta360');
   const isGimbal = b.itemId === 'dji-osmo-mobile-se' || b.itemId === 'dji-osmo-mobile-7p' || s.includes('osmo') || s.includes('gimbal');
+
+  if (isGuitar) {
+    return {
+      title: 'MUSICAL INSTRUMENT RENTAL AGREEMENT',
+      equip1: 'YAMAHA F310 ACOUSTIC GUITAR',
+      equip2: 'GIG BAG & ACCESSORIES',
+      checked1: true,
+      checked2: true,
+      serialNo: clean(b.serialNo || '', 50) || '________________',
+      rcSerialNo: clean(b.rcSerialNo || '', 50) || '________________',
+      batterySerials: clean(b.batterySerials || '', 50) || '________________',
+      rcLabel: 'ACCESSORY S/N',
+      terms: [
+        '01 Inspection & Full Liability: Guitar body, neck, frets, tuning pegs & strings are inspected at pickup. Renter bears 100% liability for cracks, dents, scratches, water/rain damage, heat damage, theft, or loss during the rental period.',
+        '02 Proper Care & No Sub-Renting: Keep away from rain, seawater, direct sunlight, and moisture. Do not apply stickers, modify, or sub-rent to third parties. Renter covers replacement cost for damaged/broken strings or missing accessories.',
+        '03 Return Condition & Late Fee: Return clean, intact, and complete with all accessories by the agreed return date & time. Late returns incur additional daily rental charges; legal action applies for non-return.',
+        '04 Agreement Confirmation: By signing below, the renter confirms they have read, understood, and fully agreed to all terms stated in this rental agreement.'
+      ]
+    };
+  }
 
   if (isAudio) {
     const isCombo = b.itemId === 'jbl-partybox-320-combo' || s.includes('combo') || ((s.includes('partybox') || s.includes('320')) && s.includes('mic'));

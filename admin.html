@@ -3169,6 +3169,21 @@
 
     function getAgreementEquipFlags(b) {
       const s = (b.itemsSummary || b.packageName || b.equipmentTitle || b.gear || '').toLowerCase();
+      if (b.itemId === 'yamaha-f310' || s.includes('yamaha') || s.includes('f310') || s.includes('guitar')) {
+        return {
+          type: 'guitar',
+          title: 'MUSICAL INSTRUMENT RENTAL AGREEMENT',
+          modalTitle: 'Yamaha F310 Guitar Rental Agreement',
+          tabLabel: '📝 Guitar Agreement',
+          equipHint: 'tick the rented item(s)',
+          equip1Name: 'YAMAHA F310 ACOUSTIC GUITAR',
+          equip2Name: 'GIG BAG & ACCESSORIES',
+          equip1Label: 'Yamaha F310 Acoustic Guitar',
+          equip2Label: 'Gig Bag & Accessories',
+          checked1: typeof b.agreementEquipSE === 'boolean' ? b.agreementEquipSE : true,
+          checked2: typeof b.agreementEquip7P === 'boolean' ? b.agreementEquip7P : true
+        };
+      }
       if (isAudioBooking(b)) {
         const sClean = s.replace(/fly more combo/g, '');
         const isCombo = b.itemId === 'jbl-partybox-320-combo' || sClean.includes('combo') || ((sClean.includes('partybox') || sClean.includes('320')) && (sClean.includes('mic') || sClean.includes('microphone')));
@@ -3462,7 +3477,28 @@
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const emergencyText = b.emergencyContact || [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
 
-      const termsList = cfg.type === 'drone' ? [
+      const termsList = cfg.type === 'guitar' ? [
+        {
+          no: '01',
+          en: '<strong>Inspection &amp; Full Liability:</strong> Guitar body, neck, frets, tuning pegs &amp; strings are inspected together at pickup. Renter bears 100% financial liability for cracks, dents, scratches, water/rain damage, heat damage, theft, or loss during the rental period.',
+          si: 'පරීක්ෂාව සහ සම්පූර්ණ වගකීම: ගෙනයන අවස්ථාවේ ගිටාරයේ body, neck, frets, tuning pegs සහ strings පරීක්ෂා කරන අතර, කුලී කාලය තුළ සිදුවන පැලීම්, සීරීම්, ජල/වැසි හානි, තාප හානි, සොරකම් හෝ නැතිවීම් සඳහා සේවාදායකයා සම්පූර්ණ වගකීම දරයි.'
+        },
+        {
+          no: '02',
+          en: '<strong>Proper Care &amp; No Sub-Renting:</strong> Keep away from rain, seawater, direct sunlight, and moisture. Do not modify, apply stickers, or sub-rent to third parties. Renter must cover replacement costs for damaged/broken strings or missing accessories.',
+          si: 'නිසි රැකබලා ගැනීම සහ තෙවන පාර්ශවයකට නොදීම: වැසි, මුහුදු ජලය සහ අධික හිරු එළියෙන් ආරක්ෂා කළ යුතුය. Stickers ඇලවීම, වෙනස්කම් කිරීම හෝ වෙනත් අයෙකුට ලබා දීම තහනම්ය. කැඩුණු strings හෝ අහිමි වූ උපාංග සඳහා ගාස්තු ගෙවිය යුතුය.'
+        },
+        {
+          no: '03',
+          en: '<strong>Return Condition &amp; Late Fee:</strong> Return clean, intact, and complete with all accessories by the agreed return date &amp; time. Late returns incur additional daily rental charges; DronieX reserves the right to take legal action for non-return.',
+          si: 'ආපසු භාරදීම සහ ප්‍රමාද ගාස්තු: සියලු උපාංග සමඟ නියමිත වේලාවට පිරිසිදුව ආපසු භාර දිය යුතුය. ප්‍රමාද වුවහොත් දෛනික අමතර ගාස්තු අය කෙරේ; ආපසු නොදෙන්නේ නම් නෛතික ක්‍රියාමාර්ග ගැනීමට DronieX හට අයිතිය ඇත.'
+        },
+        {
+          no: '04',
+          en: '<strong>Agreement Confirmation:</strong> By signing below, the renter confirms they have read, understood, and fully agreed to all terms stated in this rental agreement.',
+          si: 'එකඟතාව: පහත අත්සන් කිරීමෙන් සේවාදායකයා මෙහි සඳහන් සියලු නියම හා කොන්දේසි කියවා, තේරුම් ගෙන, සම්පූර්ණයෙන් එකඟ වී ඇති බව තහවුරු කරයි.'
+        }
+      ] : cfg.type === 'drone' ? [
         {
           no: '01',
           en: '<strong>Inspection &amp; Full Liability:</strong> Drone &amp; accessories are verified operational at pickup. Renter bears 100% financial liability for crash, water/salt damage, theft, or loss during the rental period.',
