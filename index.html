@@ -1488,6 +1488,7 @@
               <option value="Aerial Drones">Aerial Drones</option>
               <option value="Smartphone Gimbals">Smartphone Gimbals</option>
               <option value="Sound & Party Gear">Sound &amp; Party Gear</option>
+              <option value="Music Instruments">Music Instruments</option>
             </select>
           </div>
           <div>
@@ -2028,7 +2029,7 @@
         id: 'yamaha-f310',
         title: 'Yamaha F310 — Acoustic Guitar',
         subtitle: 'Classic Steel-String Dreadnought Acoustic Guitar',
-        category: 'Sound & Party Gear',
+        category: 'Music Instruments',
         type: 'Item',
         dailyRateLkr: 1000,
         pack2DaysLkr: 2000,
@@ -3079,7 +3080,8 @@
         { cat: 'Aerial Drones', label: 'Drones', img: 'dji-mini4-1.jpg', contain: false },
         { cat: '360° Cameras', label: '360° Cameras', img: 'insta360-x4-1.jpg', contain: false },
         { cat: 'Smartphone Gimbals', label: 'Gimbals', img: 'dji-om7p-1.jpg', contain: false },
-        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', img: 'jbl-partybox-320-mics-combo.png?v=2', contain: false }
+        { cat: 'Sound & Party Gear', label: 'JBL Sound & Mics', img: 'jbl-partybox-320-mics-combo.png?v=2', contain: false },
+        { cat: 'Music Instruments', label: 'Music Instruments', img: 'yamaha-f310-1.jpg', contain: true }
       ];
       grid.innerHTML = defs.map(d => {
         const catItems = appState.items.filter(i => i.category === d.cat);
@@ -3108,7 +3110,7 @@
       renderCategoryShowcase();
       const bar = document.getElementById('categoryFilterBar');
       if (!bar) return;
-      const categories = ['All', 'Aerial Drones', '360° Cameras', 'Smartphone Gimbals', 'Sound & Party Gear'];
+      const categories = ['All', 'Aerial Drones', '360° Cameras', 'Smartphone Gimbals', 'Sound & Party Gear', 'Music Instruments'];
       bar.innerHTML = categories.map(cat => {
         const active = appState.selectedCategory === cat;
         const count = countCatalogCards(cat === 'All' ? appState.items : appState.items.filter(i => i.category === cat));
@@ -4156,7 +4158,7 @@
         if (heading) heading.textContent = `Drone Reservation Form — ${item.title}`;
       } else {
         if (droneCaasl) droneCaasl.classList.add('hidden');
-        const kind = item && item.category === 'Sound & Party Gear' ? 'Sound Gear' : item && item.category === '360° Cameras' ? '360° Camera' : 'Gimbal';
+        const kind = item && item.category === 'Sound & Party Gear' ? 'Sound Gear' : item && item.category === 'Music Instruments' ? 'Music Instrument' : item && item.category === '360° Cameras' ? '360° Camera' : 'Gimbal';
         if (heading) heading.textContent = `${kind} Reservation Form — ${item ? item.title : ''}`;
       }
 
