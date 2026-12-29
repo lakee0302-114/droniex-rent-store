@@ -2816,6 +2816,31 @@
       'yamaha-f310': { title: 'Yamaha F310 — Acoustic Guitar', daily: 1000, pack2: 2000, pack7: 7000, sound: false }
     };
 
+    function getCatalogFeeForOrder(itemId, days) {
+      const meta = ADMIN_EDIT_CATALOG[itemId];
+      if (!meta) return 0;
+      const adminItem = _adminItems.find(i => i.id === itemId);
+      const daily = Number(adminItem?.dailyRateLkr || meta.daily);
+      const pack2 = Number(adminItem?.pack2DaysLkr || meta.pack2);
+      const pack7 = Number(adminItem?.pack7DaysLkr || meta.pack7);
+      const d = Math.max(1, Number(days || 1));
+      return d === 1 ? daily : d === 2 ? pack2 : d === 7 ? pack7 : daily * d;
+    }
+
+    function applyOrderPricingWithDiscount(b, newTotal, itemChanged) {
+      const prevOriginal = Number(b.originalTotalLkr || 0) || (Number(b.totalLkr || 0) + Math.max(0, Number(b.discount || 0)));
+      const catalogFee = getCatalogFeeForOrder(b.itemId, b.rentalDays || b.days || 1);
+      const baseOriginal = itemChanged ? (catalogFee || newTotal) : (prevOriginal || catalogFee || newTotal);
+      if (newTotal < baseOriginal) {
+        b.originalTotalLkr = baseOriginal;
+        b.discount = baseOriginal - newTotal;
+      } else {
+        b.originalTotalLkr = newTotal;
+        b.discount = 0;
+      }
+      b.totalLkr = newTotal;
+    }
+
     function onEditOrdItemChange() {
       const selEl = document.getElementById('editOrdItemSelect');
       const eqEl = document.getElementById('editOrdEquipment');
@@ -2831,12 +2856,8 @@
         const diff = Math.round((new Date(rDate) - new Date(pDate)) / 86400000);
         if (diff >= 1) days = diff;
       }
-      const adminItem = _adminItems.find(i => i.id === id);
-      const daily = Number(adminItem?.dailyRateLkr || meta.daily);
-      const pack2 = Number(adminItem?.pack2DaysLkr || meta.pack2);
-      const pack7 = Number(adminItem?.pack7DaysLkr || meta.pack7);
-      const fee = days === 1 ? daily : days === 2 ? pack2 : days === 7 ? pack7 : daily * days;
-      if (totEl) totEl.value = fee;
+      const fee = getCatalogFeeForOrder(id, days);
+      if (totEl && fee > 0) totEl.value = fee;
     }
 
     function closeEditOrderModal() {
@@ -2888,8 +2909,7 @@
       b.pickupTime = document.getElementById('editOrdTimeOut').value.trim();
       b.returnTime = document.getElementById('editOrdTimeIn').value.trim();
       const newTotal = Number(document.getElementById('editOrdTotal').value || 0);
-      if (newTotal !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
-      b.totalLkr = newTotal;
+      applyOrderPricingWithDiscount(b, newTotal, itemChanged);
       const advVal = document.getElementById('editOrdAdvance').value;
       b.advanceFee = advVal ? Number(advVal) : '';
 
@@ -2915,6 +2935,7 @@
             pickupTime: b.pickupTime,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            originalTotalLkr: Number(b.originalTotalLkr || b.totalLkr || 0),
             discount: Number(b.discount || 0),
             advanceFee: b.advanceFee
           })
@@ -3467,8 +3488,7 @@
       b.agreementDateIn = document.getElementById('editAgrDateIn').value.trim();
       b.returnTime = document.getElementById('editAgrTimeIn').value.trim();
       const agreedFee = Number(document.getElementById('editAgrFee').value || 0);
-      if (agreedFee !== Number(b.totalLkr || 0)) b.discount = 0; // a hand-typed fee replaces the old discount
-      b.totalLkr = agreedFee;
+      applyOrderPricingWithDiscount(b, agreedFee, false);
       b.advanceFee = document.getElementById('editAgrAdvFee').value ? Number(document.getElementById('editAgrAdvFee').value) : '';
       b.emergencyContact = (document.getElementById('editAgrEmergency')?.value || '').trim();
       b.serialNo = (document.getElementById('editAgrSerialNo')?.value || '').trim();
@@ -3496,6 +3516,7 @@
             agreementDateIn: b.agreementDateIn,
             returnTime: b.returnTime,
             totalLkr: b.totalLkr,
+            originalTotalLkr: Number(b.originalTotalLkr || b.totalLkr || 0),
             discount: Number(b.discount || 0),
             advanceFee: b.advanceFee,
             emergencyContact: b.emergencyContact,
@@ -3916,7 +3937,8 @@
       const cleanDesc = rawDesc.replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || b.days || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const discountVal = Math.max(0, Number(b.discount || 0));
+      const origSaved = Math.max(0, Number(b.originalTotalLkr || 0));
+      const discountVal = origSaved > total ? (origSaved - total) : Math.max(0, Number(b.discount || 0));
       const subTotal = total + discountVal;
       // Received so far is the advance; the rest is settled when the gear is collected
       const collected = isOrderPaid(b) || b.bookingState === 'picked_up' || b.bookingState === 'returned' || /Picked Up|Out on Rental|Returned/.test(b.status || '');
