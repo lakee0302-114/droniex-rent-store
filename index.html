@@ -2196,14 +2196,15 @@
               if (ci.manuallyLocked !== undefined) {
                 localItem.manuallyLocked = Boolean(ci.manuallyLocked);
               }
-              if (localItem.id === 'yamaha-f310' && getLocalYmd(0) < '2027-01-01') {
-                localItem.available = false;
-                localItem.reservedUntilDate = '2026-12-31';
-                localItem.manuallyLocked = true;
-              }
               if (ci.reservedUntilDate !== undefined && localItem.reservedUntilDate !== ci.reservedUntilDate) {
                 localItem.reservedUntilDate = ci.reservedUntilDate;
                 changed = true;
+              }
+              if (localItem.id === 'yamaha-f310' && getLocalYmd(0) < '2027-01-01') {
+                if (localItem.available !== false || localItem.reservedUntilDate !== '2026-12-31') changed = true;
+                localItem.available = false;
+                localItem.reservedUntilDate = '2026-12-31';
+                localItem.manuallyLocked = true;
               }
               if (ci.reservedFromDate !== undefined && localItem.reservedFromDate !== ci.reservedFromDate) {
                 localItem.reservedFromDate = ci.reservedFromDate;
@@ -3244,6 +3245,12 @@
           `;
 
         const todayIso = new Date().toISOString().slice(0, 10);
+        // Enforce guitar lock until Jan 1, 2027 on initial render too
+        if (item.id === 'yamaha-f310' && getLocalYmd(0) < '2027-01-01') {
+          item.available = false;
+          item.reservedUntilDate = '2026-12-31';
+          item.manuallyLocked = true;
+        }
         let effectiveUntilDate = item.reservedUntilDate || '';
         if (!item.available && !effectiveUntilDate && Array.isArray(appState.bookings)) {
           const activeMatch = appState.bookings.find(b => {
