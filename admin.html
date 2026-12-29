@@ -667,6 +667,19 @@
             <input id="editOrdAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
           </div>
           <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Change Equipment (Quick Select)</label>
+            <select id="editOrdItemSelect" onchange="onEditOrdItemChange()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-blue-600/60 text-white font-semibold focus:outline-none focus:border-blue-500">
+              <option value="">-- Keep Custom Text Below --</option>
+              <option value="dji-mini-4-pro-combo">🚁 DJI Mini 4 Pro Drone — Fly More Combo</option>
+              <option value="dji-osmo-mobile-se">📱 DJI Osmo Mobile SE — Smartphone Gimbal</option>
+              <option value="dji-osmo-mobile-7p">🎥 DJI Osmo Mobile 7P — Pro Smartphone Gimbal</option>
+              <option value="jbl-partybox-320">🔊 JBL PartyBox Stage 320 — Party Speaker</option>
+              <option value="jbl-partybox-320-combo">🔊🎤 JBL PartyBox 320 + Dual Wireless Mics (Combo)</option>
+              <option value="jbl-wireless-mic">🎤 JBL Dual Wireless Microphones</option>
+              <option value="yamaha-f310">🎸 Yamaha F310 — Acoustic Guitar</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Equipment / Package *</label>
             <input id="editOrdEquipment" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-blue-500" />
           </div>
@@ -2770,6 +2783,11 @@
       document.getElementById('editOrdEmail').value = b.email || '';
       document.getElementById('editOrdAddress').value = b.address || '';
       document.getElementById('editOrdEquipment').value = b.itemsSummary || b.equipmentTitle || b.packageName || '';
+      const selEl = document.getElementById('editOrdItemSelect');
+      if (selEl) {
+        const hasOpt = b.itemId && Array.from(selEl.options).some(o => o.value === b.itemId);
+        selEl.value = hasOpt ? b.itemId : '';
+      }
 
       let pDate = b.pickupDate || '';
       let rDate = b.returnDate || '';
@@ -2786,6 +2804,39 @@
 
       const modal = document.getElementById('editOrderModal');
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    const ADMIN_EDIT_CATALOG = {
+      'dji-mini-4-pro-combo': { title: 'DJI Mini 4 Pro Drone — Fly More Combo', daily: 10000, pack2: 18000, pack7: 65000, sound: false },
+      'dji-osmo-mobile-se': { title: 'DJI Osmo Mobile SE — Smartphone Gimbal', daily: 1200, pack2: 2200, pack7: 6000, sound: false },
+      'dji-osmo-mobile-7p': { title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', daily: 1800, pack2: 3200, pack7: 9000, sound: false },
+      'jbl-partybox-320': { title: 'JBL PartyBox Stage 320 — Party Speaker', daily: 4000, pack2: 8000, pack7: 28000, sound: true },
+      'jbl-partybox-320-combo': { title: 'JBL PartyBox 320 + Dual Wireless Mics (Combo)', daily: 5000, pack2: 10000, pack7: 35000, sound: true },
+      'jbl-wireless-mic': { title: 'JBL Dual Wireless Microphones', daily: 2000, pack2: 4000, pack7: 14000, sound: true },
+      'yamaha-f310': { title: 'Yamaha F310 — Acoustic Guitar', daily: 1000, pack2: 2000, pack7: 7000, sound: false }
+    };
+
+    function onEditOrdItemChange() {
+      const selEl = document.getElementById('editOrdItemSelect');
+      const eqEl = document.getElementById('editOrdEquipment');
+      const totEl = document.getElementById('editOrdTotal');
+      const id = selEl ? selEl.value : '';
+      const meta = ADMIN_EDIT_CATALOG[id];
+      if (!meta) return;
+      if (eqEl) eqEl.value = meta.title + ' (x1)';
+      const pDate = document.getElementById('editOrdPickupDate')?.value;
+      const rDate = document.getElementById('editOrdReturnDate')?.value;
+      let days = 1;
+      if (pDate && rDate) {
+        const diff = Math.round((new Date(rDate) - new Date(pDate)) / 86400000);
+        if (diff >= 1) days = diff;
+      }
+      const adminItem = _adminItems.find(i => i.id === id);
+      const daily = Number(adminItem?.dailyRateLkr || meta.daily);
+      const pack2 = Number(adminItem?.pack2DaysLkr || meta.pack2);
+      const pack7 = Number(adminItem?.pack7DaysLkr || meta.pack7);
+      const fee = days === 1 ? daily : days === 2 ? pack2 : days === 7 ? pack7 : daily * days;
+      if (totEl) totEl.value = fee;
     }
 
     function closeEditOrderModal() {
@@ -2818,6 +2869,16 @@
       b.email = document.getElementById('editOrdEmail').value.trim();
       b.address = document.getElementById('editOrdAddress').value.trim();
       b.itemsSummary = document.getElementById('editOrdEquipment').value.trim();
+      const pickedItemId = document.getElementById('editOrdItemSelect')?.value || '';
+      const itemChanged = Boolean(pickedItemId && pickedItemId !== b.itemId);
+      if (pickedItemId) {
+        b.itemId = pickedItemId;
+        b.gearType = ADMIN_EDIT_CATALOG[pickedItemId]?.sound ? 'sound' : '';
+      }
+      if (itemChanged) {
+        b.agreementEquipSE = null;
+        b.agreementEquip7P = null;
+      }
       b.pickupDate = pDate;
       b.returnDate = rDate;
       b.rentalDays = days;
@@ -2844,6 +2905,9 @@
             email: b.email,
             address: b.address,
             itemsSummary: b.itemsSummary,
+            itemId: b.itemId || '',
+            gearType: b.gearType || '',
+            ...(itemChanged ? { agreementEquipSE: null, agreementEquip7P: null } : {}),
             pickupDate: b.pickupDate,
             returnDate: b.returnDate,
             rentalDays: b.rentalDays,
