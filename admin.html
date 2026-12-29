@@ -3937,7 +3937,8 @@
       const cleanDesc = rawDesc.replace(/\s*\(x\d+\)$/i, '').trim();
       const days = Number(b.rentalDays || b.days || 1) || 1;
       const total = Number(b.totalLkr || 0);
-      const origSaved = Math.max(0, Number(b.originalTotalLkr || 0));
+      const catalogFee = getCatalogFeeForOrder(b.itemId, days);
+      const origSaved = Math.max(0, Number(b.originalTotalLkr || 0)) || catalogFee;
       const discountVal = origSaved > total ? (origSaved - total) : Math.max(0, Number(b.discount || 0));
       const subTotal = total + discountVal;
       // Received so far is the advance; the rest is settled when the gear is collected
