@@ -29,6 +29,9 @@ const allBookings = async () => Object.values((await db('reservations')) || {}).
 function assertFree(booking, existing, inventory) {
   if (clashes(booking, existing).length) throw invalid(TAKEN, 409);
   const todayStr = sriLankaToday();
+  if (unitsOf(booking).includes('yamaha-f310') && booking.pickupDate < '2027-01-01') {
+    throw invalid('Yamaha F310 Acoustic Guitar is available from January 1, 2027. Please choose a pickup date from 2027-01-01 onwards.', 409);
+  }
   const out = unitsOf(booking).some((unit) => inventory.some((i) => i.id === unit && i.available === false &&
     (i.reservedUntilDate ? booking.pickupDate <= i.reservedUntilDate : booking.pickupDate <= todayStr)));
   if (out) throw invalid('This equipment is out on rental for these dates. Please choose other dates.', 409);

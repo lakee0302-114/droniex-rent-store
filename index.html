@@ -2000,7 +2000,9 @@
         pack7DaysLkr: 7000,
         depositLkr: 0,
         lateFeePerDayLkr: 1000,
-        available: true,
+        available: false,
+        reservedUntilDate: '2026-12-31',
+        manuallyLocked: true,
         selectedDays: 1,
         popularRank: 7,
         serialNo: '',
@@ -2193,6 +2195,11 @@
               }
               if (ci.manuallyLocked !== undefined) {
                 localItem.manuallyLocked = Boolean(ci.manuallyLocked);
+              }
+              if (localItem.id === 'yamaha-f310' && getLocalYmd(0) < '2027-01-01') {
+                localItem.available = false;
+                localItem.reservedUntilDate = '2026-12-31';
+                localItem.manuallyLocked = true;
               }
               if (ci.reservedUntilDate !== undefined && localItem.reservedUntilDate !== ci.reservedUntilDate) {
                 localItem.reservedUntilDate = ci.reservedUntilDate;
