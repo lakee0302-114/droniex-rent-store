@@ -344,6 +344,7 @@
               <option value="jbl">🔊 JBL PartyBox 320 &amp; Wireless Mics</option>
               <option value="drone">🚁 DJI Mini 4 Pro 4K Drone</option>
               <option value="gimbal">🎥 DJI Osmo Mobile Gimbals</option>
+              <option value="guitar">🎸 Yamaha F310 Acoustic Guitar</option>
               <option value="map">📍 Store Google Maps Location</option>
             </select>
           </div>
@@ -2665,11 +2666,11 @@
       const rawPhone = (document.getElementById('quickSharePhone')?.value || '').replace(/[^0-9+]/g, '');
       const tpl = document.getElementById('quickShareTemplate')?.value || 'main';
       const msgs = {
-        main: "DronieX Rent Store - Galle\nDrones, JBL PartyBox, Insta360 & Gimbals.\nBook online: https://www.droniex.lk",
+        main: "DronieX Rent Store - Galle\nDrones, JBL PartyBox, Gimbals & Yamaha Guitar.\nBook online: https://www.droniex.lk",
         jbl: "DronieX Galle - JBL Rent:\nPartyBox 320: Rs.4,000/day | Mics: Rs.2,000/day | Combo: Rs.5,000/day\nBook: https://www.droniex.lk/jbl-rent-in-galle",
         drone: "DronieX Galle - DJI Mini 4 Pro Drone:\nFrom Rs.10,000/day (3 Batteries + RC 2).\nBook: https://www.droniex.lk/drone-rent-galle",
-        insta360: "DronieX Galle - Insta360 X4 8K:\nFrom Rs.2,500/day (Waterproof 10m).\nInfo: https://www.droniex.lk/insta360-rent-galle",
         gimbal: "DronieX Galle - Gimbal Rent:\nOsmo SE: Rs.1,200/day | 7P: Rs.1,800/day.\nBook: https://www.droniex.lk/gimbal-rent-galle",
+        guitar: "DronieX Galle - Guitar Rent:\nYamaha F310 Acoustic Guitar: Rs.1,000/day.\nBook: https://www.droniex.lk/guitar-rent-in-galle",
         map: "DronieX Rent Store - Galle\nNo.131, Humes Rd, Galle\nMap: https://maps.app.goo.gl/uDF84DTuVNTLxa6w9\nWeb: https://www.droniex.lk"
       };
       const text = msgs[tpl] || msgs.main;
