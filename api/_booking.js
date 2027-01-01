@@ -4,14 +4,16 @@ const { db } = require('./_firebase');
 const PROMO_END_DATE = '2026-12-31';
 const PROMO_DISCOUNT_RATE = 0.25;
 
+const PRICE_LIST_VERSION = '2027-v1';
+
 const RATES = {
-  'dji-mini-4-pro-combo': { daily: 10000, pack2: 18000, pack7: 65000 },
-  'dji-osmo-mobile-se': { daily: 1200, pack2: 2200, pack7: 6000, gimbal: true },
-  'dji-osmo-mobile-7p': { daily: 1800, pack2: 3200, pack7: 9000, gimbal: true },
+  'dji-mini-4-pro-combo': { daily: 9500, pack2: 18000, pack7: 65000 },
+  'dji-osmo-mobile-se': { daily: 1100, pack2: 2000, pack7: 6000, gimbal: true },
+  'dji-osmo-mobile-7p': { daily: 1500, pack2: 2800, pack7: 9000, gimbal: true },
   'insta360-x4': { daily: 2500, pack2: 5000, pack7: 17500 },
-  'jbl-partybox-320-combo': { daily: 5000, pack2: 10000, pack7: 35000 },
-  'jbl-partybox-320': { daily: 4000, pack2: 8000, pack7: 28000 },
-  'jbl-wireless-mic': { daily: 2000, pack2: 4000, pack7: 14000 },
+  'jbl-partybox-320-combo': { daily: 3700, pack2: 7400, pack7: 25900 },
+  'jbl-partybox-320': { daily: 3200, pack2: 6400, pack7: 22400 },
+  'jbl-wireless-mic': { daily: 1000, pack2: 2000, pack7: 7000 },
   'yamaha-f310': { daily: 1000, pack2: 2000, pack7: 7000 }
 };
 const ALIASES = { 'jbl-partybox-320-solo': 'jbl-partybox-320', 'jbl-dual-mics-only': 'jbl-wireless-mic' };
@@ -106,9 +108,9 @@ async function priceBooking(booking) {
   let rate = RATES[id];
   if (id === 'jbl-partybox-320-combo') {
     const speaker = inventory.find((i) => i.id === 'jbl-partybox-320');
-    const combo = Number(speaker && speaker.comboRateLkr);
+    const combo = Number(speaker && speaker.priceListVersion === PRICE_LIST_VERSION && speaker.comboRateLkr);
     if (combo > 0) rate = { daily: combo, pack2: combo * 2, pack7: combo * 7 };
-  } else if (cloud && Number(cloud.dailyRateLkr) > 0) {
+  } else if (cloud && cloud.priceListVersion === PRICE_LIST_VERSION && Number(cloud.dailyRateLkr) > 0) {
     const daily = Number(cloud.dailyRateLkr);
     rate = {
       ...(rate || {}),

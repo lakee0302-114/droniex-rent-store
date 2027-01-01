@@ -1055,12 +1055,12 @@
 
     let _adminBookings = [];
     const DEFAULT_ADMIN_ITEMS = [
-      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 10000, pack2DaysLkr: 18000, pack7DaysLkr: 65000 },
-      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1200, pack2DaysLkr: 2200, pack7DaysLkr: 6000 },
-      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1800, pack2DaysLkr: 3200, pack7DaysLkr: 9000 },
-      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 4000, pack2DaysLkr: 8000, pack7DaysLkr: 28000, comboRateLkr: 5000 },
-      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 2000, pack2DaysLkr: 4000, pack7DaysLkr: 14000 },
-      { id: 'yamaha-f310', title: 'Yamaha F310 — Acoustic Guitar', category: 'sound', icon: '🎸', available: false, reservedUntilDate: '2026-12-31', manuallyLocked: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000 }
+      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 9500, pack2DaysLkr: 18000, pack7DaysLkr: 65000, priceListVersion: '2027-v1' },
+      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1100, pack2DaysLkr: 2000, pack7DaysLkr: 6000, priceListVersion: '2027-v1' },
+      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1500, pack2DaysLkr: 2800, pack7DaysLkr: 9000, priceListVersion: '2027-v1' },
+      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 3200, pack2DaysLkr: 6400, pack7DaysLkr: 22400, comboRateLkr: 3700, priceListVersion: '2027-v1' },
+      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v1' },
+      { id: 'yamaha-f310', title: 'Yamaha F310 — Acoustic Guitar', category: 'sound', icon: '🎸', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v1' }
     ];
     let _adminItems = DEFAULT_ADMIN_ITEMS.map(it => ({ ...it }));
 
@@ -1644,6 +1644,7 @@
 
     async function syncAdminInventoryToCloud() {
       _lastInventorySaveAt = Date.now();
+      _adminItems.forEach(it => { if (it) it.priceListVersion = '2027-v1'; });
       try {
         const res = await dbFetch('inventory', {
           method: 'PUT',
@@ -2667,9 +2668,9 @@
       const tpl = document.getElementById('quickShareTemplate')?.value || 'main';
       const msgs = {
         main: "DronieX Rent Store - Galle\nDrones, JBL PartyBox, Gimbals & Yamaha Guitar.\nBook online: https://www.droniex.lk",
-        jbl: "DronieX Galle - JBL Rent:\nPartyBox 320: Rs.4,000/day | Mics: Rs.2,000/day | Combo: Rs.5,000/day\nBook: https://www.droniex.lk/jbl-rent-in-galle",
-        drone: "DronieX Galle - DJI Mini 4 Pro Drone:\nFrom Rs.10,000/day (3 Batteries + RC 2).\nBook: https://www.droniex.lk/drone-rent-galle",
-        gimbal: "DronieX Galle - Gimbal Rent:\nOsmo SE: Rs.1,200/day | 7P: Rs.1,800/day.\nBook: https://www.droniex.lk/gimbal-rent-galle",
+        jbl: "DronieX Galle - JBL Rent:\nPartyBox 320: Rs.3,200/day | Mics: Rs.1,000/day | Combo: Rs.3,700/day\nBook: https://www.droniex.lk/jbl-rent-in-galle",
+        drone: "DronieX Galle - DJI Mini 4 Pro Drone:\nFrom Rs.9,500/day (2 Days Rs.18,000 · 3 Batteries + RC 2).\nBook: https://www.droniex.lk/drone-rent-galle",
+        gimbal: "DronieX Galle - Gimbal Rent:\nOsmo SE: Rs.1,100/day | 7P: Rs.1,500/day.\nBook: https://www.droniex.lk/gimbal-rent-galle",
         guitar: "DronieX Galle - Guitar Rent:\nYamaha F310 Acoustic Guitar: Rs.1,000/day.\nBook: https://www.droniex.lk/guitar-rent-in-galle",
         map: "DronieX Rent Store - Galle\nNo.131, Humes Rd, Galle\nMap: https://maps.app.goo.gl/uDF84DTuVNTLxa6w9\nWeb: https://www.droniex.lk"
       };
@@ -2817,12 +2818,12 @@
     }
 
     const ADMIN_EDIT_CATALOG = {
-      'dji-mini-4-pro-combo': { title: 'DJI Mini 4 Pro Drone — Fly More Combo', daily: 10000, pack2: 18000, pack7: 65000, sound: false },
-      'dji-osmo-mobile-se': { title: 'DJI Osmo Mobile SE — Smartphone Gimbal', daily: 1200, pack2: 2200, pack7: 6000, sound: false },
-      'dji-osmo-mobile-7p': { title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', daily: 1800, pack2: 3200, pack7: 9000, sound: false },
-      'jbl-partybox-320': { title: 'JBL PartyBox Stage 320 — Party Speaker', daily: 4000, pack2: 8000, pack7: 28000, sound: true },
-      'jbl-partybox-320-combo': { title: 'JBL PartyBox 320 + Dual Wireless Mics (Combo)', daily: 5000, pack2: 10000, pack7: 35000, sound: true },
-      'jbl-wireless-mic': { title: 'JBL Dual Wireless Microphones', daily: 2000, pack2: 4000, pack7: 14000, sound: true },
+      'dji-mini-4-pro-combo': { title: 'DJI Mini 4 Pro Drone — Fly More Combo', daily: 9500, pack2: 18000, pack7: 65000, sound: false },
+      'dji-osmo-mobile-se': { title: 'DJI Osmo Mobile SE — Smartphone Gimbal', daily: 1100, pack2: 2000, pack7: 6000, sound: false },
+      'dji-osmo-mobile-7p': { title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', daily: 1500, pack2: 2800, pack7: 9000, sound: false },
+      'jbl-partybox-320': { title: 'JBL PartyBox Stage 320 — Party Speaker', daily: 3200, pack2: 6400, pack7: 22400, sound: true },
+      'jbl-partybox-320-combo': { title: 'JBL PartyBox 320 + Dual Wireless Mics (Combo)', daily: 3700, pack2: 7400, pack7: 25900, sound: true },
+      'jbl-wireless-mic': { title: 'JBL Dual Wireless Microphones', daily: 1000, pack2: 2000, pack7: 7000, sound: true },
       'yamaha-f310': { title: 'Yamaha F310 — Acoustic Guitar', daily: 1000, pack2: 2000, pack7: 7000, sound: false }
     };
 
