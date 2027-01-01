@@ -1055,12 +1055,12 @@
 
     let _adminBookings = [];
     const DEFAULT_ADMIN_ITEMS = [
-      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 9500, pack2DaysLkr: 18000, pack7DaysLkr: 65000, priceListVersion: '2027-v1' },
-      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1100, pack2DaysLkr: 2000, pack7DaysLkr: 6000, priceListVersion: '2027-v1' },
-      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1500, pack2DaysLkr: 2800, pack7DaysLkr: 9000, priceListVersion: '2027-v1' },
-      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 3200, pack2DaysLkr: 6400, pack7DaysLkr: 22400, comboRateLkr: 3700, priceListVersion: '2027-v1' },
-      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v1' },
-      { id: 'yamaha-f310', title: 'Yamaha F310 — Acoustic Guitar', category: 'sound', icon: '🎸', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v1' }
+      { id: 'dji-mini-4-pro-combo', title: 'DJI Mini 4 Pro Drone — Fly More Combo', category: 'drone', icon: '🚁', available: true, dailyRateLkr: 9500, pack2DaysLkr: 18000, pack7DaysLkr: 65000, priceListVersion: '2027-v2' },
+      { id: 'dji-osmo-mobile-se', title: 'DJI Osmo Mobile SE — Smartphone Gimbal', category: 'drone', icon: '📱', available: true, dailyRateLkr: 1100, pack2DaysLkr: 2000, pack7DaysLkr: 6000, priceListVersion: '2027-v2' },
+      { id: 'dji-osmo-mobile-7p', title: 'DJI Osmo Mobile 7P — Pro Smartphone Gimbal', category: 'drone', icon: '🎥', available: false, dailyRateLkr: 1500, pack2DaysLkr: 2800, pack7DaysLkr: 9000, priceListVersion: '2027-v2' },
+      { id: 'jbl-partybox-320', title: 'JBL PartyBox Stage 320 (Portable Party Speaker)', category: 'sound', icon: '🔊', available: true, dailyRateLkr: 3200, pack2DaysLkr: 6400, pack7DaysLkr: 22400, comboRateLkr: 3700, priceListVersion: '2027-v2' },
+      { id: 'jbl-wireless-mic', title: 'JBL Wireless Dual Microphones (Pair)', category: 'sound', icon: '🎤', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v2' },
+      { id: 'yamaha-f310', title: 'Yamaha F310 — Acoustic Guitar', category: 'sound', icon: '🎸', available: true, dailyRateLkr: 1000, pack2DaysLkr: 2000, pack7DaysLkr: 7000, priceListVersion: '2027-v2' }
     ];
     let _adminItems = DEFAULT_ADMIN_ITEMS.map(it => ({ ...it }));
 
@@ -1644,7 +1644,7 @@
 
     async function syncAdminInventoryToCloud() {
       _lastInventorySaveAt = Date.now();
-      _adminItems.forEach(it => { if (it) it.priceListVersion = '2027-v1'; });
+      _adminItems.forEach(it => { if (it) it.priceListVersion = '2027-v2'; });
       try {
         const res = await dbFetch('inventory', {
           method: 'PUT',
@@ -1741,7 +1741,7 @@
               _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
                 const cloud = invData.find(c => c && c.id === def.id);
                 if (!cloud) return { ...def };
-                if (cloud.priceListVersion === '2027-v1') return { ...def, ...cloud };
+                if (cloud.priceListVersion === '2027-v2') return { ...def, ...cloud };
                 return {
                   ...def,
                   ...cloud,
@@ -1749,7 +1749,7 @@
                   pack2DaysLkr: def.pack2DaysLkr,
                   pack7DaysLkr: def.pack7DaysLkr,
                   ...(def.comboRateLkr ? { comboRateLkr: def.comboRateLkr } : {}),
-                  priceListVersion: '2027-v1'
+                  priceListVersion: '2027-v2'
                 };
               });
             }

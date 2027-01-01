@@ -2083,10 +2083,10 @@
             appState.items = DEFAULT_ITEMS.map(def => {
               const savedIt = parsed.items.find(si => si && si.id === def.id);
               if (!savedIt) return def;
-              const useSavedRates = savedIt.priceListVersion === '2027-v1';
+              const useSavedRates = savedIt.priceListVersion === '2027-v2';
               return {
                 ...def,
-                priceListVersion: '2027-v1',
+                priceListVersion: '2027-v2',
                 available: savedIt.available !== undefined ? Boolean(savedIt.available) : def.available,
                 reservedUntilDate: savedIt.reservedUntilDate || '',
                 reservedFromDate: savedIt.reservedFromDate || '',
@@ -2228,16 +2228,16 @@
                 localItem.title = String(ci.title);
                 changed = true;
               }
-              if (ci.priceListVersion === '2027-v1' && ci.dailyRateLkr && localItem.dailyRateLkr !== Number(ci.dailyRateLkr)) {
+              if (ci.priceListVersion === '2027-v2' && ci.dailyRateLkr && localItem.dailyRateLkr !== Number(ci.dailyRateLkr)) {
                 localItem.dailyRateLkr = Number(ci.dailyRateLkr);
                 if (!ci.pack2DaysLkr) localItem.pack2DaysLkr = Number(ci.dailyRateLkr) * 2;
                 changed = true;
               }
-              if (ci.priceListVersion === '2027-v1' && ci.pack2DaysLkr && localItem.pack2DaysLkr !== ci.pack2DaysLkr) {
+              if (ci.priceListVersion === '2027-v2' && ci.pack2DaysLkr && localItem.pack2DaysLkr !== ci.pack2DaysLkr) {
                 localItem.pack2DaysLkr = Number(ci.pack2DaysLkr);
                 changed = true;
               }
-              if (ci.priceListVersion === '2027-v1' && ci.pack7DaysLkr && localItem.pack7DaysLkr !== Number(ci.pack7DaysLkr)) {
+              if (ci.priceListVersion === '2027-v2' && ci.pack7DaysLkr && localItem.pack7DaysLkr !== Number(ci.pack7DaysLkr)) {
                 localItem.pack7DaysLkr = Number(ci.pack7DaysLkr);
                 changed = true;
               }
@@ -2254,7 +2254,7 @@
           // Combo rate is stored on the speaker's cloud record (set from the admin portal)
           const pbCloud = cloudItems.find(ci => ci && ci.id === 'jbl-partybox-320');
           const combo = appState.items.find(it => it.id === 'jbl-partybox-320-combo');
-          if (pbCloud && pbCloud.priceListVersion === '2027-v1' && combo && Number(pbCloud.comboRateLkr) > 0 && combo.dailyRateLkr !== Number(pbCloud.comboRateLkr)) {
+          if (pbCloud && pbCloud.priceListVersion === '2027-v2' && combo && Number(pbCloud.comboRateLkr) > 0 && combo.dailyRateLkr !== Number(pbCloud.comboRateLkr)) {
             combo.dailyRateLkr = Number(pbCloud.comboRateLkr);
             combo.pack2DaysLkr = combo.dailyRateLkr * 2;
             combo.pack7DaysLkr = combo.dailyRateLkr * 7;
