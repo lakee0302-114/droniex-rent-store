@@ -4,7 +4,7 @@ const { db } = require('./_firebase');
 const PROMO_END_DATE = '2026-12-31';
 const PROMO_DISCOUNT_RATE = 0.25;
 
-const PRICE_LIST_VERSION = '2027-v2';
+const PRICE_LIST_VERSION = '2027-v3';
 
 const RATES = {
   'dji-mini-4-pro-combo': { daily: 9500, pack2: 18000, pack7: 65000 },
