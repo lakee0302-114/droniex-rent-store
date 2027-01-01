@@ -1740,7 +1740,17 @@
             if ((isManual || !savedDuringFetch) && Array.isArray(invData) && invData.length > 0) {
               _adminItems = DEFAULT_ADMIN_ITEMS.map(def => {
                 const cloud = invData.find(c => c && c.id === def.id);
-                return cloud ? { ...def, ...cloud } : { ...def };
+                if (!cloud) return { ...def };
+                if (cloud.priceListVersion === '2027-v1') return { ...def, ...cloud };
+                return {
+                  ...def,
+                  ...cloud,
+                  dailyRateLkr: def.dailyRateLkr,
+                  pack2DaysLkr: def.pack2DaysLkr,
+                  pack7DaysLkr: def.pack7DaysLkr,
+                  ...(def.comboRateLkr ? { comboRateLkr: def.comboRateLkr } : {}),
+                  priceListVersion: '2027-v1'
+                };
               });
             }
           }

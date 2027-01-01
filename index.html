@@ -2075,18 +2075,20 @@
             appState.items = DEFAULT_ITEMS.map(def => {
               const savedIt = parsed.items.find(si => si && si.id === def.id);
               if (!savedIt) return def;
+              const useSavedRates = savedIt.priceListVersion === '2027-v1';
               return {
                 ...def,
+                priceListVersion: '2027-v1',
                 available: savedIt.available !== undefined ? Boolean(savedIt.available) : def.available,
                 reservedUntilDate: savedIt.reservedUntilDate || '',
                 reservedFromDate: savedIt.reservedFromDate || '',
                 activeOrderId: savedIt.activeOrderId || '',
-                dailyRateLkr: Number(savedIt.dailyRateLkr) || def.dailyRateLkr,
-                pack2DaysLkr: Number(savedIt.pack2DaysLkr) || def.pack2DaysLkr,
-                pack7DaysLkr: Number(savedIt.pack7DaysLkr) || def.pack7DaysLkr,
-                hourlyRateLkr: Number(savedIt.hourlyRateLkr) || def.hourlyRateLkr,
-                depositLkr: Number(savedIt.depositLkr) || def.depositLkr,
-                lateFeePerDayLkr: Number(savedIt.lateFeePerDayLkr) || def.lateFeePerDayLkr
+                dailyRateLkr: (useSavedRates && Number(savedIt.dailyRateLkr)) || def.dailyRateLkr,
+                pack2DaysLkr: (useSavedRates && Number(savedIt.pack2DaysLkr)) || def.pack2DaysLkr,
+                pack7DaysLkr: (useSavedRates && Number(savedIt.pack7DaysLkr)) || def.pack7DaysLkr,
+                hourlyRateLkr: (useSavedRates && Number(savedIt.hourlyRateLkr)) || def.hourlyRateLkr,
+                depositLkr: (useSavedRates && Number(savedIt.depositLkr)) || def.depositLkr,
+                lateFeePerDayLkr: (useSavedRates && Number(savedIt.lateFeePerDayLkr)) || def.lateFeePerDayLkr
               };
             });
           }
