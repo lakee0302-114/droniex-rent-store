@@ -1750,6 +1750,14 @@
     </div>
   </div>
 
+  <!-- 2027 PRICE DROP LAUNCH POPUP MODAL -->
+  <div id="priceDropPopupModal" onclick="if (event.target === this) closePriceDropPopup();" class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm overflow-hidden touch-none no-print" role="dialog" aria-modal="true" aria-label="2027 New Price List">
+    <div class="relative inline-flex items-center justify-center max-w-[94vw] max-h-[90vh]">
+      <button type="button" onclick="closePriceDropPopup()" class="absolute -top-3 -right-3 sm:top-2.5 sm:right-2.5 z-10 w-9 h-9 rounded-full bg-slate-900/95 hover:bg-rose-600 text-white border-2 border-white/85 flex items-center justify-center text-base font-black shadow-xl cursor-pointer transition" title="Close" aria-label="Close Price Drop Popup">✕</button>
+      <img src="price-drop-2027.jpg" alt="DronieX 2027 New Price List - Price Drop" class="max-h-[86vh] max-w-[92vw] w-auto h-auto object-contain rounded-2xl shadow-2xl border border-white/20 select-none" />
+    </div>
+  </div>
+
   <!-- NOTICES POPUP MODAL -->
   <div id="noticesModal" onclick="if (event.target === this) closeNoticesModal();" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto no-print">
     <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
@@ -5786,6 +5794,25 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
+    function closePriceDropPopup() {
+      var modal = document.getElementById('priceDropPopupModal');
+      if (modal) modal.remove();
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    (function initPriceDropPopup() {
+      var modal = document.getElementById('priceDropPopupModal');
+      if (!modal) return;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('keydown', function onEsc(e) {
+        if (e.key === 'Escape') {
+          closePriceDropPopup();
+          document.removeEventListener('keydown', onEsc);
+        }
+      });
+    })();
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', loadPublicNotices);
     } else {
