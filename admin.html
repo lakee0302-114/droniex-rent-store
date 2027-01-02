@@ -3459,7 +3459,7 @@
         ? '1581F6Z9C23BM003GJG8'
         : (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '';
       const defaultRcSerial = cfg.type === 'drone'
-        ? '1581F6Z9C23BM003GJG8'
+        ? '6UZBM4102101PR'
         : (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '';
       const defaultBattery = cfg.type === 'drone'
         ? 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277'
@@ -3589,7 +3589,7 @@
       const cleanSavedSerial = (b.serialNo && b.serialNo !== '1581F6Z9C24010082') ? b.serialNo : '';
       const cleanSavedRcSerial = (b.rcSerialNo && b.rcSerialNo !== 'RC2-77412098') ? b.rcSerialNo : '';
       const agrSerialNo = cleanSavedSerial || (cfg.type === 'drone' ? '1581F6Z9C23BM003GJG8' : (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '');
-      const agrRcSerialNo = cleanSavedRcSerial || (cfg.type === 'drone' ? '1581F6Z9C23BM003GJG8' : (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '');
+      const agrRcSerialNo = cleanSavedRcSerial || (cfg.type === 'drone' ? '6UZBM4102101PR' : (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '');
       const agrBatterySerials = b.batterySerials || (cfg.type === 'drone' ? 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277' : (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '');
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

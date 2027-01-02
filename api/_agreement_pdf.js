@@ -102,7 +102,7 @@ function agreementDetails(b) {
     checked1: true,
     checked2: true,
     serialNo: clean(savedDroneSn || '1581F6Z9C23BM003GJG8', 50),
-    rcSerialNo: clean(savedRcSn || '1581F6Z9C23BM003GJG8', 50),
+    rcSerialNo: clean(savedRcSn || '6UZBM4102101PR', 50),
     batterySerials: clean(b.batterySerials || 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277', 120),
     rcLabel: 'RC 2 REMOTE S/N',
     terms: [
