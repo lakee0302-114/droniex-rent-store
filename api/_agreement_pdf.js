@@ -93,16 +93,18 @@ function agreementDetails(b) {
     };
   }
 
+  const savedDroneSn = (b.serialNo && b.serialNo !== '1581F6Z9C24010082') ? b.serialNo : '';
+  const savedRcSn = (b.rcSerialNo && b.rcSerialNo !== 'RC2-77412098') ? b.rcSerialNo : '';
   return {
     title: 'DRONE RENTAL AGREEMENT',
     equip1: 'DJI MINI 4 PRO 4K DRONE',
     equip2: 'DJI RC 2 + 3 BATTERIES + HUB & 128GB SD',
     checked1: true,
     checked2: true,
-    serialNo: clean(b.serialNo || '', 50) || '________________',
-    rcSerialNo: clean(b.rcSerialNo || '', 50) || '________________',
-    batterySerials: clean(b.batterySerials || '', 50) || '________________',
-    rcLabel: 'CONTROLLER S/N',
+    serialNo: clean(savedDroneSn || '1581F6Z9C23BM003GJG8', 50),
+    rcSerialNo: clean(savedRcSn || '1581F6Z9C23BM003GJG8', 50),
+    batterySerials: clean(b.batterySerials || 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277', 120),
+    rcLabel: 'RC 2 REMOTE S/N',
     terms: [
       '01 Inspection & Liability: Drone, RC 2, 3 batteries & accessories are verified at pickup. Client is 100% liable for crash, water/salt damage, impact, loss, or theft during the rental period.',
       '02 CAASL & Galle Fort No-Fly Zones: Must operate strictly under CAASL & MOD rules. Unauthorized flying inside Galle Fort, military zones, prisons, and airports is prohibited.',

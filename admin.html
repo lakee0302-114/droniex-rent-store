@@ -3455,15 +3455,23 @@
       const emergCombined = [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
       const emergEl = document.getElementById('editAgrEmergency');
       if (emergEl) emergEl.value = b.emergencyContact || emergCombined || '';
-      const defaultAudioSerial = (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '';
-      const defaultAudioRcSerial = (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '';
-      const defaultAudioBattery = (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '';
+      const defaultSerial = cfg.type === 'drone'
+        ? '1581F6Z9C23BM003GJG8'
+        : (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '';
+      const defaultRcSerial = cfg.type === 'drone'
+        ? '1581F6Z9C23BM003GJG8'
+        : (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '';
+      const defaultBattery = cfg.type === 'drone'
+        ? 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277'
+        : (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '';
+      const cleanSavedSerial = (b.serialNo && b.serialNo !== '1581F6Z9C24010082') ? b.serialNo : '';
+      const cleanSavedRcSerial = (b.rcSerialNo && b.rcSerialNo !== 'RC2-77412098') ? b.rcSerialNo : '';
       const serEl = document.getElementById('editAgrSerialNo');
-      if (serEl) serEl.value = b.serialNo || defaultAudioSerial;
+      if (serEl) serEl.value = cleanSavedSerial || defaultSerial;
       const rcEl = document.getElementById('editAgrRcSerialNo');
-      if (rcEl) rcEl.value = b.rcSerialNo || defaultAudioRcSerial;
+      if (rcEl) rcEl.value = cleanSavedRcSerial || defaultRcSerial;
       const batEl = document.getElementById('editAgrBatterySerials');
-      if (batEl) batEl.value = b.batterySerials || defaultAudioBattery;
+      if (batEl) batEl.value = b.batterySerials || defaultBattery;
       const photosBox = document.getElementById('editAgrIdPhotosBox');
       if (photosBox) {
         if (b.idFrontPhoto || b.idBackPhoto) {
@@ -3578,9 +3586,11 @@
       const formattedFee = total > 0 ? ('LKR ' + total.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
       const advFee = b.advanceFee || b.advancePaidLkr || '';
       const formattedAdv = advFee ? ('LKR ' + Number(advFee).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '';
-      const agrSerialNo = b.serialNo || ((cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '');
-      const agrRcSerialNo = b.rcSerialNo || ((cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '');
-      const agrBatterySerials = b.batterySerials || ((cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '');
+      const cleanSavedSerial = (b.serialNo && b.serialNo !== '1581F6Z9C24010082') ? b.serialNo : '';
+      const cleanSavedRcSerial = (b.rcSerialNo && b.rcSerialNo !== 'RC2-77412098') ? b.rcSerialNo : '';
+      const agrSerialNo = cleanSavedSerial || (cfg.type === 'drone' ? '1581F6Z9C23BM003GJG8' : (cfg.type === 'audio' && cfg.checked1) ? 'TL1582-CP0065668' : '');
+      const agrRcSerialNo = cleanSavedRcSerial || (cfg.type === 'drone' ? '1581F6Z9C23BM003GJG8' : (cfg.type === 'audio' && cfg.checked2) ? 'SL0001-EP0526767' : '');
+      const agrBatterySerials = b.batterySerials || (cfg.type === 'drone' ? 'B1: 5LRXLB7DG108AQ | B2: 5LRXLB4DG104KO | B3: 5LRXLB4DG103NQ | Hub: 52WKLBN0130277' : (cfg.type === 'audio' && cfg.checked1) ? 'GP0087-AP1107784' : '');
 
       const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const emergencyText = b.emergencyContact || [b.emergencyName, b.emergencyPhone].filter(Boolean).join(' · ');
@@ -3775,18 +3785,18 @@
                 </div>` : ''}
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px 14px; margin-bottom: 9px;">
+              <div style="display: grid; grid-template-columns: ${cfg.type === 'drone' ? '1fr 1fr' : '1fr 1fr 1fr'}; gap: 7px 14px; margin-bottom: 9px;">
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">EQUIPMENT SERIAL NO.</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'drone' ? 'DRONE SERIAL NO.' : 'EQUIPMENT SERIAL NO.'}</div>
                   <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrSerialNo)}</div>
                 </div>
                 <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'drone' ? 'RC 2 REMOTE S/N' : cfg.type === 'audio' ? 'MIC RECEIVER S/N' : 'CONTROLLER / CLAMP S/N'}</div>
                   <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrRcSerialNo)}</div>
                 </div>
-                <div>
-                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">BATTERY / ACCESSORY S/Ns</div>
-                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: 10px; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrBatterySerials)}</div>
+                <div style="${cfg.type === 'drone' ? 'grid-column: span 2;' : ''}">
+                  <div style="font-size: 8px; font-weight: 800; color: #000000; text-transform: uppercase;">${cfg.type === 'drone' ? 'BATTERIES &amp; CHARGING HUB S/Ns' : 'BATTERY / ACCESSORY S/Ns'}</div>
+                  <div contenteditable="true" style="border-bottom: 1px solid #000000; font-size: ${cfg.type === 'drone' ? '9px' : '10px'}; font-family: monospace; font-weight: 700; min-height: 16px; padding: 1px 2px; color: #000000;">${esc(agrBatterySerials)}</div>
                 </div>
               </div>
 
